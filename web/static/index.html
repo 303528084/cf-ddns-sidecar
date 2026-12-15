@@ -13,26 +13,78 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHJlY3Qgd2lkdGg9JzI0JyBoZWlnaHQ9JzI0JyByeD0nNS4yJyBmaWxsPScjM2I1YmRiJy8+PHBhdGggZD0nTTEzLjMgNC42IDYuNyAxMy41aDQuMmwtMS4yIDUuOSA3LjYtOS4zaC00LjR6JyBmaWxsPScjZmZmJy8+PC9zdmc+">
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHJlY3Qgd2lkdGg9JzI0JyBoZWlnaHQ9JzI0JyByeD0nNS4yJyBmaWxsPScjM2I1YmRiJy8+PHBhdGggZD0nTTEzLjMgNC42IDYuNyAxMy41aDQuMmwtMS4yIDUuOSA3LjYtOS4zaC00LjR6JyBmaWxsPScjZmZmJy8+PC9zdmc+">
 <style>
+  /* ---------- 设计令牌 ----------
+     全站颜色只在这里出现，组件里一律写 var(--x)。两套主题的差异也只在
+     这个深色块里覆盖值——组件段落里不再写 @media (prefers-color-scheme)，
+     否则改一次配色要翻遍整个文件。
+
+     --ok / --warn / --err 现在是**文字色**（深一档才够 4.5:1），圆点、
+     速度条这类图形改用 --ok-solid / --ok-solid-2 / --accent-bar-2，
+     不然字变深之后图形会跟着发灰。 */
   :root{
-    --bg:#f7f8fa; --card:#fff; --text:#14181f; --muted:#6a7482; --dim:#98a2b0;
-    --line:#e7eaef; --line2:#eef1f5;
-    --accent:#3b5bdb; --accent-soft:#eef1ff;
-    --ok:#12a150; --ok-soft:#e9f8ef; --warn:#c77700; --warn-soft:#fff5e6; --err:#d92d20;
+    /* 面 */
+    --bg:#f7f8fa; --card:#fff; --surface-2:#f8fafc;
+    --line:#e4e8ee; --line2:#eef1f5; --row-hover:#f8fafc;
+    --control-border:#d5dbe5; --control-border-hover:#c3cbd8;
+    /* 字：正文 / 次要 / 提示 三级 */
+    --text:#101828; --muted:#475467; --dim:#667085;
+    /* 主色 */
+    --accent:#3b5bdb; --accent-hover:#2f4bc4; --accent-soft:#eef2ff;
+    --accent-line:#c7d2fe; --on-accent:#fff; --accent-bar-2:#5c7cfa;
+    /* 语义 */
+    --ok:#067647; --ok-soft:#ecfdf3; --ok-line:#abefc6; --ok-solid:#12a150; --ok-solid-2:#37b26c;
+    --ok-tint:rgba(6,118,71,.06); --focus-err:rgba(180,35,24,.16);
+    --warn:#b54708; --warn-soft:#fffaeb; --warn-line:#fedf89; --warn-solid:#c77700;
+    --warn-tint:rgba(199,119,0,.16);
+    --err:#b42318; --err-soft:#fef3f2; --err-line:#fecdca; --err-solid:#d92d20;
+    /* 开关滑块永远是白的（压在蓝色轨道上才看得见），不随主题变 */
+    --switch-knob:#fff; --shadow-knob:0 1px 3px rgba(0,0,0,.28);
+    /* 焦点 / 浮层 */
+    --focus:rgba(59,91,219,.22);
+    --header-bg:rgba(247,248,250,.88);
+    --overlay:rgba(16,24,40,.48);
     /* 阴影只给浮层（日志抽屉、下拉面板、问号气泡）。卡片是「平」的，
        靠 1px 描边和分隔线分层——这是工具类后台的常见做法，也是它和
        演示页最直接的区别：演示页靠柔光阴影撑立体感，工具靠线。 */
-    --shadow-pop:0 6px 20px -6px rgba(16,24,40,.18);
-    /* IP、速度、延迟这些数字一律用等宽字体：位数一变不会左右跳，
+    --shadow-pop:0 8px 24px -8px rgba(16,24,40,.18);
+    --shadow-modal:0 24px 64px -16px rgba(16,24,40,.28);
+    /* 字族。IP、速度、延迟这些数字一律用等宽字体：位数一变不会左右跳，
        一列数字上下对齐才看得出一行比一行差多少。 */
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    /* 字号 / 行高 */
+    --fs-11:11px; --fs-12:12px; --fs-125:12.5px; --fs-13:13px; --fs-14:14px;
+    --fs-15:15px; --fs-16:16px; --fs-18:18px; --fs-20:20px; --fs-24:24px;
+    --lh-16:16px; --lh-18:18px; --lh-20:20px; --lh-22:22px;
+    --lh-24:24px; --lh-28:28px; --lh-30:30px;
+    /* 间距（4px 基准） */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px;
+    --sp-6:24px; --sp-7:32px; --sp-8:40px; --sp-9:48px; --sp-10:64px;
+    /* 圆角 */
+    --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:12px; --r-pill:999px;
+    /* 动效 / 层级 */
+    --t-fast:120ms; --t-base:180ms; --ease:cubic-bezier(.2,.7,.3,1);
+    --z-sticky:20; --z-pop:40; --z-drawer:60; --z-tip:80;
+    --z-modal:150; --z-login:200; --z-toast:300;
   }
   @media (prefers-color-scheme: dark) {
     :root{
-      --bg:#0f1319; --card:#171c24; --text:#e7ecf3; --muted:#9aa5b4; --dim:#6d7889;
-      --line:#242c38; --line2:#1e252f;
-      --accent:#7d9bff; --accent-soft:#1b2438;
-      --ok:#4ade80; --ok-soft:#14261c; --warn:#fbbf24; --warn-soft:#2a2113; --err:#f87171;
-      --shadow-pop:0 6px 20px -6px rgba(0,0,0,.5);
+      --bg:#0f1319; --card:#171c24; --surface-2:#1b212b;
+      --line:#242c38; --line2:#1e252f; --row-hover:#1b212b;
+      --control-border:#2f3947; --control-border-hover:#3c485a;
+      --text:#e6ecf3; --muted:#aab4c2; --dim:#8592a3;
+      --accent:#7d9bff; --accent-hover:#9db3ff; --accent-soft:#1b2438;
+      --accent-line:#334066; --on-accent:#0f1319; --accent-bar-2:#9db3ff;
+      --ok:#4ade80; --ok-soft:#14261c; --ok-line:#1f4430; --ok-solid:#22c55e; --ok-solid-2:#4ade80;
+      --ok-tint:rgba(74,222,128,.10); --focus-err:rgba(248,113,113,.24);
+      --warn:#fbbf24; --warn-soft:#2a2113; --warn-line:#4a3a18; --warn-solid:#f59e0b;
+      --warn-tint:rgba(245,158,11,.20);
+      --err:#f87171; --err-soft:#2b1717; --err-line:#5a2a26; --err-solid:#ef4444;
+      --focus:rgba(125,155,255,.34);
+      --header-bg:rgba(15,19,25,.88);
+      --overlay:rgba(0,0,0,.62);
+      --shadow-pop:0 8px 24px -8px rgba(0,0,0,.55);
+      --shadow-modal:0 24px 64px -16px rgba(0,0,0,.7);
     }
   }
   *{box-sizing:border-box}
@@ -43,11 +95,16 @@
   html{scrollbar-gutter:stable}
   body{
     margin:0;background:var(--bg);color:var(--text);
-    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font:14px/1.6 var(--font-sans);
     -webkit-font-smoothing:antialiased;
   }
   .hidden{display:none !important}
   a{color:var(--accent);text-decoration:none}
+  /* 键盘走查：所有可交互元素都有同一个 3px 焦点环。用 :where 把特异性压到 0，
+     组件自己的 :focus-visible 仍然能覆盖它。 */
+  :where(a,button,summary,[tabindex]):focus-visible{
+    outline:none;box-shadow:0 0 0 3px var(--focus);border-radius:var(--r-sm);
+  }
 
   /* ---------- 登录页 ----------
      一页只有一件事（输密码），所以不加装饰：没有顶部渐变光晕、
@@ -69,18 +126,18 @@
   .mark{flex:none;display:block}
   .mark svg{display:block;width:100%;height:100%}
   .login .mark{width:36px;height:36px}
-  .login h1{font-size:15.5px;margin:0;font-weight:600;line-height:1.3}
-  .login .who{font-size:11.5px;color:var(--dim);margin-top:2px}
-  .login label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .login h1{font-size:16px;line-height:22px;margin:0;font-weight:600}
+  .login .who{font-size:12px;color:var(--dim);margin-top:2px}
+  .login label{display:block;font-size:13px;line-height:20px;color:var(--muted);margin-bottom:6px;font-weight:500}
   .login .field{position:relative}
   .login input{
     width:100%;height:40px;padding:0 40px 0 11px;border:1px solid var(--line);border-radius:6px;
     background:var(--card);color:var(--text);font-size:14px;font-family:inherit;transition:.13s;
   }
   .login input::placeholder{color:var(--dim)}
-  .login input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+  .login input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--focus)}
   /* 密码错的时候整框变红，比只弹一句 toast 更容易对上「是这一格的问题」 */
-  .login input.bad{border-color:var(--err);box-shadow:0 0 0 3px rgba(217,45,32,.1)}
+  .login input.bad{border-color:var(--err);box-shadow:0 0 0 3px var(--focus-err)}
   .login .eye{
     position:absolute;right:4px;top:50%;transform:translateY(-50%);
     width:30px;height:30px;border:none;background:transparent;color:var(--dim);
@@ -92,7 +149,7 @@
   .login .err{font-size:12px;color:var(--err);min-height:17px;margin-top:6px;line-height:1.4}
   .login button.go{
     width:100%;height:40px;margin-top:6px;border:1px solid var(--accent);border-radius:6px;
-    background:var(--accent);color:#fff;font-size:14px;font-weight:500;cursor:pointer;
+    background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:500;cursor:pointer;
     font-family:inherit;transition:.13s;
   }
   .login button.go:hover{filter:brightness(1.07)}
@@ -104,38 +161,51 @@
 
   /* ---------- 布局 ---------- */
   /* 整页限宽居中：不限的话窗口一拉宽，卡片就横着铺满，一行字能拉到上百个
-     字符，眼睛来回扫很累。1440 是量出来的——扣掉 200 的导航还剩 1240，
-     最宽那页（两列表单、六列表格）刚好，再窄两列表单就要挤成一行。
+     字符，眼睛来回扫很累。1440 = 侧栏 216 + 内容内宽 1160 + 两侧各 32。
      限在 .shell 而不是 .content 上：只限内容的话导航会孤零零贴在屏幕最左边，
      中间空出一大片，看着比拉宽更难受。 */
   .shell{display:flex;min-height:100vh;max-width:1440px;margin:0 auto}
 
   .side{
-    width:200px;flex:none;background:var(--card);border-right:1px solid var(--line);
+    width:216px;flex:none;background:var(--card);border-right:1px solid var(--line);
     padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+    overflow-y:auto;
   }
   .brand{display:flex;align-items:center;gap:9px;padding:0 6px 16px}
   .brand .mark{width:28px;height:28px}
   .brand b{display:block;font-size:13px;line-height:1.3}
-  .brand span{font-size:10.5px;color:var(--dim)}
+  .brand span{font-size:11px;color:var(--dim)}
   .nav{display:flex;flex-direction:column;gap:1px}
+  /* 4 组导航：组标题 12/16/600 --dim，上间距 16（第一组不要），
+     左侧和导航项的文字对齐（10 = 项的左右内边距）。 */
+  .nav-group{display:flex;flex-direction:column;gap:1px;margin-top:16px}
+  .nav-group:first-child{margin-top:0}
+  .nav-t{font-size:12px;line-height:16px;font-weight:600;color:var(--dim);letter-spacing:.04em;
+    padding:0 10px;margin-bottom:4px}
   .nav a{
-    display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;
-    color:var(--muted);font-size:12.5px;cursor:pointer;white-space:nowrap;
+    display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:var(--r-sm);
+    color:var(--muted);font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;
+    transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
   }
   .nav a:hover{background:var(--line2);color:var(--text)}
-  .nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:500}
+  /* 当前页除底色外再加一道 2px 左侧内条：只靠浅蓝底在深色主题下不够显眼。 */
+  .nav a.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+  /* 当前页那条内阴影会盖掉全局焦点环，这里补一条：键盘停在当前页时也看得见。 */
+  .nav a:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
   .nav a svg{flex:none;opacity:.85}
-  .side-foot{margin-top:auto;padding:8px 9px 0;border-top:1px solid var(--line2);font-size:10.5px;color:var(--dim)}
+  .side-foot{margin-top:auto;padding:10px 10px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--dim)}
 
-  .content{flex:1;min-width:0;padding:0 28px 96px}
+  .content{flex:1;min-width:0;padding:0 32px 96px}
+  /* 页头高 72（padding 12 0 + 内容 48），粘性 + 底部 1px 线；
+     半透明底 + 模糊，滚动时内容不会从字里穿过去。 */
   .head{
     display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-    padding:18px 0 14px;position:sticky;top:0;z-index:20;
-    background:var(--bg);border-bottom:1px solid var(--line);
+    min-height:72px;padding:12px 0;position:sticky;top:0;z-index:var(--z-sticky);
+    background:var(--header-bg);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   }
-  .head h1{font-size:17px;margin:0;font-weight:600}
-  .head p{margin:3px 0 0;font-size:12px;color:var(--dim);max-width:56ch}
+  .head h1{font-size:20px;line-height:28px;margin:0;font-weight:600}
+  .head p{margin:2px 0 0;font-size:13px;line-height:20px;color:var(--dim);max-width:64ch}
   .head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
 
   /* ---------- 按钮 ----------
@@ -143,53 +213,110 @@
      按钮是浅灰底（--line2）、描边略深、字加粗半档。原来两者都是
      「白底 + 1px 边框 + 圆角」，所以按钮看着像空着的文本框。 */
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:6px;
-    border:1px solid #d5dbe5;background:var(--line2);color:var(--text);font-size:12.5px;font-weight:500;
-    cursor:pointer;font-family:inherit;transition:.13s;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:34px;padding:0 14px;border-radius:var(--r-sm);
+    border:1px solid var(--control-border);background:var(--line2);color:var(--text);font-size:13px;font-weight:500;
+    cursor:pointer;font-family:inherit;white-space:nowrap;
+    transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
   }
-  .btn:hover{background:var(--line);border-color:#c3cbd8}
+  .btn:hover{background:var(--line);border-color:var(--control-border-hover)}
   .btn:active{transform:translateY(1px)}
-  .btn:disabled{opacity:.55;cursor:default;transform:none}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
-  .btn.primary:hover{filter:brightness(1.08);border-color:var(--accent)}
-  /* 「添加」在检测通过之前必须是**灰的**。只把不透明度降到 .6 还是蓝的，
-     看着像「能点，只是淡了一点」；换成中性的灰底灰字才一眼看出点不动。 */
-  .btn.primary:disabled{
-    background:var(--line2);border-color:var(--line);color:var(--dim);
-  }
-  .btn.sm{padding:5px 10px;font-size:12px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn.sm{height:30px;padding:0 10px;font-size:12.5px}
+  .btn.lg{height:40px;padding:0 16px;font-size:14px}
   .btn.flat{background:transparent;border-color:transparent;color:var(--muted);font-weight:400}
-  .btn.flat:hover{background:var(--line2);border-color:var(--line);color:var(--text)}
+  .btn.flat:hover{background:var(--line2);border-color:transparent;color:var(--text)}
+  /* 危险动作（删域名、导入覆盖）只染字和描边，不用大面积红底：
+     红色一旦铺开，同一屏的其它操作也会看着危险。 */
+  .btn.danger{background:var(--err-soft);border-color:var(--err-line);color:var(--err)}
+  .btn.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+  /* 禁用统一成「灰底灰字描边」，不再靠不透明度：「添加」在检测通过前必须是
+     一眼看得出点不动的灰，而不是淡一点的蓝。 */
+  .btn:disabled,.btn:disabled:hover{
+    background:var(--line2);border-color:var(--line);color:var(--dim);
+    opacity:1;cursor:default;transform:none;filter:none;
+  }
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
+  /* 有未保存改动时，primary 后面点一个 6px 圆点。文案不动：按钮文字一变
+     宽窄就跟着变，页头跟着抖一下，比一个点还显眼。 */
+  .btn.dirty::after{
+    content:"";width:6px;height:6px;flex:none;border-radius:50%;
+    background:currentColor;opacity:.9;
+  }
+  /* 异步按钮：前置一个小转圈，宽度由 JS 钉住（见 setBusy），点了不跳。 */
+  .is-loading{cursor:default;pointer-events:none}
+  .is-loading::before{
+    content:"";display:inline-block;vertical-align:-2px;width:13px;height:13px;margin-right:6px;
+    border-radius:50%;border:2px solid currentColor;border-top-color:transparent;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
   /* 卡片里的一排操作按钮（「测试密钥」「立即更新一次」「导出/恢复」）。
      原来是借 .hero-actions 再写三行内联样式把它的上边框和内边距压掉，
      现在单起一个类，改这一处就够了。 */
   .act-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
-  @media (prefers-color-scheme: dark){
-    /* 深色主题里 --accent 换成了浅蓝（#7d9bff），白字压上去对比度只有
-       2:1 左右，按钮上的字基本糊成一片。改成深色字，对比度立刻回到 8:1。
-       登录页那个「登录」按钮同理。 */
-    .btn{border-color:#2f3947}
-    .btn:hover{border-color:#3c485a}
-    .btn.primary{color:#0f1319}
-    .login button.go{color:#0f1319}
-  }
 
   .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block;flex:none}
-  .dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(18,161,80,.14)}
-  .dot.busy{background:var(--warn);box-shadow:0 0 0 3px rgba(199,119,0,.16);animation:pulse 1.4s infinite}
+  .dot.ok{background:var(--ok-solid);box-shadow:0 0 0 3px var(--ok-tint)}
+  .dot.busy{background:var(--warn-solid);box-shadow:0 0 0 3px var(--warn-tint);animation:pulse 1.4s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 
   /* ---------- 卡片 ---------- */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
-  .card-h{padding:11px 16px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .card-h h2{margin:0;font-size:13.5px;font-weight:600}
-  .card-h .sub{font-size:11.5px;color:var(--dim)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:16px}
+  .card-h{padding:14px 20px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .card-h h2{margin:0;font-size:15px;line-height:22px;font-weight:600}
+  .card-h .sub{font-size:12.5px;line-height:18px;color:var(--dim)}
   .card-h .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-  .card-b{padding:16px}
+  .card-b{padding:20px}
+  /* 危险区：导入会盖掉全部设置，用红色描边圈出来，不再用大面积红底 */
+  .card.danger-zone{border-color:var(--err-line)}
+  /* 卡内分区：标题 14/20/600，上间距 24 + 一道 1px 线；不嵌套卡片 */
+  .sec + .sec{margin-top:24px;padding-top:24px;border-top:1px solid var(--line2)}
+  .sec-h{font-size:14px;line-height:20px;font-weight:600;margin-bottom:12px}
+  /* 计数徽标：卡头右边那种「3 个 / 已改 2 项」 */
+  .count{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--r-pill);
+    background:var(--line2);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+  /* 图例：三个 7px 圆点 + 说明，只给重写预览用 */
+  .legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12.5px;
+    line-height:18px;color:var(--dim);margin-bottom:10px}
+  .legend .lg{display:inline-flex;align-items:center;gap:6px}
+  .dot.warn{background:var(--warn-solid)}
+  /* 折叠的补充说明（「浏览器没下载？」「展开删除规则」）。
+     summary 做成一行链接样式，展开后正文比提示文字再淡一点。 */
+  .more{margin-top:12px}
+  .more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    min-height:32px;font-size:12.5px;font-weight:500;color:var(--accent)}
+  .more>summary::-webkit-details-marker{display:none}
+  .more>summary::after{content:"▾";font-size:10px;transition:transform var(--t-fast) var(--ease)}
+  .more[open]>summary::after{transform:rotate(180deg)}
+  .more p{margin:4px 0 0;font-size:12.5px;line-height:20px;color:var(--dim);max-width:72ch}
+  /* 风险块：标题用错误色、正文用次要色，整块不上红底——
+     红底铺开会让人以为「现在就已经出事了」。 */
+  .risk{margin:0 0 16px;padding:12px 16px;border:1px solid var(--line);
+    border-left:3px solid var(--err-solid);border-radius:var(--r-md);background:var(--surface-2)}
+  .risk .risk-t{font-size:13px;line-height:20px;font-weight:600;color:var(--err);margin-bottom:2px}
+  .risk p{margin:0;font-size:13px;line-height:20px;color:var(--muted);max-width:72ch}
+  .risk b{color:var(--text);font-weight:600}
 
-  .tag{font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;background:var(--line2);color:var(--muted)}
+  /* 标签 / 胶囊：三种高度固定成 20（tag）/ 22（pill），字号 12、字重 500，
+     状态必须带文字，不能只有颜色。 */
+  .tag{display:inline-flex;align-items:center;height:20px;font-size:12px;font-weight:500;padding:0 8px;
+    border-radius:var(--r-xs);white-space:nowrap;background:var(--line2);color:var(--muted)}
   .tag.ok{background:var(--ok-soft);color:var(--ok)}
-  .empty{padding:22px 20px;font-size:13px;color:var(--dim);text-align:center}
+  .empty{padding:0 20px;height:64px;line-height:20px;font-size:13px;color:var(--dim);text-align:center}
+  .empty .btn{margin-left:8px;vertical-align:middle}
+  /* 首屏骨架：三行，每行高度和真实行一致（16+12+16=44），数据回来时
+     表格不会往下跳。 */
+  tr.sk-row td{padding:16px 20px;border-bottom:1px solid var(--line2)}
+  tr.sk-row:last-child td{border-bottom:none}
+  .sk-line{display:block;height:12px;border-radius:var(--r-xs);background:var(--line2);
+    animation:sk-pulse 1.2s ease-in-out infinite}
+  .sk-block{padding:14px 20px}
+  .sk-block .sk-line{margin:8px 0}
+  @keyframes sk-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  /* 行内「重试 / 立即测速」这类就地入口：只在空态或错误态出现。 */
+  .retry{color:var(--accent);cursor:pointer;margin-left:8px;text-decoration:underline}
 
   /* 测速状态那一句：「空闲 · 成功 · 用时 38 秒」 */
   .runmeta{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);flex-wrap:wrap}
@@ -198,29 +325,58 @@
   /* 用 minmax(0,1fr) 而不是 1fr：1fr 的最小宽度是内容宽度，
      一行里某个输入框的 placeholder 长一点，那一列就会被撑宽，
      两列边界对不齐（用户名/密码那组就是这么歪的）。 */
-  .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
-  .field{margin-bottom:14px}
+  .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+  /* 服务商 / 优选域名：域名那一列要 1.5 份，否则 cf.example.com 会被挤成省略号 */
+  .form-grid.grid-15{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+  /* 三个短数字字段：≥1100 排 3 列；700–1099 回到 2 列（第三项换行）；≤700 跟
+     其它表单一样单列。下限必须写死在媒体查询里：.form-grid.cols-3 是两个类，
+     光靠下面 ≤700 的 .form-grid{1fr} 压不住它，手机上会一直停在两列。 */
+  @media(min-width:1100px){
+    .form-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(min-width:701px) and (max-width:1099px){
+    .form-grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  .field{margin-bottom:16px}
   /* 只削掉卡片里最后一个字段的下边距，别把「凭据区最后一个字段」也算进去——
      那样它下面那排字段的标签会被顶到上一行的说明文字上，中间一点缝都没有。 */
   .card-b > .field:last-child{margin-bottom:0}
-  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
+  label{display:block;font-size:13px;line-height:20px;color:var(--muted);margin-bottom:6px;font-weight:500}
   input[type=text],input[type=password],input[type=number],select,textarea{
-    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);
-    color:var(--text);font-size:13px;font-family:inherit;transition:.13s;
+    width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);
+    color:var(--text);font-size:14px;font-family:inherit;
+    transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);
   }
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,91,219,.12)}
-  textarea{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
-  .hint{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.6;max-width:74ch}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--focus)}
+  /* 技术内容（IP 段、链接、导出 JSON）用等宽字体，看着就是「这段要照抄」；
+     自由文本保持正文字体。height 由文本域自己撑。 */
+  textarea{height:auto;padding:8px 10px;font:12.5px/1.7 var(--font-mono);resize:vertical}
+  .hint{font-size:12.5px;line-height:20px;color:var(--dim);margin-top:6px;max-width:68ch}
+  /* 说明文字是随状态变的，没话说的时候不留空行：hosts 同步状态、记录类型说明
+     这些在「用不上」的场合都是空串，空着还占一行高度，看着像卡头下面多了一块。 */
+  .hint:empty{display:none}
   .hint b{color:var(--muted);font-weight:500}
   /* 长得像链接、干的是按钮的活（「收起」）。原来借的是 .hint 的灰色，
      跟旁边那行说明长得一样，点不点得动看不出来。 */
-  .lnk{font-size:11.5px;color:var(--accent);cursor:pointer;align-self:center}
+  .lnk{font-size:12.5px;color:var(--accent);cursor:pointer;align-self:center}
   .lnk:hover{text-decoration:underline}
-  code{background:var(--line2);padding:1px 5px;border-radius:4px;font-size:11.5px}
+  code{background:var(--line2);padding:1px 5px;border-radius:var(--r-xs);font-size:12px;font-family:var(--font-mono)}
 
-  .switch{display:flex;align-items:center;gap:9px}
+  .switch{display:flex;align-items:center;gap:10px;min-height:40px}
+  /* 密码框的「显示/隐藏」：登录页和改密页共用一套外观。
+     放在字段内部右侧，不额外占一行，输入框右侧留 44px 让它压不上去。 */
+  .pwd{position:relative}
+  .pwd input{padding-right:44px}
+  .pwd .eye{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:32px;height:32px;display:grid;place-items:center;border:none;border-radius:var(--r-sm);
+    background:transparent;color:var(--dim);cursor:pointer;
+  }
+  .pwd .eye:hover{color:var(--accent);background:var(--accent-soft)}
+  .pwd .eye.on{color:var(--accent)}
+  .pwd .eye:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
   .switch input{width:auto;accent-color:var(--accent)}
-  .switch label{margin:0;color:var(--text);font-size:13px;font-weight:400}
+  .switch label{margin:0;color:var(--text);font-size:14px;font-weight:400;cursor:pointer}
 
   /* ---------- 域名：上面一个添加框，下面一张已添加列表 ---------- */
   /* 添加框：输入框 + 「检测」+「添加」并排。添加按钮在检测通过之前是灰的、
@@ -244,70 +400,76 @@
   .wild{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;color:var(--muted);cursor:pointer}
   .wild input{width:auto;accent-color:var(--accent);margin:0;cursor:pointer;flex:none}
   .wild .wtag{
-    font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:5px;
+    font-family:var(--font-mono);font-size:11px;padding:2px 6px;border-radius:var(--r-xs);
     background:var(--card);border:1px solid var(--line);color:var(--dim);
     max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
 
   /* 已添加列表 */
-  .dom-list{margin-top:12px;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+  /* 已添加列表：行高 44，删除按钮 32×32 热区（手机上点得准） */
+  .dom-list{margin-top:12px;border:1px solid var(--line2);border-radius:var(--r-sm);overflow:hidden}
   .dom-list:empty{display:none}
-  .dom-item{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--line2);background:var(--card)}
+  .dom-item{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 12px 6px 14px;
+    border-bottom:1px solid var(--line2);background:var(--card)}
   .dom-item:last-child{border-bottom:none}
-  .dom-item .dname{font-size:13px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dom-item .dname{font-size:14px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dom-item .sp{flex:1}
-  .dom-item .dip{font-size:11px;color:var(--dim);font-family:var(--mono);flex:none}
+  .dom-item .dip{font-size:12.5px;color:var(--dim);font-family:var(--font-mono);flex:none}
   /* 子域开关做成小胶囊：比再塞一个复选框窄，手机上也不会把域名挤成
      「openai.c…」。 */
   .wchip{
-    font-size:11px;padding:3px 9px;border-radius:20px;cursor:pointer;flex:none;white-space:nowrap;
+    display:inline-flex;align-items:center;height:22px;font-size:12px;font-weight:500;padding:0 10px;border-radius:var(--r-pill);
+    cursor:pointer;flex:none;white-space:nowrap;
     border:1px solid var(--line);background:var(--card);color:var(--dim);
-    font-family:inherit;transition:.15s;
+    font-family:inherit;transition:border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
   }
   .wchip:hover{border-color:var(--accent);color:var(--accent)}
-  .wchip.on{background:var(--accent-soft);border-color:#c7d2fe;color:var(--accent);font-weight:500}
+  .wchip.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);font-weight:500}
   .wchip:disabled{opacity:.55;cursor:default}
-  .dom-item .del{border:none;background:transparent;color:var(--dim);cursor:pointer;padding:6px;border-radius:7px;flex:none;display:grid;place-items:center}
-  .dom-item .del:hover{color:var(--err);background:#fef3f2}
-  @media (prefers-color-scheme: dark){
-    /* 浅红底在深色下是一块白斑，换成半透明红 */
-    .dom-item .del:hover{background:rgba(248,113,113,.15)}
-    .wchip.on{border-color:#334066}
-  }
+  .dom-item .del{border:none;background:transparent;color:var(--dim);cursor:pointer;
+    width:32px;height:32px;border-radius:var(--r-sm);flex:none;display:grid;place-items:center}
+  .dom-item .del:hover{color:var(--err);background:var(--err-soft)}
+  /* 空列表：96 高的块 + 一句怎么加。空 div 会让人以为这一页没加载完。 */
+  .dom-empty{height:96px;display:grid;place-items:center;text-align:center;
+    font-size:13px;line-height:20px;color:var(--dim);padding:0 16px}
 
-  /* 告警条 */
+  /* ---------- 提示条 / 结果面板 ----------
+     提示条 = 3px 左条 + 一句结论：底色只在语义色时上，普通信息用 --surface-2。
+     结果（测试密钥、推送、导入）用 .res：标题 + KV + 下一步，留在页面上，
+     不靠会自动消失的 toast。 */
   .banner{
-    padding:10px 13px;border-radius:6px;font-size:12.5px;line-height:1.6;margin-bottom:12px;
-    background:var(--line2);border:1px solid var(--line);
+    padding:12px 16px;border-radius:var(--r-md);font-size:13px;line-height:20px;margin-bottom:12px;
+    background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--line);
+    color:var(--text);
   }
   .banner b{font-weight:600}
-  .banner.warn{background:var(--warn-soft);border-color:#f6e0bb;color:#8a5300}
-  .banner.warn b{color:#7a4900}
-  .banner.err{background:#fef3f2;border-color:#fbd5d2;color:#a01f16}
-  .banner.err b{color:#8a1a12}
-  @media (prefers-color-scheme: dark){
-    .banner.warn{background:#2a2113;border-color:#4a3a18;color:#e8c98a}
-    .banner.err{background:#2b1717;border-color:#5a2a26;color:#f3a9a4}
-    /* 加粗那句要单独再提亮一次：上面只改了 .banner 的颜色，而
-       `.banner.err b{color:#8a1a12}` 是深红——深红压在深红底上几乎看不见。
-       （2026-11-17 截图核对时发现的，量出来是 rgb(138,26,18) 压 rgb(43,23,23)。）*/
-    .banner.warn b{color:#f3d9a4}
-    .banner.err b{color:#ffc4bf}
-  }
+  .banner.warn{background:var(--warn-soft);border-color:var(--warn-line);border-left-color:var(--warn-solid);color:var(--warn)}
+  .banner.err{background:var(--err-soft);border-color:var(--err-line);border-left-color:var(--err-solid);color:var(--err)}
+  .banner .next{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
 
-  /* DDNS 结果 */
+  .res{
+    margin-top:10px;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);
+  }
+  .res>.t{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;margin:0 0 8px}
+  .res.ok>.t{color:var(--ok)}
+  .res.warn>.t{color:var(--warn)}
+  .res.err>.t{color:var(--err)}
+  .res .hint{margin-top:8px}
+  .res .hint:first-of-type{margin-top:10px}
+
+  /* DDNS / 导入结果的只读 KV 行：键 104 + 值，虚线分隔 */
   .kv{display:flex;flex-direction:column;gap:2px;margin:10px 0}
-  .kv .line{display:flex;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line2)}
+  .kv .line{display:flex;gap:10px;font-size:13px;line-height:20px;padding:6px 0;border-bottom:1px dashed var(--line2)}
   .kv .line:last-child{border-bottom:none}
-  .kv .k2{color:var(--dim);width:96px;flex:none}
+  .kv .k2{color:var(--dim);width:104px;flex:none}
   .kv .v2{word-break:break-all}
 
   /* AdGuard 重写表。
      列表定高、内部滚动：hosts 源接进来之后这里动辄几十上百条，整块摊开会把
      下面所有卡片顶到看不见的地方。360 大约是九行，够看清「哪几条会被改」。 */
-  .rw-list{margin-top:10px;border:1px solid var(--line2);border-radius:6px;
+  .rw-list{margin-top:10px;border:1px solid var(--line2);border-radius:var(--r-sm);
     max-height:360px;overflow-y:auto}
-  .rw-item{display:flex;align-items:center;gap:10px;padding:9px 13px;font-size:12.5px;
+  .rw-item{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 14px;font-size:13px;
     border-bottom:1px solid var(--line2);background:var(--ok-soft)}
   .rw-item:last-child{border-bottom:none}
   .rw-item.stale{background:var(--warn-soft)}
@@ -315,12 +477,15 @@
      实际一直是安全的——底色跟着真实后果走，界面才不会比实际更吓人。 */
   .rw-item.foreign{background:transparent}
   .rw-item .d{font-weight:500;min-width:0;word-break:break-all}
-  .rw-item .i{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;word-break:break-all}
-  .rw-item .mark{margin-left:auto;font-size:11px;white-space:nowrap;flex:none}
+  .rw-item .i{color:var(--muted);font-family:var(--font-mono);font-size:12.5px;word-break:break-all}
+  .rw-item .mark{margin-left:auto;font-size:12px;font-weight:500;white-space:nowrap;flex:none}
   .rw-item .mark.keep{color:var(--ok)}
   .rw-item .mark.drop{color:var(--warn)}
   .rw-item .mark.out{color:var(--muted)}
-  .rw-empty{padding:16px;font-size:12.5px;color:var(--dim);text-align:center}
+  /* 空态/错误态：用 flex 居中，不用固定 line-height——手机上这句话会折成
+     两行，64px 的行高一折就溢出到框外面。 */
+  .rw-empty{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;
+    min-height:64px;padding:16px;font-size:13px;line-height:20px;color:var(--dim);text-align:center}
 
   /* ---------- 分页 ---------- */
   .page{display:none}
@@ -329,85 +494,97 @@
   /* ---------- 日志抽屉 ---------- */
   .drawer{
     position:fixed;right:20px;bottom:20px;width:560px;max-width:calc(100vw - 40px);
-    background:var(--card);border:1px solid var(--line);border-radius:8px;
-    box-shadow:var(--shadow-pop);z-index:60;overflow:hidden;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-pop);z-index:var(--z-drawer);overflow:hidden;
   }
   .drawer.collapsed{width:300px}
   .drawer.collapsed .drawer-b{display:none}
-  .drawer-h{display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer;
-    border-bottom:1px solid var(--line2);background:var(--line2)}
+  .drawer-h{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;cursor:pointer;
+    border-bottom:1px solid var(--line2);background:var(--line2);white-space:nowrap}
   .drawer.collapsed .drawer-h{border-bottom:none}
-  .drawer-h b{font-size:12.5px;font-weight:600}
-  .drawer-h .live{font-size:10.5px;color:var(--ok);background:var(--ok-soft);padding:1px 7px;
-    border-radius:999px;display:inline-flex;align-items:center;gap:4px}
-  .drawer-h .live i{width:5px;height:5px;border-radius:50%;background:var(--ok);display:block}
+  .drawer-h:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--focus)}
+  .drawer-h b{font-size:13px;font-weight:600}
+  .drawer-h .live{font-size:11px;color:var(--ok);background:var(--ok-soft);padding:1px 7px;
+    border-radius:var(--r-pill);display:inline-flex;align-items:center;gap:4px}
+  .drawer-h .live i{width:5px;height:5px;border-radius:50%;background:var(--ok-solid);display:block}
   .drawer-h .grow{flex:1}
-  .drawer-h .chev{transition:.2s;color:var(--dim)}
+  .drawer-h .chev{transition:transform var(--t-fast) var(--ease);color:var(--dim)}
   .drawer.collapsed .drawer-h .chev{transform:rotate(180deg)}
 
   .logs{
-    height:320px;overflow:auto;padding:12px 14px;
-    font:11.5px/1.85 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);
+    height:320px;overflow:auto;padding:12px 16px;
+    font:12px/1.7 var(--font-mono);color:var(--muted);
     /* 必须 pre-wrap：日志是用 textContent 一次性写进来的纯文本，行与行之间
        只有 \n。改成 normal 会把所有行挤成一整段（试过，真的会）。 */
     white-space:pre-wrap;word-break:break-all;cursor:text;user-select:text;
   }
   /* 日志框下面是滚动区边界，正文可能正好被切在半行上；加一条分隔线，
      让「被切掉」看起来是「这里还能往下滚」，而不是排版坏了。 */
-  .drawer .hint{padding:8px 14px 12px;margin:0;border-top:1px solid var(--line2)}
+  .drawer .hint{padding:8px 16px 12px;margin:0;border-top:1px solid var(--line2);font-size:12px;line-height:20px}
 
-  /* ---------- toast ---------- */
+  /* ---------- toast ----------
+     四种变体只有左侧那条 3px 色条不同：底色统一用「反色」（深底浅字），
+     压在页面任何一块内容上都看得见。错误 4 秒、警告 3.2 秒，普通 2.4 秒。 */
   .toast{
-    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:300;
-    background:#1b2230;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;
-    opacity:0;pointer-events:none;transition:.22s;
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);z-index:var(--z-toast);
+    background:var(--text);color:var(--bg);padding:10px 14px;border-radius:var(--r-md);
+    font-size:13px;line-height:20px;
+    border-left:3px solid transparent;
+    opacity:0;pointer-events:none;
+    transition:opacity var(--t-base) var(--ease),transform var(--t-base) var(--ease);
     /* width:max-content 是必须的。只有 left:50% 而没有 right 时，固定定位元素
        的「收缩到合适」是按「从 50% 到右边缘」这段可用宽度算的——390px 的手机
        上只剩 195px，一句「已保存；还没填 AdGuard 地址…」被折成三行，还正好
        压在下面那句说明上（2026-11-18 手机截图核对时发现的）。 */
-    width:max-content;max-width:calc(100vw - 40px);
-    box-shadow:0 12px 30px -10px rgba(0,0,0,.4);
+    width:max-content;max-width:min(420px, calc(100vw - 32px));
+    box-shadow:var(--shadow-modal);
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.ok{border-left-color:var(--ok-solid)}
+  .toast.warn{border-left-color:var(--warn-solid)}
+  .toast.err{border-left-color:var(--err-solid)}
+  .toast .ti{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:6px}
+  .toast.ok .ti{color:var(--ok-solid)}
+  .toast.warn .ti{color:var(--warn-solid)}
+  .toast.err .ti{color:var(--err-solid)}
 
 
   /* ---------- 概览页：四张独立指标卡 ----------
      数值全部来自 --accent/--ok/--line 这一套既有令牌，所以浅色和深色
      两套主题都不用另写一份配色。 */
   /* 第一格要放下一条完整地址加复制按钮，后三格只有一行数字加一行说明，
-     四格等宽必然一边挤一边空。1.6 是量出来的：1100px 宽的窗口下第一格
-     278px，v6 地址正好不折行；后三格 174px，说明文字仍然完整。
-     1080px 以下这条被媒体查询改成两列，不影响手机。 */
+     四格等宽必然一边挤一边空。1.6 是量出来的：第一格能放下整条 v6 地址，
+     后三格的说明文字仍然完整。≤900 这条被媒体查询改成 2×2。 */
   .kpis{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));
-    gap:10px;margin-bottom:12px}
+    gap:12px;margin-bottom:16px}
   .kpi{
-    background:var(--card);border:1px solid var(--line);border-radius:8px;
-    padding:12px 14px;position:relative;min-width:0;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    padding:14px 16px;position:relative;min-width:0;
   }
-  .kpi .k{font-size:11.5px;color:var(--dim);margin-bottom:5px}
+  .kpi .k{font-size:12.5px;line-height:18px;color:var(--dim);margin-bottom:6px}
   .kpi .v{
-    font-size:19px;font-weight:600;letter-spacing:.2px;line-height:1.25;
+    font-size:24px;font-weight:600;letter-spacing:.2px;line-height:30px;
     font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .kpi .v.sm{font-size:16px}
+  .kpi .v.sm{font-size:18px;line-height:24px}
   .kpi .v .unit{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
   .kpi .v .miss{color:var(--dim)}
-  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5;
+  .kpi .s{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:18px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 「当前最优 IP」这一格里两族各一行（IPv4、IPv6），格式完全一致：
-     小徽标 + 国家 + 地址 + 复制按钮，同一套字号和字体。以前 v4 是 16px 粗体、
-     v6 是 11.5px 细体，同一格里两种规格，看着像两个控件拼在一起。
+     小徽标 + 国家 + 地址 + 复制按钮，同一套字号和字体。
      地址 39 个字符放不下一行时只在冒号处折（见 loadStatus 里的 wbr），不截断。
      v6 那行上面一道极淡的分隔线：不加线会读成「172.64.x.x 下面挂着个 v6」。 */
   .kpi .irow{
     display:flex;flex-wrap:wrap;align-items:center;gap:5px;
-    font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.45;
+    font-family:var(--font-mono);font-size:12.5px;color:var(--muted);line-height:18px;
   }
   /* 徽标后面那段是国家名，和地址同字号同颜色，只换字体：中文用正文字体更清楚。 */
-  .kpi .irow .place{font-family:var(--font)}
+  .kpi .irow .place{font-family:var(--font-sans)}
+  /* 微型标签：规范里唯一允许的 11 号字，只出现在这种一格一族的徽标上。 */
   .kpi .irow .tag{
-    flex:none;font-size:9.5px;letter-spacing:.2px;padding:1px 4px;
-    color:var(--accent);background:var(--accent-soft);border-radius:3px;
+    flex:none;height:16px;font-size:11px;font-weight:500;letter-spacing:.2px;padding:0 5px;
+    color:var(--accent);background:var(--accent-soft);border-radius:var(--r-xs);
   }
   /* 「地址 + 复制」绑成一组：换行时整组一起走，复制按钮不会单独掉到一行。 */
   .kpi .irow .addr{display:flex;align-items:center;gap:5px;min-width:0}
@@ -439,52 +616,51 @@
   .ipx .cpbtn:hover{color:var(--accent);background:var(--accent-soft)}
 
   /* ---------- 结果表 ---------- */
+  /* 表头 40、行 44：行高固定成 44 之后，一列数字上下才对得齐；
+     表头字号比正文小一档、字重 500、颜色用 --muted（不是 --dim，
+     表头是要读的，不是提示文字）。 */
   .card-b.tight{padding:0}
-  table.nodes{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.nodes{width:100%;border-collapse:collapse;font-size:13px;line-height:20px}
   table.nodes thead th{
-    text-align:left;font-weight:500;color:var(--dim);font-size:11.5px;letter-spacing:.3px;
-    padding:9px 16px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap;
+    text-align:left;font-weight:500;color:var(--muted);font-size:12px;line-height:16px;letter-spacing:.2px;
+    height:40px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap;
   }
-  table.nodes tbody td{padding:10px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  table.nodes tbody td{padding:12px 20px;border-bottom:1px solid var(--line2);vertical-align:middle;
+    font-variant-numeric:tabular-nums}
   table.nodes tbody tr:last-child td{border-bottom:none}
-  table.nodes tbody tr:hover{background:#fafbfd}
-  table.nodes tr.best{background:linear-gradient(90deg,rgba(18,161,80,.055),transparent 62%)}
-  table.nodes tr.best:hover{background:linear-gradient(90deg,rgba(18,161,80,.09),transparent 62%)}
+  table.nodes tbody tr:hover{background:var(--row-hover)}
+  /* 最快那一行：左侧 2px 色条 + 4% 绿底。色条画在第一个 td 的 inset 阴影上，
+     画在 tr 上在 border-collapse 里不生效。 */
+  table.nodes tr.best{background:var(--ok-tint)}
+  table.nodes tr.best:hover{background:var(--ok-tint)}
+  table.nodes tr.best td:first-child{box-shadow:inset 2px 0 0 var(--ok-solid)}
   .rk{
-    width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;
+    width:22px;height:22px;border-radius:var(--r-sm);display:inline-grid;place-items:center;
     font-size:11px;font-weight:600;background:var(--line2);color:var(--muted);
     font-variant-numeric:tabular-nums;
   }
   tr.best .rk{background:var(--ok-soft);color:var(--ok)}
-  td.c-ip{font-family:var(--mono);font-size:12px;color:var(--text);white-space:nowrap}
-  td.c-loc{font-size:12.5px;color:var(--muted)}
+  td.c-ip{font-family:var(--font-mono);font-size:12.5px;color:var(--text);white-space:nowrap}
+  td.c-loc{font-size:13px;color:var(--muted)}
   td.c-loc b{color:var(--text);font-weight:600}
-  td.c-loc .code, table.det .d-loc .code{color:var(--dim);font-family:var(--mono);font-size:11px;margin-left:4px}
+  td.c-loc .code, table.det .d-loc .code{color:var(--dim);font-family:var(--font-mono);font-size:11.5px;margin-left:4px}
   /* 速度条按列宽铺开（上限 160px）：固定 88px 的话，「速度」这一列
      右边会留一大片空白，看着像数字和条不是一组的。 */
   .bar{height:5px;border-radius:3px;background:var(--line2);overflow:hidden;
     width:100%;max-width:160px;margin-bottom:5px}
-  .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3b5bdb,#5c7cfa)}
-  tr.best .bar i{background:linear-gradient(90deg,#12a150,#37b26c)}
-  .num{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent-bar-2))}
+  tr.best .bar i{background:linear-gradient(90deg,var(--ok-solid),var(--ok-solid-2))}
+  .num{font-family:var(--font-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .num.dim{color:var(--dim)}
-  .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;display:inline-block}
-  .pill.ok{background:var(--ok-soft);color:var(--ok);border-color:#c9ecd8}
+  .pill{display:inline-flex;align-items:center;height:22px;font-size:12px;font-weight:500;padding:0 10px;
+    border-radius:var(--r-pill);border:1px solid transparent;white-space:nowrap}
+  .pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
   .pill.mut{background:var(--line2);color:var(--muted);border-color:var(--line)}
   /* 历史表里「失败」那一格。红底不深，因为它是二十行里偶尔出现的一种状态，
      不是错误提示——整行变红就太吵了。 */
-  .pill.bad{background:rgba(217,45,32,.08);color:var(--err);border-color:rgba(217,45,32,.22)}
+  .pill.bad{background:var(--err-soft);color:var(--err);border-color:var(--err-line)}
 
-  @media (prefers-color-scheme: dark){
-    table.nodes thead th{background:#1b212b}
-    table.nodes tbody tr:hover{background:#1b212b}
-    table.v6t thead th{background:#1b212b}
-    table.v6t tbody tr:hover{background:#1b212b}
-    table.hist thead th{background:#1b212b}
-    table.hist tbody tr:hover{background:#1b212b}
-    .pill.ok{border-color:#1f4430}
-    .pill.bad{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.28)}
-  }
+
   /* ---------- 高级设置（引擎参数） ----------
      四十来个开关不能平铺：一屏塞不下，而且「不确定就别动」这句话必须
      出现在每一行旁边，而不是只在页面顶上喊一次。所以每个参数后面跟一个
@@ -494,31 +670,32 @@
      气泡的定位挂在整行（.adv-row）上，不是挂在问号上：问号在长标签后面
      会跑到行尾，气泡再从那儿往下展开就顶出卡片右边了。挂整行 + 左右各
      留 14px，多窄的屏都不会横向溢出。 */
-  .adv-note{font-size:12px;color:var(--muted);background:var(--accent-soft);
-    border:1px solid var(--line2);border-radius:6px;padding:9px 12px;line-height:1.65;margin-bottom:12px}
+  .adv-note{font-size:12.5px;line-height:20px;color:var(--muted);background:var(--accent-soft);
+    border:1px solid var(--line2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:12px}
   .adv-note b{color:var(--text);font-weight:600}
-  .adv-group{border:1px solid var(--line2);border-radius:6px;margin-bottom:8px}
-  .adv-group>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;
-    align-items:baseline;gap:9px;flex-wrap:wrap;border-radius:6px}
+  .adv-group{border:1px solid var(--line2);border-radius:var(--r-sm);margin-bottom:8px}
+  .adv-group>summary{list-style:none;cursor:pointer;padding:10px 14px;min-height:44px;display:flex;
+    align-items:center;gap:9px;flex-wrap:wrap;border-radius:var(--r-sm)}
   .adv-group>summary::-webkit-details-marker{display:none}
   .adv-group>summary:hover{background:var(--line2)}
   .adv-group>summary .adv-t{font-size:13px;font-weight:600}
-  .adv-group>summary .adv-s{font-size:11.5px;color:var(--dim)}
-  .adv-group>summary .adv-n{margin-left:auto;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
-  .adv-row{position:relative;display:grid;grid-template-columns:1fr auto;
-    gap:14px;align-items:center;padding:11px 14px;border-top:1px solid var(--line2)}
+  .adv-group>summary .adv-s{font-size:12px;color:var(--dim)}
+  .adv-group>summary .adv-n{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .adv-row{position:relative;display:grid;grid-template-columns:1fr 152px;
+    gap:16px;align-items:center;padding:11px 14px;border-top:1px solid var(--line2)}
   .adv-row .lab{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}
-  .adv-row .lab .chg{font-size:10px;color:var(--accent);background:var(--accent-soft);
-    border-radius:4px;padding:1px 5px;flex:0 0 auto}
-  .adv-row input[type=text],.adv-row input[type=number],.adv-row select{width:152px;margin:0}
+  .adv-row .lab .chg{font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-soft);
+    border-radius:var(--r-xs);padding:1px 6px;flex:0 0 auto}
+  .adv-row input[type=text],.adv-row input[type=number],.adv-row select{width:152px;height:32px;font-size:13px;margin:0}
   .adv-row input[type=checkbox]{width:auto;margin:0;accent-color:var(--accent)}
   .q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex:0 0 auto;
     border-radius:50%;border:1px solid var(--line);background:var(--line2);color:var(--dim);
-    font-size:10px;font-weight:700;cursor:help;user-select:none}
+    font-size:10px;font-weight:600;cursor:help;user-select:none}
   .q:hover,.q:focus{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);outline:none}
+  .q:focus-visible{box-shadow:0 0 0 3px var(--focus)}
   .q .tip{display:none;position:absolute;left:14px;right:14px;top:calc(100% - 6px);z-index:80;
-    padding:9px 11px;border-radius:6px;background:var(--card);border:1px solid var(--line);
-    box-shadow:var(--shadow-pop);color:var(--muted);font-size:11.5px;font-weight:400;
+    padding:9px 11px;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line);
+    box-shadow:var(--shadow-pop);color:var(--muted);font-size:12px;font-weight:400;
     line-height:1.7;text-align:left;white-space:normal}
   .q:hover .tip,.q:focus .tip{display:block}
   @media(max-width:700px){
@@ -541,22 +718,24 @@
      c-ip/c-lat/c-spd 写死的 grid-area 布局，而 v6 的地址列要能折行、第三行排法
      也不一样，硬套会串位。这里自带一份窄屏规则，桌面看起来一模一样。
      全部用现成变量，深色模式自动适配，不写死颜色。 */
-  table.v6t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.v6t{width:100%;border-collapse:collapse;font-size:13px;line-height:20px}
   table.v6t thead th{
-    text-align:left;font-weight:500;color:var(--dim);font-size:11.5px;letter-spacing:.3px;
-    padding:9px 16px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap;
+    text-align:left;font-weight:500;color:var(--muted);font-size:12px;line-height:16px;letter-spacing:.2px;
+    height:40px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap;
   }
-  table.v6t tbody td{padding:10px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  table.v6t tbody td{padding:12px 20px;border-bottom:1px solid var(--line2);vertical-align:middle;
+    font-variant-numeric:tabular-nums}
   table.v6t tbody tr:last-child td{border-bottom:none}
-  table.v6t tbody tr:hover{background:#fafbfd}
-  table.v6t tr.best{background:linear-gradient(90deg,rgba(18,161,80,.055),transparent 62%)}
-  table.v6t tr.best:hover{background:linear-gradient(90deg,rgba(18,161,80,.09),transparent 62%)}
+  table.v6t tbody tr:hover{background:var(--row-hover)}
+  table.v6t tr.best{background:var(--ok-tint)}
+  table.v6t tr.best:hover{background:var(--ok-tint)}
+  table.v6t tr.best td:first-child{box-shadow:inset 2px 0 0 var(--ok-solid)}
   /* 最快那一行的序号和速度条也要变绿。行标和主表同名（都叫 best），
      否则同一个页面上两种「最快」长得不一样。 */
   table.v6t tr.best .rk{background:var(--ok-soft);color:var(--ok)}
-  table.v6t tr.best .bar i{background:linear-gradient(90deg,#12a150,#37b26c)}
+  table.v6t tr.best .bar i{background:linear-gradient(90deg,var(--ok-solid),var(--ok-solid-2))}
   /* 地址必须能断行：一个 v6 地址 39 个字符，nowrap 会把表格顶出屏幕。 */
-  table.v6t td.c-v6{font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-all;min-width:180px}
+  table.v6t td.c-v6{font-family:var(--font-mono);font-size:12px;color:var(--text);word-break:break-all;min-width:180px}
   table.v6t td.c-spd, table.v6t td.c-lat{white-space:nowrap}
   /* 状态列和上面 IPv4 的「状态」一样左对齐（两边都叫 .c-wr，
      一对齐才像同一张表的两个族）；手机上才靠右，见窄屏那段。 */
@@ -579,12 +758,12 @@
   /* IPv6 那一节：接在「本次测速结果」的说明文字下面，和上面的表格共用一张卡。
      一条分隔线把它和 IPv4 分开，但表头、行高、胶囊都跟上面完全一致。 */
   .v6-sec{border-top:1px solid var(--line2);margin-top:14px}
-  .v6-sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px 0}
-  .v6-sec-h b{font-size:13px;color:var(--text);margin-right:auto}
+  .v6-sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px 0}
+  .v6-sec-h b{font-size:14px;line-height:20px;color:var(--text);margin-right:auto}
   /* 这行只在「正在测」「失败了」「一条没测出来」的时候才有字，测出结果时是空的。
      空着还占着上下 padding，就会在标题和表格之间留一段说不出所以然的空白，
      所以空了不占位，间距交给下面表格自己的 margin-top。 */
-  .v6-sec-note{font-size:12px;color:var(--dim);line-height:1.6;padding:8px 16px 0}
+  .v6-sec-note{font-size:12.5px;line-height:20px;color:var(--dim);padding:8px 20px 0}
   .v6-sec-note:empty{display:none}
   .v6-sec-note b{color:var(--text)}
   .v6-sec .card-b{margin-top:8px}
@@ -612,30 +791,27 @@
     position:relative;flex:none;width:36px;height:20px;margin:0;
     /* 轨道要能看见：原来和 --line2 同色，摆进「添加框」那种 --line2 底色的
        区域里就整块消失了，只剩一个白点飘着。 */
-    border:1px solid #cfd6e2;border-radius:11px;
-    background:#d8dee8;cursor:pointer;
+    border:1px solid var(--control-border-hover);border-radius:11px;
+    background:var(--control-border);cursor:pointer;
     transition:background .18s,border-color .18s;
   }
   input.tgl[type=checkbox]::before{
     content:"";position:absolute;top:2px;left:2px;
-    width:14px;height:14px;border-radius:50%;background:#fff;
-    box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s;
+    width:14px;height:14px;border-radius:50%;background:var(--switch-knob);
+    box-shadow:var(--shadow-knob);transition:transform .18s;
   }
   input.tgl[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
   input.tgl[type=checkbox]:checked::before{transform:translateX(16px)}
-  input.tgl[type=checkbox]:focus-visible{box-shadow:0 0 0 3px rgba(59,91,219,.28)}
-  @media (prefers-color-scheme: dark){
-    input.tgl[type=checkbox]{background:#39424f;border-color:#46505f}
-  }
+  input.tgl[type=checkbox]:focus-visible{box-shadow:0 0 0 3px var(--focus)}
   /* ---------- 备份恢复结果 ----------
      为什么不用 toast：一段「已恢复 9 项；这 6 项文件里没，保持了原值：…」
      有一百多字，toast 2.2 秒就消失，等于没说（登录失败那句也是这个理由）。
      这里给它一个自己的位置，一直留到用户下次操作。 */
   .imp-box{
-    margin-top:12px;padding:10px 12px;border:1px solid var(--line);
-    border-radius:6px;background:var(--line2);
+    margin-top:12px;padding:16px;border:1px solid var(--line);
+    border-radius:var(--r-md);background:var(--card);
   }
-  .imp-box .t{font-weight:600;margin-bottom:4px}
+  .imp-box .t{font-size:14px;line-height:20px;font-weight:600;margin-bottom:6px}
   .imp-box .ok{color:var(--ok)}
   .imp-box .gap{color:var(--warn)}
   .imp-box .kv{color:var(--muted);word-break:break-word}
@@ -643,23 +819,26 @@
      一行一轮，点开看这一轮的节点。列比上面几张表多（还带触发来源和耗时），
      所以单独一套列宽，不和「本次测速结果」那张共用：那张锁的是六列，
      硬套会把某一列挤成零宽。 */
-  table.hist{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+  table.hist{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:20px}
   table.hist thead th{
-    text-align:left;font-weight:500;color:var(--dim);font-size:11.5px;letter-spacing:.3px;
-    padding:9px 16px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap;
+    text-align:left;font-weight:500;color:var(--muted);font-size:12px;line-height:16px;letter-spacing:.2px;
+    height:40px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap;
   }
-  table.hist tbody td{padding:10px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  table.hist tbody td{padding:12px 20px;border-bottom:1px solid var(--line2);vertical-align:middle;
+    font-variant-numeric:tabular-nums}
   table.hist tbody tr{cursor:pointer}
-  table.hist tbody tr:hover{background:#fafbfd}
+  table.hist tbody tr:hover{background:var(--row-hover)}
+  /* 行是 tabindex=0 的：键盘走到它的时候也要看得出停在哪一行 */
+  table.hist tbody tr:focus-visible{outline:none;background:var(--row-hover);box-shadow:inset 2px 0 0 var(--accent)}
   table.hist tbody tr:last-child td{border-bottom:none}
-  table.hist td.h-time{font-family:var(--mono);font-size:12px;white-space:nowrap}
+  table.hist td.h-time{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
   /* 触发来源：手动/定时/开机三个词，不是数字，跟着正文走，只是弱一点。 */
   table.hist td.h-trg{color:var(--muted);white-space:nowrap}
   /* 地址可能很长（v6 写进 AAAA 的轮次也会落在这张表里），列宽固定后得自己收尾。 */
-  table.hist td.h-ip{font-family:var(--mono);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.hist td.h-ip{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   table.hist td.h-lat, table.hist td.h-spd, table.hist td.h-wr, table.hist td.h-dur{
-    font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
-  table.hist td.empty{text-align:center;color:var(--dim);padding:22px 16px}
+    font-family:var(--font-mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+  table.hist td.empty{text-align:center;color:var(--dim);padding:0 20px}
   /* 列宽写在表头上：八列交给 auto 分，IP 那列会随地址长短抖，上下两轮对不齐。
      这几个百分比是按「每列最长的那句话要放得下」倒算的（时间 75px、IP 100px、
      「23.24 ms」60px、「139 秒」44px，再加两侧内边距），不是均分：均分到
@@ -672,7 +851,7 @@
   table.hist thead th:nth-child(6){width:9%}
   table.hist thead th:nth-child(7){width:9%}
   table.hist thead th:nth-child(8){width:9%}
-  .hist-foot{padding:11px 16px 13px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--dim);line-height:1.7}
+  .hist-foot{padding:12px 20px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--dim);line-height:20px}
   /* 900px 以下先收掉三列。八列在这个宽度放得下但每列只剩几十像素，
      「139 秒」会贴着格子边。藏起来的触发、写入、耗时在明细弹窗里都有，
      点一行就看得到，不是丢了信息。 */
@@ -690,19 +869,19 @@
   /* ---------- 详情弹窗 ----------
      只在历史页用，所以不单独抽组件：桌面居中，手机铺满，
      点遮罩或 Esc 关掉。 */
-  .modal{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;
-    padding:24px;background:rgba(16,24,40,.42)}
+  .modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;
+    padding:24px;background:var(--overlay)}
   .modal.on{display:flex}
-  .modal-box{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-pop);
-    width:100%;max-width:780px;max-height:82vh;display:flex;flex-direction:column}
-  .modal-h{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line2)}
-  .modal-h b{font-size:13.5px}
-  .modal-h .sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6;word-break:break-word}
+  .modal-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-modal);
+    width:100%;max-width:780px;max-height:84vh;display:flex;flex-direction:column}
+  .modal-h{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2)}
+  .modal-h b{font-size:15px;line-height:22px}
+  .modal-h .sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:20px;word-break:break-word}
   .modal-h .right{margin-left:auto}
-  .modal-b{overflow:auto;padding:6px 0 10px}
-  .det-h{padding:10px 18px 4px;font-size:12px;color:var(--muted)}
-  table.det{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
-  table.det thead th{text-align:left;font-weight:500;color:var(--dim);font-size:11.5px;padding:7px 12px;
+  .modal-b{overflow:auto;padding:8px 0 12px}
+  .det-h{padding:10px 20px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+  table.det{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+  table.det thead th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:8px 12px;
     border-bottom:1px solid var(--line2);white-space:nowrap}
   table.det tbody td{padding:8px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
   table.det tbody tr:last-child td{border-bottom:none}
@@ -712,12 +891,16 @@
   table.det .d-loc{width:26%}
   /* 地名用 600 而不是标题级的 700：和主表 td.c-loc b 一致，两处并排看才像同一套。 */
   table.det .d-loc b{font-weight:600}
-  table.det .d-ip{font-family:var(--mono);font-size:12px;word-break:break-all}
-  table.det .d-num{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;width:19%}
+  table.det .d-ip{font-family:var(--font-mono);font-size:12px;word-break:break-all}
+  table.det .d-num{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;width:19%}
   .det-empty{padding:18px;font-size:12.5px;color:var(--dim);line-height:1.7}
   .dimtx{color:var(--dim)}
 
   /* ---------- 窄屏 ---------- */
+  /* 1081–1279：侧栏还在，内容左右收到 24，否则两列表单会贴到卡片边上。 */
+  @media(max-width:1279px) and (min-width:1081px){
+    .content{padding:0 24px 96px}
+  }
   @media(max-width:1080px){
     .shell{flex-direction:column}
     .side{
@@ -727,32 +910,45 @@
     .brand{padding:0 4px 8px}
     .side-foot{display:none}
     /* 手机上导航换行铺开，而不是横向滚动——滚动会把「测速设置」这种
-       后面的项藏在屏幕外，看着像少了一半菜单。 */
+       后面的项藏在屏幕外，看着像少了一半菜单。分组标题在这一档没有意义
+       （8 项全在一行里换行），display:contents 让各组直接参与外层换行。 */
     .nav{flex-direction:row;flex-wrap:wrap;gap:4px;padding-bottom:2px}
-    .nav a{padding:7px 11px;font-size:12.5px}
+    .nav-group{display:contents}
+    .nav-t{display:none}
+    .nav a{height:auto;min-height:40px;padding:8px 12px;font-size:13px;font-weight:500}
+    .nav a.on{box-shadow:none}
     .content{padding:0 16px 96px}
     /* 手机上标题和「退出/保存」挤不下一行，让它换行后靠左，而不是甩到
        右边单独占一行——那样标题下面会空出一大块。 */
-    .head{padding:14px 0 12px;position:static}
+    .head{padding:12px 0;position:static;min-height:0}
     .head .right{margin-left:0;width:100%}
     .form-grid{grid-template-columns:1fr}
-    .kpis{grid-template-columns:1fr 1fr}
     .drawer{right:10px;left:10px;bottom:10px;width:auto;max-width:none}
     .drawer.collapsed{width:auto;right:auto}
     /* 日志条贴在底部，提示条得往上让一让，否则压在一起 */
-    .toast{bottom:76px}
+    .toast{bottom:84px}
   }
-  /* 手机竖屏（<=700）：四张卡改 2×2；表格从「六列」变成「每行三行」。
+  /* 700–900：四张指标卡改 2×2。四列在这一档每格只有一百多像素，
+     副行会被省略号截掉，不如两行两列看得全。 */
+  @media(max-width:900px){
+    .kpis{grid-template-columns:1fr 1fr}
+  }
+  /* 手机竖屏（<=700）：表格从「六列」变成「每行三行」。
      硬把六列塞进 390px 的结果是 IP 被截成「172.64.22…」——那等于把
      最重要的信息弄丢了。 */
   @media(max-width:700px){
     .kpis{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
     .kpi{padding:12px 13px}
-    .kpi .v{font-size:17px}
-    .kpi .v.sm{font-size:14.5px}
-    .kpi .s{font-size:11px}
+    .kpi .v{font-size:20px;line-height:26px}
+    .kpi .v.sm{font-size:16px;line-height:22px}
+    .kpi .s{font-size:12px}
 
-    table.nodes thead{display:none}
+    /* 表头在卡片布局下视觉隐藏，但不用 display:none——留着它，读屏还能
+       把每格念成「IP 地址 / 速度」，表格结构也还在。clip 是标准的视觉隐藏写法。 */
+    table.nodes thead, table.v6t thead, table.det thead{
+      position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+      overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+    }
     table.nodes, table.nodes tbody, table.nodes tr, table.nodes td{display:block}
     table.nodes tr{
       display:grid;grid-template-columns:24px 1fr auto;gap:4px 10px;
@@ -771,7 +967,6 @@
 
     /* IPv6 结果表：和上面 nodes 一样折成「每行两三行」。
        v6 地址一个就 39 个字符，硬塞四列必然横向溢出。 */
-    table.v6t thead{display:none}
     table.v6t, table.v6t tbody, table.v6t tr, table.v6t td{display:block}
     table.v6t tr{
       display:grid;grid-template-columns:24px 1fr auto;gap:4px 10px;
@@ -827,14 +1022,13 @@
 
     /* 明细弹窗在手机上占满一屏：82vh 的固定高度会让最后几条节点被切掉，
        而这里本来就是「滚动看全部」的内容。 */
-    .modal{padding:10px}
-    .modal-box{max-height:92vh}
-    .modal-h{padding:12px 13px}
+    .modal{padding:8px}
+    .modal-box{max-height:94vh}
+    .modal-h{padding:12px 14px}
     .modal-b{padding:4px 0 8px}
     /* 明细表五列挤在 370px 里，「8.65 Mbps」会被折成两行、39 个字符的 v6 地址
        干脆横出去。改成一条两行：上面序号 + 位置 + 速度 + 延迟，下面整行给 IP。
        和「本次测速结果」那张表的窄屏折法一致（v6 地址也独占一行）。 */
-    table.det thead{display:none}
     table.det, table.det tbody{display:block}
     table.det tr{display:grid;grid-template-columns:24px 1fr auto auto;column-gap:9px;
       padding:9px 12px;border-bottom:1px solid var(--line2)}
@@ -848,6 +1042,32 @@
     /* 窄屏下 IP 独占一整行，长地址可能折成两行：复制按钮钉在右上角，
        不然垂直居中会落到两行之间，看着像浮在地址上。 */
     table.det .d-ip .cpbtn{right:0;top:1px;transform:none}
+  }
+  /* 小屏手机（<=480）：内边距再收一档，指标卡字号降一级，
+     否则「2408:…」这类地址在 320~390px 上会顶着卡片边。 */
+  @media(max-width:480px){
+    .content{padding:0 12px 96px}
+    .side{padding:10px 10px}
+    /* 这一档四张卡并排太窄：最优 IP 那格放不下 20 个字符的 v6 地址，
+       地址只能从 :: 处折成两行。单列之后每格占满宽度，地址一行放得下。 */
+    .kpis{grid-template-columns:1fr;gap:8px}
+    .kpi{padding:11px 12px}
+    .kpi .v{font-size:18px;line-height:24px}
+    .kpi .v.sm{font-size:15px;line-height:20px}
+    .card-b{padding:16px}
+    .card-h{padding:12px 16px}
+  }
+  /* 触屏没有 hover：复制按钮一直显示，否则手指永远等不到那个「移上去」。 */
+  @media(hover:none){
+    .ipx .cpbtn{opacity:1;pointer-events:auto}
+  }
+  /* 系统里开了「减少动态效果」就不要再转、不要脉冲。骨架屏和转圈都停掉，
+     但保留最终的可见状态（骨架还是灰条，只是不呼吸）。 */
+  @media(prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms !important;animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;
+    }
   }
 
 </style>
@@ -890,39 +1110,57 @@
       <div><b>优选 IP · DDNS</b><span>Cloudflare 加速</span></div>
     </div>
 
+    <!-- 8 个页面按「看结果 / 配加速 / 配解析 / 运维」分 4 组。
+         页面本身和 ID 都没动，只是导航的显示顺序和分组变了：
+         一次扫 2~3 项，比一次扫 8 个并列的词省事。 -->
     <nav class="nav">
-      <a class="on" data-page="page-overview" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
-        概览
-      </a>
-      <a data-page="page-domains" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.8 2.4 14.2 0 17M12 3.5c-2.4 2.8-2.4 14.2 0 17"/></svg>
-        要加速的域名
-      </a>
-      <a data-page="page-adguard" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5 3.8 7l8.2 3.6L20.2 7 12 3.5Z"/><path d="M3.8 12l8.2 3.6L20.2 12M3.8 16.6 12 20.2l8.2-3.6"/></svg>
-        AdGuard 重写
-      </a>
-      <a data-page="page-ddns" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5h16M4 12h9M4 17.5h6"/><circle cx="18" cy="15" r="3.2"/></svg>
-        域名解析 DDNS
-      </a>
-      <a data-page="page-speed" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2.5 4.5 14h5.7l-1 7.5L18.5 10h-5.8l.3-7.5Z"/></svg>
-        测速设置
-      </a>
-      <a data-page="page-history" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.3V12l3.4 2"/></svg>
-        历史测速
-      </a>
-      <a data-page="page-backup" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3"/><path d="M20.5 3.5v5h-5"/></svg>
-        备份与恢复
-      </a>
-      <a data-page="page-password" onclick="goPage(this)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7.2a4 4 0 0 1 8 0V10"/></svg>
-        登录密码
-      </a>
+      <div class="nav-group">
+        <div class="nav-t">运行</div>
+        <a class="on" data-page="page-overview" href="#overview" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+          概览
+        </a>
+        <a data-page="page-history" href="#history" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.3V12l3.4 2"/></svg>
+          历史测速
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-t">加速</div>
+        <a data-page="page-domains" href="#domains" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.8 2.4 14.2 0 17M12 3.5c-2.4 2.8-2.4 14.2 0 17"/></svg>
+          要加速的域名
+        </a>
+        <a data-page="page-adguard" href="#adguard" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5 3.8 7l8.2 3.6L20.2 7 12 3.5Z"/><path d="M3.8 12l8.2 3.6L20.2 12M3.8 16.6 12 20.2l8.2-3.6"/></svg>
+          AdGuard
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-t">解析</div>
+        <a data-page="page-ddns" href="#ddns" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5h16M4 12h9M4 17.5h6"/><circle cx="18" cy="15" r="3.2"/></svg>
+          域名解析（DDNS）
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-t">设置</div>
+        <a data-page="page-speed" href="#speed" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2.5 4.5 14h5.7l-1 7.5L18.5 10h-5.8l.3-7.5Z"/></svg>
+          测速设置
+        </a>
+        <a data-page="page-backup" href="#backup" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3"/><path d="M20.5 3.5v5h-5"/></svg>
+          备份与恢复
+        </a>
+        <a data-page="page-password" href="#password" onclick="goPage(this);return false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7.2a4 4 0 0 1 8 0V10"/></svg>
+          登录密码
+        </a>
+      </div>
     </nav>
 
     <div class="side-foot"><span id="ver"></span></div>
@@ -936,11 +1174,20 @@
       </div>
       <div class="right">
         <button class="btn sm flat" onclick="logout()">退出登录</button>
-        <button class="btn primary sm" onclick="saveAll()">保存全部设置</button>
+        <!-- 只有真有可保存项的三页（AdGuard / DDNS / 测速）才出现；
+             概览、历史这些页没有可保存项，常驻只会误导。见 renderHeaderActions。 -->
+        <button class="btn primary sm hidden" id="btn-save-all" onclick="saveAll()">保存全部设置</button>
       </div>
     </div>
 
     <!-- 全局告警：配置被自动恢复。放在最顶上，不滚动就看得见 -->
+    <!-- 轮询失联。3 秒一次的后台轮询连续失败两次才出现：网络抖一下不弹，
+         真断了就摆在所有分页的上方，而不是靠一句 2 秒就消失的 toast。 -->
+    <div class="banner err hidden" id="offline" role="status">
+      <span id="offline-msg"></span>
+      <button class="btn sm flat" onclick="poll()">重试</button>
+    </div>
+
     <div id="banners"></div>
     <!-- 测速失败 / DDNS 没配好。放在分页外面，切到哪一页都看得见 -->
     <div id="s-err"></div>
@@ -959,7 +1206,7 @@
             <span class="place" id="s-place">还没测过</span>
             <span class="addr">
               <span id="s-ip">—</span>
-              <button class="copy-mini" title="复制 IPv4 地址" onclick="copyIP($('s-ip').textContent)">
+              <button class="copy-mini" title="复制 IPv4 地址" aria-label="复制 IPv4 地址" onclick="copyIP($('s-ip').textContent)">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
               </button>
             </span>
@@ -973,7 +1220,7 @@
               <span class="place" id="s-ip6-place"></span>
               <span class="addr">
                 <span id="s-ip6">—</span>
-                <button class="copy-mini" title="复制 IPv6 地址" onclick="copyIP($('s-ip6').textContent)">
+                <button class="copy-mini" title="复制 IPv6 地址" aria-label="复制 IPv6 地址" onclick="copyIP($('s-ip6').textContent)">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
                 </button>
               </span>
@@ -1025,7 +1272,7 @@
               </tr>
             </thead>
             <tbody id="ip-list">
-              <tr><td colspan="6" class="empty">还没有结果。点右上角「立即测速」跑一次。</td></tr>
+              <tr><td colspan="6" class="empty">还没有结果。<button class="btn sm flat" onclick="doRun()">立即测速</button></td></tr>
             </tbody>
           </table>
         </div>
@@ -1053,11 +1300,17 @@
       <div class="card">
         <div class="card-h">
           <h2>域名列表</h2>
+          <span class="count hidden" id="dom-count"></span>
           <div class="right">
-            <button class="btn sm hidden" id="dom-clear" onclick="clearDomains()">全部删除</button>
+            <button class="btn sm danger hidden" id="dom-clear" onclick="clearDomains()">全部删除</button>
           </div>
         </div>
         <div class="card-b">
+          <!-- 长说明从「列表之后」挪到添加框之前，只留一句，其余收进 details：
+               第一次来的人得先知道「为什么必须先检测」，才不会跳过检测直接加。 -->
+          <div class="hint" style="margin:0 0 12px">
+            填套了 Cloudflare 的网站域名。<b>先点「检测」确认它真的走 Cloudflare 才能「添加」</b>。
+          </div>
           <!-- 添加框：先检测，通过之后「添加」才亮 -->
           <div class="addbox">
             <div class="arow">
@@ -1077,36 +1330,51 @@
 
           <div class="dom-list" id="dom-list"></div>
 
-          <div class="hint">
-            填套了 Cloudflare 的网站域名。<b>先点「检测」确认它真的走 Cloudflare 才能「添加」</b>——
-            域名没接 Cloudflare 的话，改成边缘 IP 后网页会打不开。加进来立刻生效，不用点保存。
-          </div>
+          <details class="more">
+            <summary>为什么要先检测？加进来之后会发生什么？</summary>
+            <p>域名没接 Cloudflare 的话，改成边缘 IP 后网页会直接打不开，而很少有人能想到是这个原因。所以「检测」这一步不能省，也不该由浏览器说了算。</p>
+            <p>加进来的域名会被指向测速选出来的那个 IP，同时写进 AdGuard Home 的重写表。加、删、切换子域都是点一下立刻存盘，不用再点「保存全部设置」。</p>
+          </details>
         </div>
       </div>
     </section>
 
     <!-- ========== AdGuard ========== -->
+    <!-- 三张卡：连接信息（配置）/ 重写预览（只读结果）/ hosts 源（另一件事）。
+         预览原来挤在连接卡里，点一次就把连接项推到看不见的地方；
+         只读结果和可改配置本来也不该是一条线上的东西。 -->
     <section class="page" id="page-adguard">
       <div class="card">
-        <div class="card-h"><h2>连接信息</h2></div>
+        <div class="card-h"><h2>连接信息</h2><span class="sub">AdGuard Home 的地址与账号</span></div>
         <div class="card-b">
           <div class="field">
-            <label>地址</label>
+            <label for="ag-url">地址</label>
             <input type="text" id="ag-url" placeholder="http://192.168.1.2:3000">
           </div>
           <div class="form-grid">
-            <div class="field"><label>用户名</label><input type="text" id="ag-user" placeholder="admin"></div>
-            <div class="field"><label>密码</label><input type="password" id="ag-pass" placeholder="留空表示不修改"></div>
+            <div class="field"><label for="ag-user">用户名</label><input type="text" id="ag-user" placeholder="admin"></div>
+            <div class="field"><label for="ag-pass">密码</label><input type="password" id="ag-pass" placeholder="留空表示不修改"></div>
           </div>
-          <div class="act-row">
-            <button class="btn sm" onclick="loadRewrites()">看看现在写了哪几条</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>重写预览</h2>
+          <span class="sub" id="rw-count"></span>
+          <div class="right">
+            <button class="btn sm" onclick="loadRewrites()">读取重写</button>
             <a href="#" id="rw-toggle" class="lnk hidden" onclick="toggleRewrites();return false">收起</a>
           </div>
-          <div id="rw-box" class="hidden">
-            <div class="hint" style="margin-top:8px">
-              绿＝下轮保留，黄＝会被改掉，灰＝不归这个程序管、永远不动。
-            </div>
-            <div class="rw-list" id="rw-list"></div>
+        </div>
+        <div class="card-b" id="rw-box">
+          <div class="legend">
+            <span class="lg"><i class="dot ok"></i>保留</span>
+            <span class="lg"><i class="dot warn"></i>会被改掉</span>
+            <span class="lg"><i class="dot"></i>不归这个程序管，永远不动</span>
+          </div>
+          <div class="rw-list" id="rw-list">
+            <div class="rw-empty">还没读取。点右上「读取重写」看看现在写了哪几条。</div>
           </div>
         </div>
       </div>
@@ -1114,96 +1382,120 @@
       <div class="card">
         <div class="card-h"><h2>GitHub hosts 源</h2><span class="sub">可单独定时同步</span></div>
         <div class="card-b">
+          <!-- 同步状态放最上面：它比开关更常看，而且「上次同步是两小时前」
+               本身就是「链接是不是悄悄失效了」的唯一信号。 -->
+          <div class="hint" id="hs-state" style="margin:0 0 12px"></div>
           <div class="field switch">
             <input type="checkbox" class="tgl" id="hs-enabled" onchange="onToggle('hosts_enabled',this.checked,this)">
             <label for="hs-enabled">启用（打开即同步一次，之后按下面的间隔同步）</label>
           </div>
           <div class="field">
-            <label>hosts 列表链接</label>
+            <label for="hs-src">hosts 列表链接</label>
             <textarea id="hs-src" rows="2" placeholder="https://hosts.gitcdn.top/hosts.txt"></textarea>
             <div class="hint">一行一个链接，要填 hosts.txt 本身（填项目首页会提示「返回的是网页」）。
               和「要加速的域名」撞车时用测速出来的 IP；0.0.0.0、127.0.0.1 这类拦截条目跳过。</div>
           </div>
           <div class="field">
-            <label>同步间隔（分钟）</label>
+            <label for="hs-interval">同步间隔（分钟）</label>
             <input type="number" id="hs-interval" min="0" max="43200" step="1" placeholder="0">
             <div class="hint">0 = 跟着每轮测速；填 360 就是每 6 小时单独同步一次，不再跟测速重复拉取。
               最多 43200 分钟（30 天）。</div>
           </div>
-          <div class="hint" id="hs-state"></div>
         </div>
       </div>
     </section>
 
     <!-- ========== DDNS ========== -->
+    <!-- 一张卡里分 4 个区：启用与服务商 / 密钥 / 写入策略 / 风险与操作。
+         原来 6 类字段平铺，读的人分不清「哪几项是一组的」；分区之后每组
+         上面一条标题 + 一道分隔线，扫一眼就知道改的是哪一段。 -->
     <section class="page" id="page-ddns">
       <div class="card">
-        <div class="card-h"><h2>解析设置</h2></div>
+        <div class="card-h"><h2>解析设置</h2><span class="sub">测速后把最优 IP 写到你的域名上</span></div>
         <div class="card-b">
-          <div class="field switch">
+          <div class="sec">
+            <div class="sec-h">启用与服务商</div>
+            <div class="field switch">
               <input type="checkbox" class="tgl" id="dd-enabled" onchange="renderProvider();onToggle('ddns_enabled',this.checked,this)">
               <label for="dd-enabled">启用（测速后自动更新解析记录）</label>
-          </div>
-          <div class="form-grid">
-            <div class="field">
-              <label>服务商</label>
-              <select id="dd-provider" onchange="renderProvider()">
-                <option value="cloudflare">Cloudflare</option>
-                <option value="aliyun">阿里云 DNS</option>
-                <option value="dnspod">腾讯云 DNSPod</option>
-                <option value="huawei">华为云 DNS</option>
-              </select>
             </div>
-            <div class="field"><label>优选域名</label><input type="text" id="dd-domain" placeholder="cf.example.com"></div>
+            <div class="form-grid grid-15">
+              <div class="field">
+                <label for="dd-provider">服务商</label>
+                <select id="dd-provider" onchange="renderProvider()">
+                  <option value="cloudflare">Cloudflare</option>
+                  <option value="aliyun">阿里云 DNS</option>
+                  <option value="dnspod">腾讯云 DNSPod</option>
+                  <option value="huawei">华为云 DNS</option>
+                </select>
+              </div>
+              <div class="field"><label for="dd-domain">优选域名</label><input type="text" id="dd-domain" placeholder="cf.example.com"></div>
+            </div>
           </div>
-          <div id="cred-fields"></div>
 
-          <div class="form-grid">
-            <div class="field">
-              <label>记录类型</label>
-              <select id="dd-record-type" onchange="renderRecordType()">
-                <option value="A">A（只写 IPv4）</option>
-                <option value="AAAA">AAAA（只写 IPv6）</option>
-                <option value="A+AAAA">A + AAAA（两个都写）</option>
-              </select>
-              <div class="hint" id="dd-type-hint"></div>
+          <div class="sec">
+            <div class="sec-h">密钥</div>
+            <!-- 具体字段跟着服务商变，由 renderProvider 画（两列） -->
+            <div id="cred-fields" class="form-grid"></div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">写入策略</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="dd-record-type">记录类型</label>
+                <select id="dd-record-type" onchange="renderRecordType()">
+                  <option value="A">A（只写 IPv4）</option>
+                  <option value="AAAA">AAAA（只写 IPv6）</option>
+                  <option value="A+AAAA">A + AAAA（两个都写）</option>
+                </select>
+                <div class="hint" id="dd-type-hint"></div>
+              </div>
+              <div class="field">
+                <label for="dd-count">同步几条 IP（A + AAAA 时两族各这么多）</label>
+                <input type="number" id="dd-count" min="1" max="20" step="1" placeholder="1">
+                <div class="hint">最多只能写「测速设置」里「保留候选 IP 数」那么多条（默认 5）。填多了不会有第 6 条冒出来，因为测速那一步只留那么多。</div>
+              </div>
             </div>
+            <!-- 这两项的说明长，各占整行 -->
             <div class="field">
-              <label>同步几条 IP（A + AAAA 时两族各这么多）</label>
-              <input type="number" id="dd-count" min="1" max="20" step="1" placeholder="1">
-              <div class="hint">最多只能写「测速设置」里「保留候选 IP 数」那么多条（默认 5）。填多了不会有第 6 条冒出来，因为测速那一步只留那么多。</div>
-            </div>
-            <div class="field" style="grid-column:1/-1">
-              <label>最低下载速度（Mbps，0 或留空 = 不限）</label>
+              <label for="dd-min-speed">最低下载速度（Mbps，0 或留空 = 不限）</label>
               <input type="number" id="dd-min-speed" min="0" max="1000" step="0.1" placeholder="0">
               <div class="hint">低于这个速度的节点不写进解析。要 5 条、其中 1 条不到门槛，就只写 4 条，不会拿更慢的来凑数。没测出速度的节点也算不达标。</div>
             </div>
-            <div class="field" style="grid-column:1/-1">
-              <label>记录缓存时间 TTL（秒，0 = 各家默认）</label>
+            <div class="field">
+              <label for="dd-ttl">记录缓存时间 TTL（秒，0 = 各家默认）</label>
               <input type="number" id="dd-ttl" min="0" max="86400" step="60" placeholder="0">
               <div class="hint">改 IP 之后别人要等这么久才拿到新的；填太小有些免费版会直接拒（阿里云要求 ≥600）。</div>
             </div>
           </div>
 
-          <div class="banner warn">
-            <b>填几条，这个域名下就只留几条。</b>其他同名的 <span class="dd-type-word">A</span> 记录（包括你以前手工加的）会被删掉，
-            否则会一直留着已经失效的旧 IP。测不出 IP 的时候一条都不会删。
-            <br>
-            「记录类型」只选一族的时候，另一族（AAAA 或 A）也会整族删掉，只留你选的那一族；选「A + AAAA」就不动另一族。
-            <br>
-            另外，多条 <span class="dd-type-word">A</span> 记录不是「都用最快那条」，访问者是随机挑一条。所以 2～3 条是「一条挂了还有备胎」，
-            填到 5 条以上，大部分访问反而会落到不是最快的那些上面。
-          </div>
+          <div class="sec">
+            <div class="sec-h">风险与操作</div>
+            <!-- 风险只留最要紧那句常显，其余规则收进 details：
+                 危险操作前读不完的长文，等于没读。 -->
+            <div class="risk">
+              <div class="risk-t">会发生什么</div>
+              <p><b>填几条，这个域名下就只留几条。</b>其他同名的 <span class="dd-type-word">A</span> 记录（包括你以前手工加的）会被删掉，
+                否则会一直留着已经失效的旧 IP。测不出 IP 的时候一条都不会删——这一点没法撤销，删掉的记录得自己加回来。</p>
+              <details class="more">
+                <summary>展开删除规则</summary>
+                <p>「记录类型」只选一族的时候，另一族（AAAA 或 A）也会整族删掉，只留你选的那一族；选「A + AAAA」就不动另一族。</p>
+                <p>另外，多条 <span class="dd-type-word">A</span> 记录不是「都用最快那条」，访问者是随机挑一条。所以 2～3 条是「一条挂了还有备胎」，
+                  填到 5 条以上，大部分访问反而会落到不是最快的那些上面。</p>
+              </details>
+            </div>
 
-          <div class="act-row">
-            <button class="btn sm" onclick="checkDDNS()">测试密钥</button>
-            <button class="btn sm" onclick="pushDDNS()">立即更新一次</button>
+            <div class="act-row">
+              <button class="btn sm" onclick="checkDDNS()">测试密钥</button>
+              <button class="btn sm danger" onclick="pushDDNS()">立即更新一次</button>
+            </div>
+            <div class="hint">
+              用的是<b>已保存的</b>设置，刚改完密钥要先点右上「保存全部设置」。
+              「测试密钥」只读，「立即更新一次」才真写。
+            </div>
+            <div id="dd-result"></div>
           </div>
-          <div class="hint">
-            用的是<b>已保存的</b>设置，刚改完密钥要先点右上「保存全部设置」。
-            「测试密钥」只读，「立即更新一次」才真写。
-          </div>
-          <div id="dd-result" style="margin-top:10px"></div>
         </div>
       </div>
     </section>
@@ -1211,25 +1503,27 @@
     <!-- ========== 测速 ========== -->
     <section class="page" id="page-speed">
       <div class="card">
-        <div class="card-h"><h2>基本设置</h2></div>
+        <div class="card-h"><h2>基本设置</h2><span class="sub">多久跑一次、跑多少候选</span></div>
         <div class="card-b">
-          <div class="form-grid">
+          <!-- 三个短数字字段 ≥1100 排成 3 列；窄一档 2 列（第三项换行），
+               手机上单列。不这样的话第三项会单独占一行、左右还不等宽。 -->
+          <div class="form-grid cols-3">
             <div class="field">
-              <label>自动测速间隔（分钟，0 = 不自动）</label>
+              <label for="sp-interval">自动测速间隔（分钟，0 = 不自动）</label>
               <input type="number" id="sp-interval" min="0" step="10" placeholder="60">
             </div>
             <div class="field">
-              <label>保留候选 IP 数（两族各这么多）</label>
+              <label for="sp-topn">保留候选 IP 数（两族各这么多）</label>
               <input type="number" id="sp-topn" min="1" placeholder="5">
             </div>
             <div class="field">
-              <label>进入带宽测速的候选数（越大越准、越慢）</label>
+              <label for="sp-bw">进入带宽测速的候选数（越大越准、越慢）</label>
               <input type="number" id="sp-bw" min="1" placeholder="100">
             </div>
           </div>
 
           <div class="field">
-            <label>IPv4 IP 段设置</label>
+            <label for="sp-src-mode">IPv4 IP 段设置</label>
             <select id="sp-src-mode" onchange="renderSourceMode()">
               <option value="builtin">内置</option>
               <option value="custom">自定义</option>
@@ -1246,7 +1540,7 @@
                上面管 IPv4 候选，这里管 IPv6 候选，各自存各自的字段和模式。
                两栏都可以单独关掉，两族都关就等于整轮不测速。 -->
           <div class="field">
-            <label>IPv6 IP 段设置</label>
+            <label for="sp-v6-mode">IPv6 IP 段设置</label>
             <select id="sp-v6-mode" onchange="renderSourceMode()">
               <option value="builtin">内置</option>
               <option value="custom">自定义</option>
@@ -1262,9 +1556,10 @@
 
       <!-- 高级设置：测速引擎的全部开关。参数表由后端 engine.Schema 提供，
            这里只负责渲染——加参数不用改这段 HTML。 -->
-      <div class="card" style="margin-top:16px">
+      <div class="card">
         <div class="card-h">
           <h2>高级设置</h2>
+          <span class="count hidden" id="adv-count"></span>
           <div class="right">
             <button class="btn sm" onclick="resetAdvanced()">全部恢复默认</button>
           </div>
@@ -1293,7 +1588,9 @@
             <th>速度</th><th>写入</th><th>耗时</th><th>状态</th>
           </tr></thead>
           <tbody id="hist-list">
-            <tr><td class="empty" colspan="8">正在读取…</td></tr>
+            <tr class="sk-row"><td colspan="8"><span class="sk-line" style="width:72%"></span></td></tr>
+            <tr class="sk-row"><td colspan="8"><span class="sk-line" style="width:58%"></span></td></tr>
+            <tr class="sk-row"><td colspan="8"><span class="sk-line" style="width:66%"></span></td></tr>
           </tbody>
         </table>
         <div class="hist-foot">
@@ -1304,24 +1601,34 @@
     </section>
 
     <!-- ========== 备份 ========== -->
+    <!-- 导出和导入不是同一级动作：导入会盖掉全部设置，所以单独一张卡、
+         用红色的 1px 边框圈出「危险区」。 -->
     <section class="page" id="page-backup">
       <div class="card">
-        <div class="card-h"><h2>配置文件</h2></div>
+        <div class="card-h"><h2>导出配置</h2><span class="sub">存一份带密钥的 JSON</span></div>
         <div class="card-b">
           <div class="act-row">
             <button class="btn sm" onclick="exportConfig()">导出配置文件</button>
-            <button class="btn sm" onclick="pickImport()">从文件恢复…</button>
-            <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importConfig(this)">
           </div>
-          <div class="hint">
-            导出文件带着 AdGuard 密码和各家的 DNS 密钥，当密码保管。恢复会用文件里的内容盖掉当前全部设置，后台登录密码不动。
-          </div>
-          <div id="export-manual" class="hidden">
-            <div class="hint" style="color:var(--warn)">
-              浏览器没弹下载时（iframe 里个别浏览器会拦），全选这段复制，存成 <code>.json</code> 即可。
-            </div>
+          <div class="hint">导出文件带着 AdGuard 密码和各家的 DNS 密钥，当密码保管。</div>
+          <!-- 浏览器拦下载时手动复制这条路默认收起：绝大多数时候用不到，
+               摊在页面上只是一段吓人的大文本。 -->
+          <details id="export-manual" class="hidden">
+            <summary>浏览器没下载？</summary>
+            <div class="hint">全选下面这段复制，存成 <code>.json</code> 即可。</div>
             <textarea id="export-text" readonly rows="8" onclick="this.select()"></textarea>
+          </details>
+        </div>
+      </div>
+
+      <div class="card danger-zone">
+        <div class="card-h"><h2>从文件恢复</h2><span class="sub">会覆盖当前全部设置</span></div>
+        <div class="card-b">
+          <div class="act-row">
+            <button class="btn sm danger" onclick="pickImport()">选择文件并恢复…</button>
+            <input type="file" id="import-file" accept=".json,application/json" class="hidden" onchange="importConfig(this)">
           </div>
+          <div class="hint">恢复会用文件里的内容盖掉当前全部设置，后台登录密码不动。</div>
           <!-- 恢复结果的明细留在页面上（toast 会消失，而「有哪些没恢复」
                恰恰是最该让人看清的一句话）。 -->
           <div id="import-result" class="hidden"></div>
@@ -1333,14 +1640,36 @@
     <section class="page" id="page-password">
       <div class="card">
         <div class="card-h"><h2>修改密码</h2></div>
-        <div class="card-b" style="max-width:560px">
+        <div class="card-b" style="max-width:520px">
           <div class="field">
-            <label>当前密码</label>
-            <input type="password" id="pw-old" autocomplete="current-password" placeholder="先验证现在的密码">
+            <label for="pw-old">当前密码</label>
+            <div class="pwd">
+              <input type="password" id="pw-old" autocomplete="current-password" placeholder="先验证现在的密码">
+              <button class="eye" type="button" onclick="togglePwdFor('pw-old',this)" title="显示密码" aria-label="显示密码">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <div class="form-grid">
-            <div class="field"><label>新密码（至少 8 位）</label><input type="password" id="pw-new" autocomplete="new-password"></div>
-            <div class="field"><label>再输一次</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+            <div class="field">
+              <label for="pw-new">新密码</label>
+              <div class="pwd">
+                <input type="password" id="pw-new" autocomplete="new-password">
+                <button class="eye" type="button" onclick="togglePwdFor('pw-new',this)" title="显示密码" aria-label="显示密码">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="hint">至少 8 位。</div>
+            </div>
+            <div class="field">
+              <label for="pw-new2">再输一次</label>
+              <div class="pwd">
+                <input type="password" id="pw-new2" autocomplete="new-password">
+                <button class="eye" type="button" onclick="togglePwdFor('pw-new2',this)" title="显示密码" aria-label="显示密码">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
           <button class="btn primary" onclick="savePassword()">修改密码</button>
         </div>
@@ -1350,7 +1679,8 @@
 </div>
 
 <!-- 历史明细：点历史表里的一行弹出来。v4 / v6 各一段，失败那轮直接说原因 -->
-<div class="modal" id="round-modal" onclick="if (event.target === this) closeRoundModal()">
+<div class="modal" id="round-modal" role="dialog" aria-modal="true" aria-labelledby="rm-title"
+     onclick="if (event.target === this) closeRoundModal()">
   <div class="modal-box">
     <div class="modal-h">
       <div>
@@ -1358,16 +1688,19 @@
         <div class="sub" id="rm-sub"></div>
       </div>
       <div class="right">
-        <button class="btn sm flat" onclick="closeRoundModal()">关闭</button>
+        <button class="btn sm flat" id="rm-close" onclick="closeRoundModal()">关闭</button>
       </div>
     </div>
     <div class="modal-b" id="rm-body"></div>
   </div>
 </div>
 
-<!-- 日志抽屉 -->
+<!-- 日志抽屉。头部是按钮：role=button + tabindex + aria-expanded，
+     Enter / Space 开合，Esc 收起（见文件末尾的 keydown）。 -->
 <div class="drawer collapsed" id="drawer">
-  <div class="drawer-h" onclick="toggleDrawer()">
+  <div class="drawer-h" id="drawer-h" role="button" tabindex="0" aria-expanded="false"
+       aria-controls="logs" aria-label="运行日志，点开或按回车展开" onclick="toggleDrawer()"
+       onkeydown="drawerKey(event)">
     <b>运行日志</b>
     <span class="live"><i></i>实时</span>
     <div class="grow"></div>
@@ -1381,7 +1714,9 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- toast 只在这一处存活：JS 会按类型改 role/aria-live，这里给个默认值，
+     免得读屏在第一次提示之前没有可宣的区域。 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const PROVIDERS = {
@@ -1442,30 +1777,107 @@ let logShown = [];
 let logSig = "";
 
 function $(id) { return document.getElementById(id); }
-function toast(msg) {
+// toast 按类型给不同的左条颜色和停留时长：错误 4 秒、警告 3.2 秒、其余 2.4 秒。
+// role/aria-live 跟着类型走，读屏不会漏掉一句失败提示。
+const TOAST_ICON = {
+  ok: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg>',
+  warn: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 9.5v4.2M12 16.8v.2"/></svg>',
+  err: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
+function toast(msg, kind) {
   const t = $("toast");
-  t.textContent = msg;
+  const type = kind || "neutral";
+  t.className = "toast " + type;
+  t.innerHTML = (TOAST_ICON[type] ? `<span class="ti">${TOAST_ICON[type]}</span>` : "") + escapeHtml(msg);
+  t.setAttribute("role", type === "warn" || type === "err" ? "alert" : "status");
+  t.setAttribute("aria-live", type === "warn" || type === "err" ? "assertive" : "polite");
+  // 先撤掉再上，保证连续两次同样的提示也会重新播一次动画
+  t.classList.remove("show");
+  void t.offsetWidth;
   t.classList.add("show");
   clearTimeout(t._h);
-  t._h = setTimeout(() => t.classList.remove("show"), 2200);
+  t._h = setTimeout(function () {
+    t.classList.remove("show");
+  }, type === "err" ? 4000 : type === "warn" ? 3200 : 2400);
+}
+
+// setBusy 给异步按钮一个统一的「转圈」状态。
+// 文字从「检测」变成「检测中…」会宽出十几个像素，按钮在原地一跳很显眼；
+// 进 loading 前先量一次宽度钉住（inline style 只用于这种动态宽度），
+// 退出时清掉。aria-busy 让读屏知道这一下还在等。
+function setBusy(el, on) {
+  if (!el) return;
+  if (on) {
+    if (!el.style.minWidth) el.style.minWidth = el.offsetWidth + "px";
+    el.classList.add("is-loading");
+    el.setAttribute("aria-busy", "true");
+  } else {
+    el.classList.remove("is-loading");
+    el.removeAttribute("aria-busy");
+    el.style.minWidth = "";
+  }
 }
 
 // ---- 分页切换 ----
+// 签名和调用方式没变（导航 onclick 还是 goPage(this)），只在函数里多做了
+// 三件事：同步 aria-current、按页显隐页头动作、把当前页写进地址栏。
 function goPage(el) {
   const id = el.dataset.page;
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === id));
-  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a === el));
+  document.querySelectorAll(".nav a").forEach(a => {
+    const on = a === el;
+    a.classList.toggle("on", on);
+    if (on) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   const meta = PAGE_META[id] || ["", ""];
   $("page-title").textContent = meta[0];
   $("page-sub").textContent = meta[1];
+  renderHeaderActions(id);
+  syncHash(id);
   window.scrollTo({ top: 0, behavior: "instant" });
   // 历史页每次进来重拉一次：定时那一轮跑完的时候人可能正停在别的分页上，
   // 切过来还看着一轮之前的列表会很怪。这一下只有几 KB。
   if (id === "page-history") loadHistory();
 }
 
+// 页头动作矩阵：一屏只能有一个 primary。
+// 概览 / 域名 / 历史 / 备份 / 密码这几页没有「保存全部设置」这回事
+// （域名是点一下立刻存盘的增量保存，密码页的 primary 是卡里的提交按钮）。
+const SAVE_ALL_PAGES = ["page-adguard", "page-ddns", "page-speed"];
+function renderHeaderActions(id) {
+  const save = $("btn-save-all");
+  if (save) save.classList.toggle("hidden", SAVE_ALL_PAGES.indexOf(id) < 0);
+}
+
+// syncHash 把当前页写进地址栏：#overview / #history ……
+// 刷新、后退、收藏都能回到这一页；未知 hash 由 goPageByHash 兜到概览。
+function syncHash(id) {
+  const h = "#" + id.replace(/^page-/, "");
+  if (location.hash === h) return;
+  try { history.pushState(null, "", h); } catch (e) { location.hash = h; }
+}
+
+// 后退 / 前进 / 手改地址栏都会走到这里。认不出的 hash 回概览，不报错。
+function goPageByHash() {
+  const want = (location.hash || "").replace(/^#/, "");
+  const el = want ? document.querySelector('.nav a[data-page="page-' + want + '"]') : null;
+  goPage(el || document.querySelector('.nav a[data-page="page-overview"]'));
+}
+
 function toggleDrawer() {
-  $("drawer").classList.toggle("collapsed");
+  const d = $("drawer");
+  const open = d.classList.toggle("collapsed");
+  $("drawer-h").setAttribute("aria-expanded", open ? "false" : "true");
+}
+
+// 抽屉头是 role=button：Enter / Space 要和点一下等价。
+// Space 要 preventDefault，否则页面会跟着往下滚一屏。
+function drawerKey(e) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (e.target.closest("button")) return; // 头部的「复制全部 / 清除」自己处理
+  e.preventDefault();
+  toggleDrawer();
 }
 
 const TOKEN_KEY = "cfddns_token";
@@ -1540,6 +1952,20 @@ function togglePw() {
   el.focus();
 }
 
+// 改密页三个密码框的「显示/隐藏」。和登录页那个 togglePw 是同一套外观，
+// 只是这里一份代码服务三个字段，所以按 id 传。
+function togglePwdFor(id, btn) {
+  const el = $(id);
+  if (!el) return;
+  const show = el.type === "password";
+  el.type = show ? "text" : "password";
+  btn.classList.toggle("on", show);
+  const label = show ? "隐藏密码" : "显示密码";
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  el.focus();
+}
+
 async function doLogin() {
   const errBox = $("login-err"), pw = $("pw"), go = $("login-go");
   errBox.textContent = "";
@@ -1551,6 +1977,7 @@ async function doLogin() {
     return;
   }
   go.disabled = true;
+  setBusy(go, true);
   const oldText = go.textContent;
   go.textContent = "登录中…";
   try {
@@ -1567,6 +1994,7 @@ async function doLogin() {
   } finally {
     go.disabled = false;
     go.textContent = oldText;
+    setBusy(go, false);
   }
 }
 
@@ -1650,6 +2078,7 @@ async function checkDomain() {
 
   const btn = $("dom-check");
   btn.disabled = true;
+  setBusy(btn, true);
   btn.textContent = "检测中…";
   domMsg(["正在检查 " + d + " 是不是走 Cloudflare 的边缘…"], "warn");
   try {
@@ -1664,6 +2093,7 @@ async function checkDomain() {
     CHECKING = false;
     btn.disabled = false;
     btn.textContent = "检测";
+    setBusy(btn, false);
   }
 }
 
@@ -1707,6 +2137,7 @@ async function doAddDomain() {
   }
   const btn = $("dom-add");
   btn.disabled = true;
+  setBusy(btn, true);
   btn.textContent = "添加中…";
   try {
     const r = await api("/api/domains", {
@@ -1730,6 +2161,7 @@ async function doAddDomain() {
   } finally {
     btn.disabled = true;
     btn.textContent = "添加";
+    setBusy(btn, false);
   }
 }
 
@@ -1741,8 +2173,19 @@ function renderDomains(rows) {
   box.innerHTML = "";
   // 一个域都没加的时候不显示「全部删除」：那个按钮按下去只会回一句「列表是空的」。
   $("dom-clear").classList.toggle("hidden", DOMS.length === 0);
-  // 空列表什么都不画：上面那句说明已经讲了怎么加，再摆一行「还没有域名」
-  // 只是多一行灰字。
+  const cnt = $("dom-count");
+  if (cnt) {
+    cnt.textContent = DOMS.length + " 个";
+    cnt.classList.toggle("hidden", DOMS.length === 0);
+  }
+  if (!DOMS.length) {
+    // 空列表给一句「怎么加」：原来什么都不画，看着像这一页没加载完。
+    const empty = document.createElement("div");
+    empty.className = "dom-empty";
+    empty.textContent = "还没有域名。在上面输入框里检测并添加。";
+    box.appendChild(empty);
+    return;
+  }
   DOMS.forEach(function (d) {
     const row = document.createElement("div");
     row.className = "dom-item";
@@ -1778,6 +2221,7 @@ function renderDomains(rows) {
     const del = document.createElement("button");
     del.className = "del";
     del.title = "从列表里删掉";
+    del.setAttribute("aria-label", "从列表里删掉 " + d.domain);
     del.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     del.onclick = function () { deleteDomain(d.domain); };
     row.appendChild(del);
@@ -1798,7 +2242,7 @@ async function toggleWildcard(domain, want, chip) {
     // 地址没填或者还没测速时它会是另一句话，值得让用户看见。
     if (r && r.note) toast(r.note);
   } catch (e) {
-    toast(e.message);
+    toast(e.message, "err");
     chip.disabled = false;
   }
 }
@@ -1809,7 +2253,7 @@ async function deleteDomain(domain) {
     const r = await api("/api/domains?domain=" + encodeURIComponent(domain), { method: "DELETE" });
     renderDomains(r && r.domains);
     if (r && r.note) toast(r.note);
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message, "err"); }
 }
 
 // clearDomains 是「全部删除」。一次请求清空、只同步一次 AdGuard——
@@ -1826,7 +2270,7 @@ async function clearDomains() {
     renderDomains(r && r.domains);
     if (r && r.note) toast(r.note);
   } catch (e) {
-    toast(e.message);
+    toast(e.message, "err");
   } finally {
     btn.disabled = false;
   }
@@ -1843,8 +2287,11 @@ function renderProvider() {
     const has = credState[f.key];
     const div = document.createElement("div");
     div.className = "field";
-    div.innerHTML = `<label>${f.label}${has ? ' <span style="color:var(--ok)">已配置</span>' : ""}</label>
-      <input type="${f.type}" data-cred="${f.key}" placeholder="${has ? "已保存，留空不修改" : "必填"}">
+    // 每个密钥字段给一个稳定的 id（cred- 前缀），label 用 for 指过去：
+    // 点标签能聚焦到输入框，读屏也会把它念成「API 令牌，编辑框」。
+    const fid = "cred-" + f.key;
+    div.innerHTML = `<label for="${fid}">${f.label}${has ? ' <span style="color:var(--ok)">已配置</span>' : ""}</label>
+      <input type="${f.type}" id="${fid}" data-cred="${f.key}" placeholder="${has ? "已保存，留空不修改" : "必填"}">
       ${f.hint ? `<div class="hint">${f.hint}</div>` : ""}`;
     box.appendChild(div);
   });
@@ -1954,6 +2401,9 @@ async function loadConfig() {
   renderRecordType();
   ddProxied = !!c.ddns_proxied;
   renderProvider();
+  // 配置刚回填完，把这一刻的表单状态存成「干净」基线：
+  // 之后任何一次输入只要和它不一样，页头那个 primary 就点一个圆点。
+  resetBaseline();
 }
 
 // renderHostsState 只报事实：上次什么时候同步的、写进去多少条。
@@ -2194,6 +2644,17 @@ function renderAdvanced(c) {
     box.appendChild(body);
     panel.appendChild(box);
   });
+  renderAdvCount();
+}
+
+// renderAdvCount 只更新卡头那个「已改 N 项」徽标。
+// 单项开关（onToggle）改完也要调它，否则徽标会停在打开页面时的数字上。
+function renderAdvCount() {
+  const el = $("adv-count");
+  if (!el) return;
+  const n = Object.keys(ADV.values || {}).length;
+  el.textContent = "已改 " + n + " 项";
+  el.classList.toggle("hidden", n === 0);
 }
 
 // collectAdvanced 读回界面上所有值。
@@ -2243,7 +2704,7 @@ function resetAdvanced() {
     else if (spec.kind === "bool") el.checked = !!spec.def;
     else el.value = advText(spec.def);
   });
-  toast("已改回默认值，点「保存全部设置」才生效");
+  toast("已改回默认值，点「保存全部设置」才生效", "warn");
 }
 
 // === CF v6 节点探测（只测不写）===
@@ -2538,7 +2999,10 @@ function renderIPList(s) {
     nodes = (Array.isArray(s.last_ips) ? s.last_ips : []).map(ip => ({ ip: ip }));
   }
   if (!nodes.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty">还没有结果。点右上角「立即测速」跑一次。</td></tr>`;
+    // 空态和「正在测」分开画：正在测就摆骨架，别让人以为一条都没测出来。
+    tbody.innerHTML = s.running
+      ? skeletonRows(6, 3)
+      : `<tr><td colspan="6" class="empty">还没有结果。<button class="btn sm flat" onclick="doRun()">立即测速</button></td></tr>`;
     return [];
   }
 
@@ -2632,6 +3096,17 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// skeletonRows 画首屏骨架：n 行，每行一条灰条，行高和真实行一致（44），
+// 数据回来时表格不会往下跳。宽度递减只是让三行看起来不像复制粘贴。
+function skeletonRows(cols, n) {
+  let out = "";
+  for (let i = 0; i < (n || 3); i++) {
+    out += `<tr class="sk-row"><td colspan="${cols}">`
+      + `<span class="sk-line" style="width:${76 - i * 14}%"></span></td></tr>`;
+  }
+  return out;
+}
+
 // renderLogs 把一份「正序」日志数组倒过来显示：最新的在最上面。
 //
 // 为什么倒序：日志是按时间往后追加的，正序看的时候要一路滚到底才知道刚才
@@ -2675,9 +3150,9 @@ function selectionInside(el) {
 // copyLogs 复制当前显示的全部日志（顺序与屏幕上一致，所见即所复）。
 async function copyLogs() {
   const text = logShown.length ? logShown.join("\n") : $("logs").textContent;
-  if (!text || text === "暂无日志") { toast("还没有日志可复制"); return; }
+  if (!text || text === "暂无日志") { toast("还没有日志可复制", "warn"); return; }
   const ok = await copyText(text);
-  toast(ok ? `已复制 ${logShown.length} 行（顺序与显示一致）` : "复制失败，请直接拖选后按 Ctrl+C");
+  toast(ok ? `已复制 ${logShown.length} 行（顺序与显示一致）` : "复制失败，请直接拖选后按 Ctrl+C", ok ? "ok" : "err");
 }
 
 // clearLogs 清空界面和落盘日志。清除是不可恢复的，先让用户确认。
@@ -2688,9 +3163,9 @@ async function clearLogs() {
     logShown = [];
     logSig = "";
     $("logs").textContent = "暂无日志";
-    toast("日志已清除");
+    toast("日志已清除", "ok");
   } catch (e) {
-    toast("清除失败：" + e.message);
+    toast("清除失败：" + e.message, "err");
   }
 }
 
@@ -2730,8 +3205,8 @@ function legacyCopy(text) {
 function copyIP(ip) {
   const v = (ip || "").trim();
   // 「—」是没测到时的占位符，复制它没有意义。
-  if (!v || v === "—") { toast("这里还没有 IP"); return; }
-  copyText(v).then(ok => toast(ok ? "已复制 " + v : "复制失败，请手动选中这个 IP"));
+  if (!v || v === "—") { toast("这里还没有 IP", "warn"); return; }
+  copyText(v).then(ok => toast(ok ? "已复制 " + v : "复制失败，请手动选中这个 IP", ok ? "ok" : "err"));
 }
 
 // ipCell 画一个地址单元格：地址 + 鼠标移上去才出现的复制按钮。
@@ -2782,9 +3257,9 @@ async function savePassword() {
   const oldp = $("pw-old").value;
   const p1 = $("pw-new").value;
   const p2 = $("pw-new2").value;
-  if (!oldp) { toast("请先填当前密码"); return; }
-  if (!p1) { toast("请填新密码"); return; }
-  if (p1 !== p2) { toast("两次输入的新密码不一样"); return; }
+  if (!oldp) { toast("请先填当前密码", "warn"); return; }
+  if (!p1) { toast("请填新密码", "warn"); return; }
+  if (p1 !== p2) { toast("两次输入的新密码不一样", "err"); return; }
   try {
     const r = await api("/api/password", {
       method: "POST",
@@ -2793,9 +3268,9 @@ async function savePassword() {
     // 换发的令牌必须立刻换上：签名密钥由密码派生，旧的已经失效了。
     if (r && r.token) setToken(r.token);
     $("pw-old").value = ""; $("pw-new").value = ""; $("pw-new2").value = "";
-    toast("密码已更新，下次用新密码登录");
+    toast("密码已更新，下次用新密码登录", "ok");
     await loadStatus();
-  } catch (e) { toast("修改失败：" + e.message); }
+  } catch (e) { toast("修改失败：" + e.message, "err"); }
 }
 
 // ---- 备份与恢复 ----
@@ -2816,7 +3291,7 @@ async function exportConfig() {
     if (res.status === 401) { setToken(""); showLogin(); throw new Error("未登录"); }
     if (!res.ok) throw new Error("HTTP " + res.status);
     text = await res.text();
-  } catch (e) { toast("导出失败：" + e.message); return; }
+  } catch (e) { toast("导出失败：" + e.message, "err"); return; }
 
   const name = "cf-ddns-sidecar-" + stamp() + ".json";
   try {
@@ -2831,7 +3306,7 @@ async function exportConfig() {
   // 光靠 try/catch 判断不出来，只能把两条路都摆出来。
   $("export-text").value = text;
   $("export-manual").classList.remove("hidden");
-  toast("已生成 " + name + "，请到下载目录里找（没反应就手动复制下面那段）");
+  toast("已生成 " + name + "，没反应就手动复制下面那段", "ok");
 }
 
 function pickImport() {
@@ -2877,13 +3352,13 @@ async function importConfig(input) {
     // toast 只说一句结论，明细在上面的框里——那才是不会消失、能照着核对的地方。
     toast(kept.length
       ? `已恢复 ${restored.length} 项，${kept.length} 项保持原值（明细见下方）`
-      : "已恢复全部设置");
+      : "已恢复全部设置", "ok");
     await loadConfig();
     credState = await api("/api/credentials");
     renderProvider();
     await loadStatus();
   } catch (e) {
-    toast("恢复失败：" + e.message);
+    toast("恢复失败：" + e.message, "err");
   }
   input.value = "";
 }
@@ -2895,8 +3370,8 @@ function ddLine(k, v) {
   return `<div class="line"><span class="k2">${k}</span><span class="v2">${v}</span></div>`;
 }
 
-// 绿底告警条。--ok 在深色主题下会自动换色，背景用一个半透明绿跟得上。
-const DD_OK_STYLE = 'style="background:rgba(22,163,74,.12);color:var(--ok)"';
+// 绿底结果面板。--ok 在深色主题下会自动换色，所以这里只用类名，不写内联底色。
+const DD_OK_CLASS = "res ok";
 
 // ddFamilyRow 画出「某一族现在什么样、点立即更新会写成什么样」。
 // 分族画的原因：A 和 AAAA 在服务商那边是两张互不相干的表，只报一个总数
@@ -2992,16 +3467,16 @@ async function checkDDNS() {
     } else {
       next = "密钥没问题，两族的结论分开说：<br>" + verdicts.map(escapeHtml).join("<br>");
     }
-    box.innerHTML = `<div class="banner" ${DD_OK_STYLE}><b>密钥可用</b></div>`
-      + `<div class="kv">${rows}</div><div class="hint">${next}</div>`;
+    box.innerHTML = `<div class="${DD_OK_CLASS}"><div class="t">密钥可用</div>`
+      + `<div class="kv">${rows}</div><div class="hint">${next}</div></div>`;
   } catch (e) {
     // 400 = 本机检查没过（没启用、没填服务商、缺密钥），根本没连到服务商；
     // 502 = 真的连了，是服务商那边回的错误。这两句提示不能混着说。
     const hint = e.status === 400
       ? "这是本机检查没过，还没连到服务商。按上面这句改完，点「保存全部设置」，再回来测。"
       : "上面是服务商原样返回的错误，括号里是我猜的原因。改完密钥记得先点「保存全部设置」，再回来测。";
-    box.innerHTML = `<div class="banner err"><b>没通过</b><br>${escapeHtml(e.message)}</div>`
-      + `<div class="hint">${hint}</div>`;
+    box.innerHTML = `<div class="res err"><div class="t">没通过</div>`
+      + `<div class="hint">${escapeHtml(e.message)}</div><div class="hint">${hint}</div></div>`;
   }
 }
 
@@ -3063,16 +3538,16 @@ async function pushDDNS() {
     }
     hints.push("服务商那边生效通常要几秒到几分钟（看 TTL）。");
     const hint = hints.join("<br>");
-    box.innerHTML = `<div class="banner" ${DD_OK_STYLE}><b>${escapeHtml(title)}</b></div>`
+    box.innerHTML = `<div class="${done.length ? DD_OK_CLASS : "res warn"}"><div class="t">${escapeHtml(title)}</div>`
       + `<div class="kv">${rows}</div>`
-      + `<div class="hint">${hint}</div>`;
+      + `<div class="hint">${hint}</div></div>`;
     await loadStatus();
   } catch (e) {
     const hint = e.status === 400
       ? "按上面这句处理后回来再点一次。"
       : "服务商那边没接受这次写入。去服务商后台看一眼这条记录现在是什么，再决定要不要重试。";
-    box.innerHTML = `<div class="banner err"><b>推送失败</b><br>${escapeHtml(e.message)}</div>`
-      + `<div class="hint">${hint}</div>`;
+    box.innerHTML = `<div class="res err"><div class="t">推送失败</div>`
+      + `<div class="hint">${escapeHtml(e.message)}</div><div class="hint">${hint}</div></div>`;
   }
 }
 
@@ -3084,11 +3559,17 @@ async function pushDDNS() {
 // 说清楚——把「不归它管」也标成「会被清掉」，会让人白白紧张（而且以前 v6
 // 那条就被错标过：只拿 v4 的 IP 去比对，v6 明明会保留却说会被清掉）。
 async function loadRewrites() {
-  const box = $("rw-box"), list = $("rw-list"), toggle = $("rw-toggle");
+  const box = $("rw-box"), list = $("rw-list"), toggle = $("rw-toggle"),
+        cnt = $("rw-count");
   box.classList.remove("hidden");
   toggle.classList.remove("hidden");
   toggle.textContent = "收起";
-  list.innerHTML = `<div class="rw-empty">正在读取…</div>`;
+  list.innerHTML = `<div class="sk-block">
+    <span class="sk-line" style="width:78%"></span>
+    <span class="sk-line" style="width:62%"></span>
+    <span class="sk-line" style="width:70%"></span>
+  </div>`;
+  if (cnt) cnt.textContent = "";
 
   try {
     const r = await api("/api/adguard/rewrites");
@@ -3104,6 +3585,9 @@ async function loadRewrites() {
     // stale：以前归本工具管、现在不在域名列表里的域名，下次同步整条清掉。
     const managed = r.managed || {};
     const stale = new Set(r.stale || []);
+    // 三个计数就在画列表的同一趟里数出来：另起一趟再判一次，
+    // 迟早会和列表里的「保留 / 会被改掉 / 不归它管」对不上。
+    let keep = 0, change = 0, outer = 0;
 
     list.innerHTML = entries.map(e => {
       const answers = managed[e.domain];
@@ -3114,14 +3598,17 @@ async function loadRewrites() {
         const ok = e.enabled && answers.indexOf(e.answer) >= 0;
         mark = ok ? "保留" : "会被改掉";
         cls = ok ? "keep" : "drop";
+        if (ok) keep++; else change++;
       } else if (stale.has(e.domain)) {
         // 「会清掉」而不是「已不在域名列表，会清掉」：后者在手机上会把同一行的
         // IP 挤到从中间断行（104.16.0. / 9），比少几个字难看得多。
         mark = "会清掉";
         cls = "drop";
+        change++;
       } else {
         mark = "不归这个程序管";
         cls = "out";
+        outer++;
       }
       const ip = escapeHtml(e.answer || "（空）") + (e.enabled ? "" : " · 已停用");
       return `<div class="rw-item ${cls === "keep" ? "" : cls === "drop" ? "stale" : "foreign"}">`
@@ -3130,8 +3617,10 @@ async function loadRewrites() {
         + `<span class="mark ${cls}">${mark}</span>`
         + `</div>`;
     }).join("");
+    if (cnt) cnt.textContent = `保留 ${keep} · 将改 ${change} · 不归本程序 ${outer}`;
   } catch (e) {
-    list.innerHTML = `<div class="rw-empty" style="color:var(--err)">读不到：${escapeHtml(e.message)}</div>`;
+    list.innerHTML = `<div class="rw-empty" style="color:var(--err)">读不到：${escapeHtml(e.message)}`
+      + `<span class="retry" onclick="loadRewrites()">重试</span></div>`;
   }
 }
 
@@ -3171,17 +3660,18 @@ async function onToggle(key, value, el) {
           lab.appendChild(tag);
         }
       }
+      renderAdvCount();
     }
     // 打开/关闭 hosts 源会在后台真跑一次同步，回一句带条数的说明比「已生效」有用得多。
     if (key === "hosts_enabled") {
-      toast((resp && resp.message) || "已生效");
+      toast((resp && resp.message) || "已生效", "ok");
       loadConfig();
     } else {
-      toast("已生效");
+      toast("已生效", "ok");
     }
   } catch (e) {
     if (el) el.checked = was;
-    toast("保存失败：" + e.message);
+    toast("保存失败：" + e.message, "err");
   }
 }
 
@@ -3246,7 +3736,7 @@ async function saveAll() {
         engine_overrides: collectAdvanced()
       })
     });
-  } catch (e) { toast("保存失败：" + e.message); return; }
+  } catch (e) { toast("保存失败：" + e.message, "err"); return; }
 
   // 2) 保存密钥（只提交填了值的）
   const creds = {};
@@ -3256,10 +3746,10 @@ async function saveAll() {
   if (Object.keys(creds).length) {
     try {
       await api("/api/credentials", { method: "POST", body: JSON.stringify(creds) });
-    } catch (e) { toast("密钥保存失败：" + e.message); return; }
+    } catch (e) { toast("密钥保存失败：" + e.message, "err"); return; }
   }
 
-  toast("已保存");
+  toast("已保存", "ok");
 
   await loadConfig();
   credState = await api("/api/credentials");
@@ -3270,17 +3760,17 @@ async function saveAll() {
 async function doRun() {
   // 两族都关时后端什么都不做，这里先说清楚，别让人对着日志等一轮没有的测速。
   if ($("sp-src-mode").value === "off" && $("sp-v6-mode").value === "off") {
-    toast("v4 和 v6 都关闭了，不测速");
+    toast("v4 和 v6 都关闭了，不测速", "warn");
     return;
   }
   try {
     await api("/api/run", { method: "POST" });
-    toast("已开始测速，进度见右下角日志");
+    toast("已开始测速，进度见右下角日志", "ok");
     // 顺手把日志抽屉展开：点了「立即测速」却看不到任何动静，
     // 会让人以为没点成功。
     $("drawer").classList.remove("collapsed");
     setTimeout(loadStatus, 600);
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message, "err"); }
 }
 
 // ---- 历史测速 ----
@@ -3293,8 +3783,21 @@ let histRounds = [];
 // 能通知界面，只有这个跳变。
 let wasRunning = false;
 
+// 未保存改动：BASE_SNAP 是「加载或保存成功那一刻」的表单快照，
+// FORM_DIRTY 只是拿它和当前值比出来的结果。
+let BASE_SNAP = "";
+let FORM_DIRTY = false;
+// 轮询失联：连续失败次数 + 最后一次成功的时间（时分秒）。
+let POLL_FAILS = 0;
+let LAST_OK_AT = "";
+// 打开明细前焦点停在哪个元素上，关掉时还回去。
+let ROUND_FOCUS = null;
+
 async function loadHistory() {
   const tbody = $("hist-list");
+  // 第一次进来（还没有任何数据）先摆骨架；之后每次切页都静默刷新，
+  // 不闪一下骨架，否则来回切页像是在重新加载。
+  if (tbody && !histRounds.length) tbody.innerHTML = skeletonRows(8, 3);
   try {
     const j = await api("/api/history");
     histRounds = Array.isArray(j.rounds) ? j.rounds : [];
@@ -3302,7 +3805,8 @@ async function loadHistory() {
   } catch (e) {
     if (e.message === "未登录") return;
     // 历史读不出来不该把整页弄白：这张表本来就是附加信息。
-    if (tbody) tbody.innerHTML = `<tr><td class="empty" colspan="8">读取失败：${escapeHtml(e.message)}</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td class="empty" colspan="8">读取失败：${escapeHtml(e.message)}`
+      + `<span class="retry" onclick="loadHistory()">重试</span></td></tr>`;
   }
 }
 
@@ -3323,7 +3827,11 @@ function renderHistory() {
     const wr = r.written > 0 ? `<b>${r.written}</b> 条` : `<span class="dimtx">0 条</span>`;
     const dur = r.dur > 0 ? r.dur + " 秒" : dash;
     const pill = ok ? `<span class="pill ok">成功</span>` : `<span class="pill bad">失败</span>`;
-    return `<tr onclick="openRoundDetail(${i})" title="点开看这一轮的节点">
+    // tabindex + role=button：这一行是能点开的，键盘也得能走到。
+    // Enter / Space 与点一下等价（见 histKey）。
+    return `<tr onclick="openRoundDetail(${i})" tabindex="0" role="button"
+      onkeydown="histKey(event,${i})" title="点开看这一轮的节点"
+      aria-label="${escapeHtml(shortTime(r.at))} ${ok ? "成功" : "失败"}，打开这一轮的节点">
       <td class="h-time">${escapeHtml(shortTime(r.at))}</td>
       <td class="h-trg">${escapeHtml(r.trigger || "")}</td>
       <td class="h-ip">${ip}</td>
@@ -3367,6 +3875,13 @@ function detTable(name, nodes) {
     </table>`;
 }
 
+// 历史表里那一行是 role=button：Enter / Space 要能打开，Space 得拦掉默认的翻页滚动。
+function histKey(e, idx) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  openRoundDetail(idx);
+}
+
 function openRoundDetail(idx) {
   const r = histRounds[idx];
   if (!r) return;
@@ -3394,10 +3909,84 @@ function openRoundDetail(idx) {
   html += detTable("IPv6", r.v6_nodes);
   $("rm-body").innerHTML = html;
   $("round-modal").classList.add("on");
+  // 焦点跟着弹层走：不挪的话按 Tab 会继续走表格里下一行，人却已经看不见它了。
+  // 关掉时再还给刚才那一行（见 closeRoundModal）。
+  ROUND_FOCUS = document.activeElement;
+  $("rm-close").focus();
 }
 
 function closeRoundModal() {
   $("round-modal").classList.remove("on");
+  if (ROUND_FOCUS && ROUND_FOCUS.focus) ROUND_FOCUS.focus();
+  ROUND_FOCUS = null;
+}
+
+// ---- 未保存改动 ----
+// 表单快照只取「用户能改、并且会被保存」的那些控件。顶栏那个 primary
+// 只在真有改动时点一个小圆点，文案不动：按钮文字一变，宽窄跟着变，
+// 页头一抖反而更显眼。
+function formSnapshot() {
+  const ids = ["ag-url", "ag-user", "ag-pass", "sp-topn", "sp-bw", "sp-interval",
+    "sp-sources", "sp-src-mode", "sp-v6-src", "sp-v6-mode", "hs-enabled", "hs-src",
+    "hs-interval", "dd-enabled", "dd-provider", "dd-domain", "dd-ttl", "dd-count",
+    "dd-min-speed", "dd-record-type"];
+  const out = ids.map(function (id) {
+    const el = $(id);
+    if (!el) return id + "=";
+    return id + "=" + (el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value);
+  });
+  document.querySelectorAll("#cred-fields input[data-cred]").forEach(function (i) {
+    out.push("cred:" + i.dataset.cred + "=" + i.value);
+  });
+  out.push("adv=" + JSON.stringify(collectAdvanced()));
+  return out.join("\u0001");
+}
+
+function resetBaseline() {
+  BASE_SNAP = formSnapshot();
+  refreshDirty();
+}
+
+function refreshDirty() {
+  const dirty = BASE_SNAP !== "" && formSnapshot() !== BASE_SNAP;
+  if (dirty === FORM_DIRTY) return;
+  FORM_DIRTY = dirty;
+  const b = $("btn-save-all");
+  if (b) b.classList.toggle("dirty", dirty);
+}
+
+// 有没保存的改动就拦一下刷新/关标签页。浏览器只允许一句它自己的话，
+// 所以不写文案，只是不让人白改一场。切分页不拦：表单内容还在原地。
+window.addEventListener("beforeunload", function (e) {
+  if (!FORM_DIRTY) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
+
+// ---- 轮询与失联 ----
+// 3 秒一次的后台轮询直接抛错的话，页面上什么都不说，人只会觉得「数字不动了」。
+// 连续 2 次失败才摆出失联条：一次抖动是常事，弹一下反而吵。
+async function poll() {
+  try {
+    await loadStatus();
+    POLL_FAILS = 0;
+    LAST_OK_AT = new Date().toTimeString().slice(0, 8);
+    setOffline(false);
+  } catch (e) {
+    if (e.message === "未登录") return;
+    POLL_FAILS++;
+    if (POLL_FAILS >= 2) setOffline(true);
+  }
+}
+
+function setOffline(on) {
+  const el = $("offline");
+  if (!el) return;
+  el.classList.toggle("hidden", !on);
+  if (!on) return;
+  $("offline-msg").textContent = "与控制台失联（已连续 " + POLL_FAILS + " 次没连上）"
+    + (LAST_OK_AT ? "，最后一次拿到数据是 " + LAST_OK_AT : "")
+    + "。页面上的数字停在那一刻，恢复后会自动刷新。";
 }
 
 async function boot() {
@@ -3405,12 +3994,20 @@ async function boot() {
   // 401 拒绝时 api() 会把遮罩放回来。这样刷新一下就直接回到后台，
   // 而不是盖着一个登录框让人以为登录状态没了。
   if (getToken()) enterApp();
+
+  // 进后台先按地址栏恢复当前页。没有 hash 就用 replaceState 补一个概览的，
+  // 不新增历史条目（否则一进来就多一条，后退会退到空白）。
+  if (!location.hash) {
+    try { history.replaceState(null, "", "#overview"); } catch (e) {}
+  }
+  goPageByHash();
+
   try {
     credState = await api("/api/credentials");
     await loadConfig();
     await loadStatus();
   } catch (e) {
-    if (e.message !== "未登录") toast(e.message);
+    if (e.message !== "未登录") toast(e.message, "err");
     return;
   }
   // 走到这里说明身份是有效的——不管靠的是 localStorage 里的令牌，还是
@@ -3418,7 +4015,7 @@ async function boot() {
   // 那时就只有 Cookie 能用）。所以这里要再收一次遮罩，不能只看有没有令牌。
   enterApp();
   if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(loadStatus, 3000);
+  pollTimer = setInterval(poll, 3000);
   // 上一次的 v6 结果：进后台拉一次即可，不进上面的 3 秒轮询（v6 一轮要 1~2 分钟）。
   loadV6ProbeResult();
   // 历史同理：进来拉一次，之后靠「跑完那一跳」和切页刷新。
@@ -3431,8 +4028,23 @@ document.addEventListener("keydown", e => {
     closeRoundModal();
     return;
   }
+  // 抽屉开着时 Esc 收起（收起不丢内容，只是不再占着半屏）。
+  if (e.key === "Escape" && $("drawer") && !$("drawer").classList.contains("collapsed")) {
+    toggleDrawer();
+    return;
+  }
   if (e.key === "Enter" && !$("login").classList.contains("hidden")) doLogin();
 });
+
+// 浏览器后退 / 前进（pushState 之后不会触发 hashchange，所以要单独听 popstate），
+// 以及手改地址栏的 hashchange。两个都接，任一浏览器行为差异都不会露馅。
+window.addEventListener("popstate", goPageByHash);
+window.addEventListener("hashchange", goPageByHash);
+
+// 用捕获阶段接：设置页的控件有各自的内联 onchange（切模式、画字段），
+// 冒泡阶段接会漏掉那些自己 stopPropagation 的，捕获阶段都能看到。
+document.addEventListener("input", refreshDirty, true);
+document.addEventListener("change", refreshDirty, true);
 
 boot();
 </script>
