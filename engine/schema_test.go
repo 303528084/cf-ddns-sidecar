@@ -312,3 +312,28 @@ func TestDeliberatelyHiddenSwitches(t *testing.T) {
 		}
 	}
 }
+
+// TestCountryOverrideOrderIrrelevant 守的是「保存一次后脏标记误报」这个投诉：
+// 国家列表的默认值是字母序，界面提交的是勾选顺序，按位置比会把没改过的
+// 「DNS 黑名单的国家」存进 config.json，界面上就多出一个「已改」。
+func TestCountryOverrideOrderIrrelevant(t *testing.T) {
+	def, ok := specByKey["BLOCKED_COUNTRIES"].Def.([]string)
+	if !ok || len(def) < 3 {
+		t.Fatalf("BLOCKED_COUNTRIES 的默认值不像国家列表：%#v", specByKey["BLOCKED_COUNTRIES"].Def)
+	}
+	shuffled := make([]any, 0, len(def))
+	for i := len(def) - 1; i >= 0; i-- {
+		shuffled = append(shuffled, def[i])
+	}
+	if got := NormalizeOverrides(map[string]any{"BLOCKED_COUNTRIES": shuffled}); got != nil {
+		t.Errorf("同样的国家、只是顺序不同，不该被当成覆盖值存下来，实际 %v", got)
+	}
+
+	// 少一个就是真改了，必须留着
+	trimmed := shuffled[:len(shuffled)-1]
+	got := NormalizeOverrides(map[string]any{"BLOCKED_COUNTRIES": trimmed})
+	cs, ok := got["BLOCKED_COUNTRIES"].([]string)
+	if !ok || len(cs) != len(def)-1 {
+		t.Errorf("少勾一个国家应当保留 %d 个，实际 %#v", len(def)-1, got["BLOCKED_COUNTRIES"])
+	}
+}

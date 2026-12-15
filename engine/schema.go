@@ -538,12 +538,21 @@ func equalInts(a, b []int) bool {
 	return true
 }
 
+// equalStrings 比的是「两个列表装的东西一样不一样」，不看顺序。
+//
+// 国家列表的默认值是按字母排的（BD, BI, BY…），界面提交的是勾选顺序
+// （CN, HK…）。按位置比必然不等，结果是「保存一次之后，这一项就被标成已改」，
+// 而值其实没变。排序后逐项比既不用管顺序，也不用给每个列表再定一套规则。
 func equalStrings(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
 	}
-	for i := range a {
-		if a[i] != b[i] {
+	as := append([]string(nil), a...)
+	bs := append([]string(nil), b...)
+	sort.Strings(as)
+	sort.Strings(bs)
+	for i := range as {
+		if as[i] != bs[i] {
 			return false
 		}
 	}
