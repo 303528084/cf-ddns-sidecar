@@ -277,9 +277,9 @@ func hostsOffFor(cfg config.Config) bool {
 }
 
 // enableHostsNow 在开关打开的那一刹那把清单拉下来、立刻写进 AdGuard。
-// 定时同步挂在测速那一轮（默认 60 分钟），不在这里补一下，用户打开开关后只能
-// 盯着一开关的开关等下一轮，和刚修掉的「关掉不生效」是同一个毛病。
-// 拉不到、写不进都不致命：账本保持原样，下一轮测速会重试。
+// 定时同步默认跟着测速；设了独立间隔就由 hostsSchedulerLoop 负责。不在这里补
+// 一下，用户打开开关后只能盯着一开关的开关等下一轮，和刚修掉的「关掉不生效」
+// 是同一个毛病。拉不到、写不进都不致命：账本保持原样，下一次同步会重试。
 func (s *Server) enableHostsNow(cfg config.Config) string {
 	if strings.TrimSpace(cfg.AdGuard.URL) == "" {
 		return "已开启 hosts 源；还没填 AdGuard 地址，填好后自动会写"
@@ -292,7 +292,7 @@ func (s *Server) enableHostsNow(cfg config.Config) string {
 	defer cancel()
 	entries := s.resolveHosts(ctx, cfg) // 这里会打「N 条可用」或「拉取失败」
 	if len(entries) == 0 {
-		return "已开启 hosts 源；这一次没拉到可用条目，下次测速再试"
+		return "已开启 hosts 源；这一次没拉到可用条目，下次同步再试"
 	}
 	note, ok := s.syncRewritesHosts(cfg, entries, false)
 	if !ok {
@@ -314,6 +314,11 @@ func (s *Server) enableHostsNow(cfg config.Config) string {
 // 并清账本；拉取失败 → 沿用上一轮的条目，一条已有记录都不删；成功 → 用新结果，
 // 并把「认下了多少、跳了多少」写进日志。
 func (s *Server) resolveHosts(ctx context.Context, cfg config.Config) map[string]string {
+	entries, _ := s.resolveHostsChecked(ctx, cfg)
+	return entries
+}
+
+func (s *Server) resolveHostsChecked(ctx context.Context, cfg config.Config) (map[string]string, bool) {
 	urls := cfg.HostsSourceURLs()
 	if !cfg.HostsEnabled || len(urls) == 0 {
 		if len(cfg.HostsEntries) > 0 {
@@ -321,7 +326,7 @@ func (s *Server) resolveHosts(ctx context.Context, cfg config.Config) map[string
 			// 归测速结果管），真正的数字由 mergeHostsWant 那一行给。
 			s.appendLog("hosts 源已关闭，AdGuard 上由它写的记录会一起收回来")
 		}
-		return nil
+		return nil, false
 	}
 
 	res, err := fetchHosts(ctx, urls)
@@ -329,10 +334,10 @@ func (s *Server) resolveHosts(ctx context.Context, cfg config.Config) map[string
 		if len(cfg.HostsEntries) > 0 {
 			s.appendLog("hosts 拉取失败，沿用上一轮记着的 " + strconv.Itoa(len(cfg.HostsEntries)) +
 				" 条（不会删掉已有的）: " + friendlyErr(err))
-			return cfg.HostsEntries
+			return cfg.HostsEntries, false
 		}
 		s.appendLog("hosts 拉取失败，这一轮不写 hosts: " + friendlyErr(err))
-		return nil
+		return nil, false
 	}
 
 	for _, e := range res.errs {
@@ -357,5 +362,56 @@ func (s *Server) resolveHosts(ctx context.Context, cfg config.Config) map[string
 		line += "，超出 " + strconv.Itoa(maxHostsEntries) + " 条上限截掉了 " + strconv.Itoa(st.over) + " 个"
 	}
 	s.appendLog(line)
-	return res.entries
+	return res.entries, true
+}
+
+// hostsNextRun 算 hosts 源下一次该同步的时刻。间隔 0 表示跟随测速，返回零值。
+//
+// 从「上次同步 + 间隔」算而不是「现在 + 间隔」：程序重启后不该把一次刚做过的
+// 同步又拖满一整个周期；已经过期就一分钟后补一次，避免启动瞬间和测速抢网络。
+func hostsNextRun(cfg config.Config, now time.Time) time.Time {
+	if cfg.HostsSyncMinutes <= 0 || !cfg.HostsEnabled || len(cfg.HostsSourceURLs()) == 0 {
+		return time.Time{}
+	}
+	if last, err := time.ParseInLocation("2006-01-02 15:04:05", cfg.HostsSyncedAt, time.Local); err == nil {
+		next := last.Add(time.Duration(cfg.HostsSyncMinutes) * time.Minute)
+		if next.After(now) {
+			return next
+		}
+	}
+	return now.Add(time.Minute)
+}
+
+// syncHostsNow 只做 hosts 源的拉取和 AdGuard 写入，不跑测速、不碰 DDNS。
+//
+// 独立定时器走这里，所以失败时不能更新 HostsSyncedAt：否则界面会把一次失败
+// 当成成功，下一次同步还要再等满一个间隔。拉取失败时 resolveHostsChecked 会
+// 沿用旧账本，但这里仍返回 false，由调度器安排稍后重试。
+func (s *Server) syncHostsNow(cfg config.Config) bool {
+	if !cfg.HostsEnabled || len(cfg.HostsSourceURLs()) == 0 || strings.TrimSpace(cfg.AdGuard.URL) == "" {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+
+	entries, fetched := s.resolveHostsChecked(ctx, cfg)
+	if !fetched || len(entries) == 0 {
+		return false
+	}
+	note, ok := s.syncRewritesHosts(cfg, entries, false)
+	if !ok {
+		s.appendLog("hosts 定时同步失败：" + note)
+		return false
+	}
+
+	s.mu.Lock()
+	s.cfg.HostsEntries = entries
+	s.cfg.HostsSyncedAt = time.Now().Format("2006-01-02 15:04:05")
+	toSave := s.cfg.Clone()
+	s.mu.Unlock()
+	if err := toSave.Save(); err != nil {
+		log.Printf("保存配置失败: %v", err)
+	}
+	s.appendLog("hosts 定时同步：" + note)
+	return true
 }

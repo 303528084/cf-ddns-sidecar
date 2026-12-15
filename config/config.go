@@ -188,6 +188,9 @@ type Config struct {
 	// HostsSource 是 hosts 列表来源，**一行一个链接**（和 IPv6ProbeURL 同构，
 	// 连校验函数都是同一个）。空 = 没配来源。
 	HostsSource string `json:"hosts_source,omitempty"`
+	// HostsSyncMinutes 是 hosts 源的独立同步间隔（分钟）。0 表示跟随每轮测速，
+	// 保留升级前的行为；大于 0 时由独立定时器只同步 hosts，不再跟着测速重复拉取。
+	HostsSyncMinutes int `json:"hosts_sync_minutes,omitempty"`
 	// HostsEntries 是上一次成功拉取并解析出来的「域名 → IP」，一身两职，都得持久化：
 	// 拉取失败时兜底（否则网络抖一下几十条重写全删、下轮再全加回来）；以及当「上一轮
 	// 我认领了哪些域名」的账本（某域名从源里消失后只有它还记得，下次同步才能清掉旧记录）。
@@ -324,6 +327,12 @@ func Load() (*Config, error) {
 	// 校正非法值，避免用户手改配置后行为诡异
 	if c.Speed.IntervalMinutes < 0 {
 		c.Speed.IntervalMinutes = 0
+	}
+	if c.HostsSyncMinutes < 0 {
+		c.HostsSyncMinutes = 0
+	}
+	if c.HostsSyncMinutes > 43200 {
+		c.HostsSyncMinutes = 43200
 	}
 	if c.Speed.TopN <= 0 {
 		c.Speed.TopN = 5

@@ -104,8 +104,10 @@ type Server struct {
 	// 以前后台只能看到「上次测速时间」，看不出「它到底还活着吗、还是每小时
 	// 都在失败」，这两样才是判断「要不要管它」的依据。
 	nextRunAt time.Time
-	lastOK    bool
-	failCount int
+	// hostsNextRunAt 是 hosts 源独立同步的下一次时刻；间隔为 0（跟随测速）时为零值。
+	hostsNextRunAt time.Time
+	lastOK         bool
+	failCount      int
 	// lastDurSec 是上一次测速实际花了几秒。
 	// 界面用它回答「跑一轮要多久」，用户点完「立即测速」最想知道的就是
 	// 「还要等多久」，而这是唯一能给他一个具体数字的依据（同一台机器、
@@ -128,6 +130,9 @@ type Server struct {
 	// 没有它的话，用户把间隔从 60 分钟改成 10 分钟，调度器还按旧的 60 分钟
 	// 睡在那儿，界面上「下次测速」也要等它醒过来才更新，最长能差一小时。
 	schedWake chan struct{}
+	// hostsWake 单独一条：测速定时器和 hosts 定时器都要被配置变更叫醒，
+	// 一个 channel 只能有一个接收者，共用一个会漏掉另一边。
+	hostsWake chan struct{}
 
 	// candText 非空时，/api/candidates 直接返回这一段。用于「来源里有链接」的情形：
 	// 链接必须在开跑前下载解析一次，不能等引擎来请求时再下，引擎会重试、也可能请求
@@ -181,6 +186,7 @@ func New(cfg *config.Config, configPath, enginePath, workDir string, auth Auth, 
 		cfg:        cfg,
 		restored:   cfg.RestoredFromBackup,
 		schedWake:  make(chan struct{}, 1),
+		hostsWake:  make(chan struct{}, 1),
 	}
 	if cfg.RestoredFromUpgradeBackup {
 		s.restoredUpgrade = true
@@ -722,18 +728,25 @@ func (s *Server) handleClearLogs(w http.ResponseWriter, r *http.Request) {
 }
 
 type statusResp struct {
-	Version      string   `json:"version"`
-	Running      bool     `json:"running"`
-	LastIP       string   `json:"last_ip"`
-	LastTime     string   `json:"last_time"`
-	LastError    string   `json:"last_error"`
-	Logs         []string `json:"logs"`
-	Domains      []string `json:"domains"`
-	DDNSEnabled  bool     `json:"ddns_enabled"`
-	DDNSProvider string   `json:"ddns_provider"`
-	DDNSDomain   string   `json:"ddns_domain"`
-	DDNSMissing  []string `json:"ddns_missing"`
-	IntervalMin  int      `json:"interval_minutes"`
+	Version   string   `json:"version"`
+	Running   bool     `json:"running"`
+	LastIP    string   `json:"last_ip"`
+	LastTime  string   `json:"last_time"`
+	LastError string   `json:"last_error"`
+	Logs      []string `json:"logs"`
+	// hosts 源状态：概览页轮询时也要能更新「上次同步 / 下次同步」，不能只在设置页拉配置时刷新。
+	HostsEnabled      bool     `json:"hosts_enabled"`
+	HostsEntryCount   int      `json:"hosts_entry_count"`
+	HostsSyncedAt     string   `json:"hosts_synced_at"`
+	HostsSyncMinutes  int      `json:"hosts_sync_minutes"`
+	HostsNextRunAt    string   `json:"hosts_next_run_at"`
+	HostsNextRunInSec int      `json:"hosts_next_run_in_sec"`
+	Domains           []string `json:"domains"`
+	DDNSEnabled       bool     `json:"ddns_enabled"`
+	DDNSProvider      string   `json:"ddns_provider"`
+	DDNSDomain        string   `json:"ddns_domain"`
+	DDNSMissing       []string `json:"ddns_missing"`
+	IntervalMin       int      `json:"interval_minutes"`
 
 	// 下面两个是「必须让用户看见」的状态：配置是从备份恢复的。以前只进运行日志，而
 	// 运行日志在卡片最下面、还要往下滚，等于没提示。这里曾有一个 password_weak 用来挂
@@ -795,29 +808,35 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	resp := statusResp{
-		Version:         version,
-		Running:         s.running,
-		LastIP:          cfg.LastIP,
-		LastTime:        cfg.LastTime,
-		LastError:       s.lastErr,
-		Logs:            append([]string(nil), s.logs...),
-		Domains:         append([]string(nil), cfg.Domains...),
-		DDNSEnabled:     cfg.DDNS.Enabled,
-		DDNSProvider:    cfg.DDNS.Provider,
-		DDNSDomain:      cfg.DDNS.Domain,
-		IntervalMin:     cfg.Speed.IntervalMinutes,
-		RestoredConfig:  s.restored,
-		RestoredUpgrade: s.restoredUpgrade,
-		RestoredSource:  s.restoredSource,
-		NextRunAt:       formatRunTime(s.nextRunAt),
-		NextRunInSec:    secsUntil(s.nextRunAt),
-		LastOK:          s.lastOK,
-		FailCount:       s.failCount,
-		LastIPs:         append([]string{}, cfg.LastIPs...),
-		LastV6IPs:       append([]string{}, s.lastV6IPs...),
-		LastV6Place:     v6Place,
-		Nodes:           append([]config.NodeStat{}, cfg.LastNodes...),
-		LastDurationSec: s.lastDurSec,
+		Version:           version,
+		Running:           s.running,
+		LastIP:            cfg.LastIP,
+		LastTime:          cfg.LastTime,
+		LastError:         s.lastErr,
+		Logs:              append([]string(nil), s.logs...),
+		HostsEnabled:      cfg.HostsEnabled,
+		HostsEntryCount:   len(cfg.HostsEntries),
+		HostsSyncedAt:     cfg.HostsSyncedAt,
+		HostsSyncMinutes:  cfg.HostsSyncMinutes,
+		HostsNextRunAt:    formatRunTime(s.hostsNextRunAt),
+		HostsNextRunInSec: secsUntil(s.hostsNextRunAt),
+		Domains:           append([]string(nil), cfg.Domains...),
+		DDNSEnabled:       cfg.DDNS.Enabled,
+		DDNSProvider:      cfg.DDNS.Provider,
+		DDNSDomain:        cfg.DDNS.Domain,
+		IntervalMin:       cfg.Speed.IntervalMinutes,
+		RestoredConfig:    s.restored,
+		RestoredUpgrade:   s.restoredUpgrade,
+		RestoredSource:    s.restoredSource,
+		NextRunAt:         formatRunTime(s.nextRunAt),
+		NextRunInSec:      secsUntil(s.nextRunAt),
+		LastOK:            s.lastOK,
+		FailCount:         s.failCount,
+		LastIPs:           append([]string{}, cfg.LastIPs...),
+		LastV6IPs:         append([]string{}, s.lastV6IPs...),
+		LastV6Place:       v6Place,
+		Nodes:             append([]config.NodeStat{}, cfg.LastNodes...),
+		LastDurationSec:   s.lastDurSec,
 	}
 	// 徽章读的是「按当前设置真会写哪几条」，不是把名单按 ip_count 截一段。
 	// 这张表是 v4 的，只算 A 那一族；v6 探测表自己算 AAAA。
@@ -854,16 +873,17 @@ type configResp struct {
 	IPv6SourceMode  string      `json:"ipv6_source_mode"`
 	// hosts 源那一块（GitHub hosts 清单写进 AdGuard 重写）。和上面那些设置
 	// 完全独立，见 web/hosts.go 顶部。
-	HostsEnabled    bool   `json:"hosts_enabled"`
-	HostsSource     string `json:"hosts_source"`
-	HostsEntryCount int    `json:"hosts_entry_count"`
-	HostsSyncedAt   string `json:"hosts_synced_at"`
-	DDNSEnabled     bool   `json:"ddns_enabled"`
-	DDNSProvider    string `json:"ddns_provider"`
-	DDNSDomain      string `json:"ddns_domain"`
-	DDNSTTL         int    `json:"ddns_ttl"`
-	DDNSProxied     bool   `json:"ddns_proxied"`
-	DDNSIPCount     int    `json:"ddns_ip_count"`
+	HostsEnabled     bool   `json:"hosts_enabled"`
+	HostsSource      string `json:"hosts_source"`
+	HostsSyncMinutes int    `json:"hosts_sync_minutes"`
+	HostsEntryCount  int    `json:"hosts_entry_count"`
+	HostsSyncedAt    string `json:"hosts_synced_at"`
+	DDNSEnabled      bool   `json:"ddns_enabled"`
+	DDNSProvider     string `json:"ddns_provider"`
+	DDNSDomain       string `json:"ddns_domain"`
+	DDNSTTL          int    `json:"ddns_ttl"`
+	DDNSProxied      bool   `json:"ddns_proxied"`
+	DDNSIPCount      int    `json:"ddns_ip_count"`
 	// DDNSMinSpeed 是写解析的最低下载速度（Mbps），0 表示不限。
 	// 报原值而不是「实际生效值」：这里没有「0 按 1 处理」那种折算，
 	// 0 就是用户选的「不限」，界面上要照原样回填。
@@ -901,24 +921,25 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 			ExtraSources:    c.Speed.ExtraSources,
 			// 发的是实际生效的模式，不是裸字段：老配置里没有这项，前端要能拿到
 			// 下拉该显示的那一项（见 config.EffectiveSourceMode）。
-			SourceMode:      c.EffectiveSourceMode(),
-			IPv6ProbeURL:    c.IPv6ProbeURL,
-			IPv6SourceMode:  c.EffectiveIPv6SourceMode(),
-			HostsEnabled:    c.HostsEnabled,
-			HostsSource:     c.HostsSource,
-			HostsEntryCount: len(c.HostsEntries),
-			HostsSyncedAt:   c.HostsSyncedAt,
-			DDNSEnabled:     c.DDNS.Enabled,
-			DDNSProvider:    c.DDNS.Provider,
-			DDNSDomain:      c.DDNS.Domain,
-			DDNSTTL:         c.DDNS.TTL,
-			DDNSProxied:     c.DDNS.Proxied,
-			DDNSIPCount:     c.DDNS.EffectiveIPCount(),
-			DDNSMinSpeed:    c.DDNS.MinSpeedMbps,
-			DDNSRecordType:  c.DDNS.EffectiveRecordMode(),
-			EngineGroups:    engine.Groups,
-			EngineOptions:   engine.Schema,
-			EngineOverrides: c.Speed.EngineOverrides,
+			SourceMode:       c.EffectiveSourceMode(),
+			IPv6ProbeURL:     c.IPv6ProbeURL,
+			IPv6SourceMode:   c.EffectiveIPv6SourceMode(),
+			HostsEnabled:     c.HostsEnabled,
+			HostsSource:      c.HostsSource,
+			HostsSyncMinutes: c.HostsSyncMinutes,
+			HostsEntryCount:  len(c.HostsEntries),
+			HostsSyncedAt:    c.HostsSyncedAt,
+			DDNSEnabled:      c.DDNS.Enabled,
+			DDNSProvider:     c.DDNS.Provider,
+			DDNSDomain:       c.DDNS.Domain,
+			DDNSTTL:          c.DDNS.TTL,
+			DDNSProxied:      c.DDNS.Proxied,
+			DDNSIPCount:      c.DDNS.EffectiveIPCount(),
+			DDNSMinSpeed:     c.DDNS.MinSpeedMbps,
+			DDNSRecordType:   c.DDNS.EffectiveRecordMode(),
+			EngineGroups:     engine.Groups,
+			EngineOptions:    engine.Schema,
+			EngineOverrides:  c.Speed.EngineOverrides,
 		})
 	case http.MethodPost:
 		s.saveConfig(w, r)
@@ -988,14 +1009,15 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		// hosts 源那一块。开关和链接都用指针：没传 = 不动（老界面、老的导入
 		// 文件里没有这两项），传了空串 = 用户主动清空来源。用普通 bool 的话
 		// 「没传」和「关掉」都是 false，一次只改 AdGuard 地址的保存就会把它关掉。
-		HostsEnabled *bool   `json:"hosts_enabled"`
-		HostsSource  *string `json:"hosts_source"`
-		DDNSEnabled  bool    `json:"ddns_enabled"`
-		DDNSProvider string  `json:"ddns_provider"`
-		DDNSDomain   string  `json:"ddns_domain"`
-		DDNSTTL      int     `json:"ddns_ttl"`
-		DDNSProxied  bool    `json:"ddns_proxied"`
-		DDNSIPCount  int     `json:"ddns_ip_count"`
+		HostsEnabled     *bool   `json:"hosts_enabled"`
+		HostsSource      *string `json:"hosts_source"`
+		HostsSyncMinutes *int    `json:"hosts_sync_minutes"`
+		DDNSEnabled      bool    `json:"ddns_enabled"`
+		DDNSProvider     string  `json:"ddns_provider"`
+		DDNSDomain       string  `json:"ddns_domain"`
+		DDNSTTL          int     `json:"ddns_ttl"`
+		DDNSProxied      bool    `json:"ddns_proxied"`
+		DDNSIPCount      int     `json:"ddns_ip_count"`
 		// 用指针：0 = 不限，本身就是用户能选的值，不能用零值代表「没传」。
 		// 旧界面不传这个字段时保持原样，否则一次「只改域名」的保存就把门槛清了，
 		// 而它一清就会开始写低速地址，界面上又看不出门槛被改过。
@@ -1088,6 +1110,14 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		}
 		hostsLines = lines
 	}
+	if body.HostsSyncMinutes != nil {
+		if v := *body.HostsSyncMinutes; v < 0 || v > 43200 {
+			writeJSON(w, 400, map[string]string{
+				"error": "hosts 同步间隔请填 0（跟随测速）到 43200 分钟（30 天）之间的整数",
+			})
+			return
+		}
+	}
 
 	// 来源模式：只认三个值，写错当场退回。
 	var srcMode, v6Mode string
@@ -1155,7 +1185,16 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		cfg.IPv6ProbeURL = strings.Join(v6Lines, "\n")
 	}
 	if body.HostsSource != nil {
-		cfg.HostsSource = strings.Join(hostsLines, "\n")
+		newSource := strings.Join(hostsLines, "\n")
+		if cfg.HostsSource != newSource {
+			// 换了源就别再按旧源的同步时间等下去：清掉时间戳，让独立定时器
+			// 一分钟内拉一次新清单（和打开开关时的「当刻生效」是同一个预期）。
+			cfg.HostsSyncedAt = ""
+		}
+		cfg.HostsSource = newSource
+	}
+	if body.HostsSyncMinutes != nil {
+		cfg.HostsSyncMinutes = *body.HostsSyncMinutes
 	}
 	if body.HostsEnabled != nil {
 		cfg.HostsEnabled = *body.HostsEnabled
@@ -2044,10 +2083,18 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	// ctx 单独一个：上面那个的预算在测速和 v6 上已经花得差不多了，沿用它会
 	// 一条都拉不回来（和出口探测那里同一个理由）。
 	var hostsEntries map[string]string
+	hostsFetched := false
 	if cfg.AdGuard.URL != "" {
-		hostsCtx, hostsCancel := context.WithTimeout(context.Background(), 40*time.Second)
-		hostsEntries = s.resolveHosts(hostsCtx, cfg)
-		hostsCancel()
+		if cfg.HostsSyncMinutes > 0 {
+			// 独立定时器负责拉取；这一轮只把现有账本带上，避免测速写重写表时
+			// 把 hosts 那几十条当成「不再归它管」清掉。时间戳也不在这里改。
+			hostsEntries = cfg.HostsEntries
+		} else {
+			hostsCtx, hostsCancel := context.WithTimeout(context.Background(), 40*time.Second)
+			hostsEntries = s.resolveHosts(hostsCtx, cfg)
+			hostsCancel()
+			hostsFetched = true
+		}
 	}
 
 	// 这一轮允不允许改写 hosts 账本。只有真的动过 AdGuard 重写表（写成功）才
@@ -2195,9 +2242,15 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	// 跟着下面这一整份配置一起落盘（每轮本来就要写一次 last_ip/last_time）。
 	if hostsLedgerOK {
 		s.cfg.HostsEntries = hostsEntries
-		s.cfg.HostsSyncedAt = ""
-		if len(hostsEntries) > 0 {
-			s.cfg.HostsSyncedAt = now
+		switch {
+		case hostsFetched:
+			s.cfg.HostsSyncedAt = ""
+			if len(hostsEntries) > 0 {
+				s.cfg.HostsSyncedAt = now
+			}
+		case !cfg.HostsEnabled || len(cfg.HostsSourceURLs()) == 0:
+			// 关闭或清空来源时，旧时间戳也要一起收掉。
+			s.cfg.HostsSyncedAt = ""
 		}
 	}
 	s.lastDurSec = int(time.Since(startedAt).Seconds())
@@ -2234,6 +2287,7 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 // nextRunAt 在这里算并暴露给界面。算的是「真的要跑的时刻」，不是「间隔」，
 // 用户看到「下次 16:35」就是他该等的那个点，不会因为改过间隔而说一套做一套。
 func (s *Server) StartScheduler() {
+	go s.hostsSchedulerLoop()
 	go func() {
 		for {
 			s.mu.Lock()
@@ -2281,18 +2335,77 @@ func (s *Server) StartScheduler() {
 	}()
 }
 
+// hostsSchedulerLoop 是 hosts 源的独立定时器。
+//
+// 间隔为 0 时什么都不做，保持升级前的「跟着每轮测速」；大于 0 时按
+// HostsSyncedAt + 间隔 算下一次，和测速互不等待。测速正在跑就先让一让，
+// 避免两个流程同时改 AdGuard 的重写表。
+func (s *Server) hostsSchedulerLoop() {
+	for {
+		s.mu.Lock()
+		cfg := s.cfg.Clone()
+		next := hostsNextRun(cfg, time.Now())
+		s.hostsNextRunAt = next
+		s.mu.Unlock()
+
+		if next.IsZero() {
+			select {
+			case <-s.hostsWake:
+			case <-time.After(time.Minute):
+			}
+			continue
+		}
+
+		timer := time.NewTimer(time.Until(next))
+		select {
+		case <-timer.C:
+		case <-s.hostsWake:
+			timer.Stop()
+			continue
+		}
+
+		s.mu.Lock()
+		busy := s.running
+		cfg = s.cfg.Clone()
+		s.mu.Unlock()
+		if busy {
+			select {
+			case <-time.After(time.Minute):
+			case <-s.hostsWake:
+			}
+			continue
+		}
+		if !s.syncHostsNow(cfg) {
+			// 失败不要每分钟重试：外部源挂了的时候会把对方打得更惨。
+			// 状态里的「下次同步」也跟着改成重试时刻，否则会一直显示一个已经过去的点。
+			s.mu.Lock()
+			s.hostsNextRunAt = time.Now().Add(5 * time.Minute)
+			s.mu.Unlock()
+			select {
+			case <-time.After(5 * time.Minute):
+			case <-s.hostsWake:
+			}
+		}
+	}
+}
+
 // wakeScheduler 让调度循环重新算一次「下次什么时候跑」。
 //
 // 保存配置后必须叫一声：否则间隔从 60 分钟改成 10 分钟，它还要按旧的
 // 60 分钟睡足，界面上「下次测速」会一直显示一小时之后。
 // 非阻塞发送：已经有一次待处理的唤醒就够了，多余的丢掉。
 func (s *Server) wakeScheduler() {
-	if s.schedWake == nil {
-		return
+	if s.schedWake != nil {
+		select {
+		case s.schedWake <- struct{}{}:
+		default:
+		}
 	}
-	select {
-	case s.schedWake <- struct{}{}:
-	default:
+	if s.hostsWake != nil {
+		select {
+		case s.hostsWake <- struct{}{}:
+		default:
+		}
 	}
 }
 
