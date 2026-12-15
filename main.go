@@ -165,6 +165,14 @@ func main() {
 		Fallback: password,
 	}, selfURL(listen), logFile)
 
+	// 默认走内置 Go 引擎（一轮约 3~5 秒，旧 Python 引擎同规模约 1 分钟）。
+	// 需要对照/排障时设 CFDDNS_SPEED_ENGINE=python 回退，不用改镜像。
+	speedEngine := strings.TrimSpace(os.Getenv("CFDDNS_SPEED_ENGINE"))
+	if speedEngine == "" {
+		speedEngine = "native"
+	}
+	srv.SetSpeedEngine(speedEngine)
+
 	if runOnce {
 		// 引擎要回调本进程的 /api/candidates 拿候选 IP，所以哪怕只跑一次也得先把
 		// HTTP 服务拉起来，否则本地源不可用、只能依赖第三方聚合源。

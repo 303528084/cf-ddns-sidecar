@@ -55,7 +55,14 @@ type Options struct {
 type Node struct {
 	IP    string  `json:"ip"`
 	Speed float64 `json:"speed,omitempty"` // 下行带宽，Mbps
-	Delay float64 `json:"delay,omitempty"` // TCP 握手往返，毫秒
+	Delay float64 `json:"delay,omitempty"` // 真实 HTTPS 首字节时间，毫秒
+	// Jitter 是多次 TTFB 采样的极差，毫秒。越小越稳定。
+	Jitter float64 `json:"jitter,omitempty"`
+	// Colo 是穿过这个 IP 问 /cdn-cgi/trace 得到的真实机房代码（如 NRT）。
+	// 原生引擎在测速时顺手拿到，省掉测速后单独再探一轮的 10~20 秒。
+	Colo string `json:"colo,omitempty"`
+	// Success 是 TTFB 采样里成功的次数，用来区分「一次侥幸成功」和「稳定可用」。
+	Success int `json:"success,omitempty"`
 }
 
 // Result 是一次测速的结果。

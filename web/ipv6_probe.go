@@ -201,6 +201,45 @@ func (s *Server) v6BandwidthCandidates() int {
 	return n
 }
 
+// runNativeV6 用内置 Go 引擎跑 v6 探测。
+//
+// 候选和 v4 一样直接以文本交给引擎：用户填了段就用 stageIPv6Candidates 解析好
+// 的暂存内容，没填就用内置 v6 段的采样。带宽实测只测 nativeBandwidthTop 个
+// （最多 8 个），不是 v6BandwidthCandidates 的 30 个——30 个每轮要多下
+// 二十多个 8MB，对 NAS 和 Cloudflare 都不合适。
+func (s *Server) runNativeV6(ctx context.Context, cfg config.Config, probeDir string) (*engine.Result, error) {
+	s.mu.Lock()
+	text, staged := s.v6CandText, s.v6CandStaged
+	s.mu.Unlock()
+	if !staged {
+		text = candidatesTextFromIPv6(candidateCount)
+	}
+	cands := splitCandidateLines(text)
+	if len(cands) == 0 {
+		return nil, fmt.Errorf("v6 候选列表是空的")
+	}
+	var warm []string
+	if cfg.EffectiveIPv6SourceMode() == config.SourceBuiltin {
+		for _, ip := range cfg.LastIPv6IPs {
+			if ip != "" {
+				warm = append(warm, "["+ip+"]:443#US")
+			}
+		}
+	}
+	res, _, err := engine.RunNative(ctx, engine.NativeOptions{
+		Candidates:   cands,
+		Warm:         warm,
+		TopN:         s.v6TopN(),
+		BandwidthTop: nativeBandwidthTop(s.v6TopN()),
+		CachePath:    filepath.Join(probeDir, "native-cache-v6.json"),
+		Logf:         s.appendLog,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
 // runIPv6Probe 真正跑 v6 探测，返回这一轮的 v6 IP 列表（按质量排序）。调用前必须已经
 // claimIPv6Probe 占到坑，结束时由它自己释放。
 //
@@ -238,17 +277,23 @@ func (s *Server) runIPv6Probe() ([]string, error) {
 	}
 	defer s.unstageIPv6Candidates()
 
-	res, err := engine.Run(ctx, s.enginePath, probeDir, engine.Options{
-		TopN:                s.v6TopN(),
-		BandwidthCandidates: s.v6BandwidthCandidates(),
-		CandidatesURL:       s.v6CandidatesURL(),
-		UseBuiltinSources:   false, // 只用我们喂的 v6 候选，不叠加 v4 聚合源
-		// 用户的高级设置照传，但国家那几项除外，v6 候选没有真实国家标签，
-		// 交给引擎只会误杀或空转，改由测完按机房位置筛（见 v6_settings.go）。
-		// 里面最后一条会强制压掉"过滤 ipv6_only 出口"（用户定稿的决定②）：
-		// 那个开关一开，v6 节点会在写结果前被全部剔除，探测永远看不到它们。
-		Overrides: v6Overrides(cfg),
-	}, s.appendLog)
+	var res *engine.Result
+	var err error
+	if s.useNativeEngine() {
+		res, err = s.runNativeV6(ctx, cfg, probeDir)
+	} else {
+		res, err = engine.Run(ctx, s.enginePath, probeDir, engine.Options{
+			TopN:                s.v6TopN(),
+			BandwidthCandidates: s.v6BandwidthCandidates(),
+			CandidatesURL:       s.v6CandidatesURL(),
+			UseBuiltinSources:   false, // 只用我们喂的 v6 候选，不叠加 v4 聚合源
+			// 用户的高级设置照传，但国家那几项除外，v6 候选没有真实国家标签，
+			// 交给引擎只会误杀或空转，改由测完按机房位置筛（见 v6_settings.go）。
+			// 里面最后一条会强制压掉"过滤 ipv6_only 出口"（用户定稿的决定②）：
+			// 那个开关一开，v6 节点会在写结果前被全部剔除，探测永远看不到它们。
+			Overrides: v6Overrides(cfg),
+		}, s.appendLog)
+	}
 
 	if err != nil {
 		msg := friendlyErr(err)
@@ -265,9 +310,10 @@ func (s *Server) runIPv6Probe() ([]string, error) {
 	// 真实机房位置：和 v4 同一套办法，穿过这个 v6 地址问 /cdn-cgi/trace 读 colo。
 	// 用独立于探测的 ctx：6 分钟的探测预算经常在测带宽那步就快用完，沿用它会一条都探不
 	// 出去，界面整列变成「位置未知」，比不探更误导人。预算由 exitProbePlan 算。
+	colos := colosFromResult(res)
 	_, exitAllowance := exitProbePlan(len(res.IPs))
 	exitCtx, exitCancel := context.WithTimeout(context.Background(), exitAllowance)
-	colos := s.logExitColos(exitCtx, res.IPs, "IPv6 ")
+	colos = s.logExitColosWithKnown(exitCtx, res.IPs, colos, "IPv6 ")
 	exitCancel()
 
 	// 国家筛选必须放在这里：候选带的 `#US` 是占位标签，真实位置只有探完

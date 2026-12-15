@@ -81,11 +81,16 @@ func (a Auth) Current() string {
 type Server struct {
 	configPath string
 	enginePath string
-	workDir    string
-	pass       Auth
-	selfURL    string // 本机地址，用于给测速引擎提供本地候选列表
-	throttle   *loginThrottle
-	logFile    *applog.Log // 落盘的运行日志（可为 nil，表示只在内存里记）
+	// speedEngine 是测速引擎的选择：空/"python" = 旧的 cfnb Python 脚本，
+	// "native" = 内置的 Go 高速引擎（见 engine/native.go）。默认保持 Python，
+	// 这样所有现有测试（把 enginePath 指向坏路径来验证失败重试）行为不变；
+	// 生产入口 main.go 会显式切到 native，可用 CFDDNS_SPEED_ENGINE=python 回退。
+	speedEngine string
+	workDir     string
+	pass        Auth
+	selfURL     string // 本机地址，用于给测速引擎提供本地候选列表
+	throttle    *loginThrottle
+	logFile     *applog.Log // 落盘的运行日志（可为 nil，表示只在内存里记）
 
 	mu      sync.Mutex
 	cfg     *config.Config
@@ -198,6 +203,20 @@ func New(cfg *config.Config, configPath, enginePath, workDir string, auth Auth, 
 	}
 	return s
 }
+
+// SetSpeedEngine 选择测速引擎。mode 为空或 "native" 时用内置 Go 引擎，
+// "python"/"legacy" 时回退到 cfnb 脚本。未知值按 native 处理：生产环境默认
+// 应该是快的那个，写错一个环境变量不该把用户退回慢 10 倍的旧路径。
+func (s *Server) SetSpeedEngine(mode string) {
+	switch strings.ToLower(strings.TrimSpace(mode)) {
+	case "python", "legacy", "cfnb":
+		s.speedEngine = "python"
+	default:
+		s.speedEngine = "native"
+	}
+}
+
+func (s *Server) useNativeEngine() bool { return s.speedEngine == "native" }
 
 // signingKey 由当前密码派生出令牌签名密钥。
 //
@@ -1544,6 +1563,123 @@ func (s *Server) rememberRewritten(domains []string) {
 	}
 }
 
+// runNativeV4 用内置 Go 引擎跑一轮 v4。
+//
+// 和 Python 路径的区别：候选直接以文本交给引擎，不再走 /api/candidates 的
+// HTTP 回环；上一轮的最优 IP 作为 warm 传给引擎，让它们优先进入带宽实测。
+// warm 必须按当前来源过滤（见 warmNodesForV4）：用户把「优选 IP 段」改成
+// 某个 /24 之后，上一轮段外的地址不能因为「上次选过」就偷偷混回来。
+func (s *Server) runNativeV4(ctx context.Context, cfg config.Config, extra extraSources, staged string, fallbackURLs []string) (*engine.Result, error) {
+	cands := splitCandidateLines(staged)
+	// 本地解析器没认出的链接，旧 Python 引擎会自己拉一遍。原生路径也补上：
+	// 这些链接里可能只是格式不规整，原生解析器（裸 IP / IP:端口 / [v6]:端口）
+	// 比本地那套宽松，能多救回几条是几条。
+	for _, u := range fallbackURLs {
+		text, err := fetchSourceText(ctx, u)
+		if err != nil {
+			s.appendLog(fmt.Sprintf("原生引擎补拉来源链接失败：%v", err))
+			continue
+		}
+		lines := splitCandidateLines(text)
+		cands = append(cands, lines...)
+		s.appendLog(fmt.Sprintf("原生引擎从来源链接补了 %d 条候选", len(lines)))
+	}
+	if len(cands) == 0 {
+		return nil, fmt.Errorf("候选列表是空的")
+	}
+	res, _, err := engine.RunNative(ctx, engine.NativeOptions{
+		Candidates:   cands,
+		Warm:         warmNodesForV4(cfg, extra),
+		TopN:         cfg.Speed.TopN,
+		BandwidthTop: nativeBandwidthTop(cfg.Speed.TopN),
+		CachePath:    filepath.Join(s.workDir, "native-cache-v4.json"),
+		Logf:         s.appendLog,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+// nativeBandwidthTop 决定「先按 TTFB 筛几个去真实下载」。
+//
+// 每个节点下一次 8MB（见 engine.nativeDownload），6 个就是 48MB/轮。
+// 默认 TopN=5，测 5 个刚好覆盖结果表；TopN 调大时最多测 8 个，其余按
+// HTTPS 延迟排序展示——继续加只会把每轮流量推高，换不来可见收益。
+func nativeBandwidthTop(topN int) int {
+	if topN < 5 {
+		topN = 5
+	}
+	if topN > 8 {
+		topN = 8
+	}
+	return topN
+}
+
+// splitCandidateLines 把 `/api/candidates` 的正文拆成一行一个节点。
+func splitCandidateLines(text string) []string {
+	var out []string
+	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// warmNodesForV4 取上一轮的最优 IP，并按当前来源过滤。
+//
+// 内置来源不限制：它的内容本来就不由用户划定。自定义来源（段/单 IP/链接）
+// 必须命中当前范围才保留，否则「我明明把范围缩到一个段，怎么还优选到别的段」
+// 会再次出现——那正是这个功能被投诉过的点。
+func warmNodesForV4(cfg config.Config, extra extraSources) []string {
+	if len(cfg.LastIPs) == 0 {
+		return nil
+	}
+	allowAll := cfg.EffectiveSourceMode() == config.SourceBuiltin
+	out := make([]string, 0, len(cfg.LastIPs))
+	for _, ip := range cfg.LastIPs {
+		if ip == "" {
+			continue
+		}
+		if allowAll || extraContainsIP(extra, ip) {
+			out = append(out, ip+":443#US")
+		}
+	}
+	return out
+}
+
+// extraContainsIP 判断一个 IP 是否落在用户明确给出的来源范围内。
+func extraContainsIP(extra extraSources, ip string) bool {
+	for _, s := range extra.ips {
+		if s == ip {
+			return true
+		}
+	}
+	for _, node := range extra.nodes {
+		host := node
+		if i := strings.IndexByte(host, '#'); i >= 0 {
+			host = host[:i]
+		}
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		if host == ip {
+			return true
+		}
+	}
+	addr := net.ParseIP(ip)
+	if addr == nil {
+		return false
+	}
+	for _, c := range extra.cidrs {
+		if _, n, err := net.ParseCIDR(c); err == nil && n.Contains(addr) {
+			return true
+		}
+	}
+	return false
+}
+
 // runIPv4Round 跑一轮 v4：解析来源 → 引擎（失败重试一次）→ 读出口机房 → 按国家筛。
 // 调用方已确认来源模式不是 off。返回的 colos 是每个 IP 的真实机房，界面和筛选都要用。
 //
@@ -1646,6 +1782,9 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	}
 
 	run := func() (*engine.Result, error) {
+		if s.useNativeEngine() {
+			return s.runNativeV4(ctx, cfg, extra, staged, fallbackURLs)
+		}
 		return engine.Run(ctx, s.enginePath, s.workDir, engine.Options{
 			TopN:                cfg.Speed.TopN,
 			BandwidthCandidates: cfg.Speed.BandwidthCandidates,
@@ -1684,9 +1823,14 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	//
 	// ctx 独立于测速：沿用测速那个快用完的预算会一条都探不出去，日志就成了误导。
 	// 预算按实际条数算，10 条要跑两轮，固定 8 秒会在第二轮被打断。
+	// 原生引擎在 HTTPS 校验时已经顺手读到了 colo（同一个 IP、同一条连接），
+	// 这里直接用，不再重复发一轮 trace 请求——那一轮在旧路径上要 10~20 秒。
+	// Python 路径没有 colo，colosFromResult 返回空 map，logExitColosWithKnown
+	// 会自动退回原来的逐个探测，行为不变。
+	colos := colosFromResult(res)
 	_, exitAllowance := exitProbePlan(len(res.IPs))
 	exitCtx, exitCancel := context.WithTimeout(context.Background(), exitAllowance)
-	colos := s.logExitCountries(exitCtx, res.IPs)
+	colos = s.logExitColosWithKnown(exitCtx, res.IPs, colos, "")
 	exitCancel()
 
 	// 国家筛选在这里做，代价是被筛掉的节点也白测了一遍，一轮比以前慢，所以日志

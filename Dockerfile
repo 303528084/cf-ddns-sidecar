@@ -24,8 +24,8 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
     -o /cf-ddns-sidecar .
 
 # ===== 阶段 2：运行镜像 =====
-# 基础镜像用 Python：测速引擎是 cfnb 的 Python 脚本（已经过大量真实网络验证），
-# 直接复用它比自己用 Go 重写一套测速更可靠。
+# 基础镜像用 Python：默认测速走内置 Go 引擎（engine/native.go），但保留 cfnb
+# 的 Python 脚本，设置 CFDDNS_SPEED_ENGINE=python 时可以回退/对照。
 FROM python:3.12-alpine AS allinone
 
 # `brotli` 不是可选项 —— 缺了它测速会「一个节点都拉不到」。
