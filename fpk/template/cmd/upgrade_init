@@ -69,6 +69,20 @@ log() {
     echo "[cf-ddns-sidecar] $*"
 }
 
+# 失败兜底：飞牛不收集回调脚本的 stdout，出错原因必须写进它给的回调日志
+# （TRIM_TEMP_LOGFILE）；拿不到这个变量时退到 stderr。两段都带 2>/dev/null：
+# 非 root 下 `> /dev/stderr` 会被拒（v1.5.0 探针实测），不能让它把脚本带崩。
+# 和 cmd/main 的 fail() 打印同一句话，区别是不 exit：备份失败绝不能中断升级，
+# 这里只保证「没备成」在界面上看得见。
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ] \
+        && printf '[cf-ddns-sidecar][错误] %s\n' "$1" >> "$TRIM_TEMP_LOGFILE" 2>/dev/null; then
+        return 1
+    fi
+    printf '[cf-ddns-sidecar][错误] %s\n' "$1" >&2 2>/dev/null || true
+    return 1
+}
+
 # 判断一个目录能不能真的写进去（mkdir 成功不代表能写，ACL 会在写的时候才拦）。
 try_dir() {
     mkdir -p "$1" 2>/dev/null || return 1
@@ -87,7 +101,7 @@ try_dir() {
 # 真机已证明这个钩子不一定被执行（v1.3.1 那次它压根没跑），所以下面每个分支
 # 都保留「找不到就跳过」；install_callback 里还会再试一次，两处都失败才真的没办法。
 if [ -x "${SELF_DIR}/main" ]; then
-    "${SELF_DIR}/main" init || true
+    "${SELF_DIR}/main" init || fail "main init 未成功，老位置的数据可能没搬到新位置（升级继续）"
 fi
 
 # 迁移之后数据正常在新位置；迁移失败或没权限时就还留在老位置。
@@ -163,7 +177,13 @@ for f in "${BACKUP_DIR}"/*; do
     esac
 done
 
-log "升级前备份：已保存 ${ok}/${TOTAL} 个文件到 ${BACKUP_DIR}"
+if [ "$ok" -eq "$TOTAL" ]; then
+    log "升级前备份：已保存 ${ok}/${TOTAL} 个文件到 ${BACKUP_DIR}"
+else
+    # 少备的那几个升级后没法从这份恢复，而本脚本的 stdout 飞牛不收集，
+    # 只 log 一句等于没说。
+    fail "升级前备份只存下 ${ok}/${TOTAL} 个文件（${BACKUP_DIR}），缺的那几个升级后无法从这份恢复"
+fi
 
 # 只保留最近 3 份，避免长期占空间。
 #

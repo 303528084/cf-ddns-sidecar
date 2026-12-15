@@ -4,9 +4,34 @@
 # Docker 项目的安装/升级/卸载/配置由应用中心直接管理，本应用基本无需额外动作。
 # 唯一例外：v1.0.x 是双容器架构，独立的主体容器 cf-dns-select 不在新 compose 里，
 # 升级后不会被自动清理，会继续占用 8080 端口导致新容器起不来，必须主动删掉。
+
+# 失败兜底：飞牛不收集回调脚本的 stdout，出错原因必须写进它给的回调日志
+# （TRIM_TEMP_LOGFILE）；拿不到这个变量时退到 stderr。两段都带 2>/dev/null：
+# 非 root 下 `> /dev/stderr` 会被拒（v1.5.0 探针实测），不能让它把脚本带崩。
+# 和 cmd/main 的 fail() 打印同一句话，区别是不 exit：清理失败也不该把升级判成
+# 失败（新版已经装好了），只保证「旧容器还占着端口」这件事看得见。
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ] \
+        && printf '[cf-ddns-sidecar][错误] %s\n' "$1" >> "$TRIM_TEMP_LOGFILE" 2>/dev/null; then
+        return 1
+    fi
+    printf '[cf-ddns-sidecar][错误] %s\n' "$1" >&2 2>/dev/null || true
+    return 1
+}
+
+# 没有 docker 时 `docker inspect` 一律失败，被当成「旧容器不存在」，于是静默
+# 跳过清理，新容器又因为 8080 被占起不来。先把原因说出来。
+if ! command -v docker >/dev/null 2>&1; then
+    fail "找不到 docker 命令（PATH=${PATH:-<空>}），旧版容器 cf-dns-select 没有清理（升级继续）"
+    exit 0
+fi
+
 if docker inspect cf-dns-select >/dev/null 2>&1; then
-    docker rm -f cf-dns-select >/dev/null 2>&1 \
-        && echo "[cf-ddns-sidecar] 升级：已清理旧版主体容器 cf-dns-select"
+    if docker rm -f cf-dns-select >/dev/null 2>&1; then
+        echo "[cf-ddns-sidecar] 升级：已清理旧版主体容器 cf-dns-select"
+    else
+        fail "删除旧版容器 cf-dns-select 失败，它可能继续占用 8080（升级继续）"
+    fi
 fi
 
 exit 0

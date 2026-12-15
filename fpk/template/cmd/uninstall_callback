@@ -34,9 +34,29 @@ log() {
     echo "[cf-ddns-sidecar] $*"
 }
 
+# 失败兜底：飞牛不收集回调脚本的 stdout，出错原因必须写进它给的回调日志
+# （TRIM_TEMP_LOGFILE）；拿不到这个变量时退到 stderr。两段都带 2>/dev/null：
+# 非 root 下 `> /dev/stderr` 会被拒（v1.5.0 探针实测），不能让它把脚本带崩。
+# 和 cmd/main 的 fail() 打印同一句话，区别是不 exit：卸载该不该判失败由应用
+# 中心决定，本脚本只保证「哪一步没做成」在界面上看得见。
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ] \
+        && printf '[cf-ddns-sidecar][错误] %s\n' "$1" >> "$TRIM_TEMP_LOGFILE" 2>/dev/null; then
+        return 1
+    fi
+    printf '[cf-ddns-sidecar][错误] %s\n' "$1" >&2 2>/dev/null || true
+    return 1
+}
+
 # 只兜底清容器（防止 uninstall_init 未执行或执行失败）。不删任何文件。
-docker rm -f -v cf-ddns-sidecar >/dev/null 2>&1 || true
-docker rm -f cf-dns-select >/dev/null 2>&1 || true
+# 容器通常已被 uninstall_init 删掉，`docker rm` 报「不存在」属于正常路径，
+# 所以不按删除结果判失败；只有 docker 命令本身不可用时才需要说明原因。
+if command -v docker >/dev/null 2>&1; then
+    docker rm -f -v cf-ddns-sidecar >/dev/null 2>&1 || true
+    docker rm -f cf-dns-select >/dev/null 2>&1 || true
+else
+    fail "找不到 docker 命令（PATH=${PATH:-<空>}），兜底清容器跳过，数据目录未动"
+fi
 
 # 指向存储卷时用解析后的真实路径，用户照着这个路径在文件管理器里更好找。
 DATA_REAL="$(readlink -f "$DATA_ROOT" 2>/dev/null)"
