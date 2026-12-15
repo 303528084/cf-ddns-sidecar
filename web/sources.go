@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -217,6 +218,48 @@ func fetchSourceText(ctx context.Context, url string) (string, error) {
 		return "", err
 	}
 	return string(body), nil
+}
+
+// sourceFetchWorkers 限制同时下载的链接数。链接是用户自己填的，通常只有几条；
+// 4 路能把总等待从「每条相加」变成「取最慢的一条」，又不会因为几十条链接
+// 同时各下 8MB 把带宽和内存打爆。
+const sourceFetchWorkers = 4
+
+type sourceFetchResult struct {
+	text string
+	err  error
+}
+
+// fetchSourceTexts 并发下载多个链接，返回值严格按 urls 顺序排列。
+// 调用方仍按输入顺序解析、合并、打日志，所以「先填的链接优先」不会因为
+// 谁先下载完而改变。
+func fetchSourceTexts(ctx context.Context, urls []string) []sourceFetchResult {
+	results := make([]sourceFetchResult, len(urls))
+	if len(urls) == 0 {
+		return results
+	}
+
+	workers := sourceFetchWorkers
+	if workers > len(urls) {
+		workers = len(urls)
+	}
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				results[idx].text, results[idx].err = fetchSourceText(ctx, urls[idx])
+			}
+		}()
+	}
+	for i := range urls {
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait()
+	return results
 }
 
 // mergeSources 把 src 并进 dst，按 IP 去重（同一个 IP 换个端口也只留一条）。

@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/303528084/cf-ddns-sidecar/config"
 )
@@ -254,4 +256,42 @@ func head(s string, n int) string {
 		lines = lines[:n]
 	}
 	return strings.Join(lines, " / ")
+}
+
+// 链接必须并发下载，但返回值必须保持输入顺序：调用方靠这个顺序决定
+// 「先填的链接优先」。这里让最后一条最快返回，如果按完成顺序拼结果就会露馅。
+func TestFetchSourceTextsKeepsInputOrderAndRunsConcurrently(t *testing.T) {
+	var inFlight, maxInFlight int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := atomic.AddInt32(&inFlight, 1)
+		for {
+			m := atomic.LoadInt32(&maxInFlight)
+			if n <= m || atomic.CompareAndSwapInt32(&maxInFlight, m, n) {
+				break
+			}
+		}
+		delay := map[string]time.Duration{
+			"/slow":   50 * time.Millisecond,
+			"/medium": 30 * time.Millisecond,
+			"/fast":   5 * time.Millisecond,
+		}[r.URL.Path]
+		time.Sleep(delay)
+		atomic.AddInt32(&inFlight, -1)
+		_, _ = w.Write([]byte(r.URL.Path))
+	}))
+	defer srv.Close()
+
+	urls := []string{srv.URL + "/slow", srv.URL + "/medium", srv.URL + "/fast"}
+	results := fetchSourceTexts(context.Background(), urls)
+	for i, u := range urls {
+		if results[i].err != nil {
+			t.Fatalf("%s 下载失败: %v", u, results[i].err)
+		}
+		if results[i].text != u[len(srv.URL):] {
+			t.Fatalf("第 %d 条结果串位了: 期望 %s，实际 %s", i, u[len(srv.URL):], results[i].text)
+		}
+	}
+	if got := atomic.LoadInt32(&maxInFlight); got < 2 {
+		t.Fatalf("链接应并发下载，服务端观测到的最大并发是 %d", got)
+	}
 }

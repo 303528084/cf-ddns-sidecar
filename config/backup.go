@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -28,10 +29,16 @@ import (
 //     刷光，真出事时反而没有「几小时前那份」。
 //  3. 只保留最新 3 份，和升级脚本一致。
 
-// snapshotPattern 认「备份目录名」：20261117-190500。必须和 upgrade_init 里
-// `date +%Y%m%d-%H%M%S` 的格式一致：两边的备份混在同一个目录里，恢复时靠目录名的
-// 字典序取最新，格式不一样就排错了。
-var snapshotPattern = regexp.MustCompile(`^\d{8}-\d{6}$`)
+// snapshotPattern 认「备份目录名」：基础部分是 20261117-190500，必须和
+// upgrade_init 里 `date +%Y%m%d-%H%M%S` 的格式一致：两边的备份混在同一个目录里，
+// 恢复时靠目录名的字典序取最新，格式不一样就排错了。
+// 同一秒内保存两次时，第二份用 `-1`、`-2` 后缀，不能覆盖第一份；
+// 后缀参与字典序排序，仍然排在基础时间戳之后。
+var snapshotPattern = regexp.MustCompile(`^\d{8}-\d{6}(?:-\d+)?$`)
+
+// snapshotTempPattern 只认本程序写备份时用的隐藏临时目录，避免清理时误删
+// 用户自己放在备份根目录里的、名字刚好以 .tmp- 开头的东西。
+var snapshotTempPattern = regexp.MustCompile(`^\.tmp-\d{8}-\d{6}(?:-\d+)?-`)
 
 // snapshotKeep 只保留最近几份。和 upgrade_init 的 `tail -n +4` 对齐。
 const snapshotKeep = 3
@@ -65,8 +72,32 @@ func writeSnapshot() string {
 		return ""
 	}
 
-	dst := filepath.Join(root, time.Now().Format("20060102-150405"))
-	if err := os.MkdirAll(dst, 0o755); err != nil {
+	base := time.Now().Format("20060102-150405")
+	name := base
+	dst := ""
+	for i := 1; ; i++ {
+		dst = filepath.Join(root, name)
+		if _, err := os.Stat(dst); os.IsNotExist(err) {
+			break
+		}
+		name = fmt.Sprintf("%s-%d", base, i)
+	}
+
+	// 先写隐藏的临时目录，全部拷完再改名成正式备份。这样中途断电只会留下
+	// 一个恢复逻辑看不见的 .tmp-* 目录，不会出现「有 config.json、却缺
+	// ddns.env / 密码」的半份备份被当成完整备份。
+	tmp, err := os.MkdirTemp(root, ".tmp-"+name+"-")
+	if err != nil {
+		return ""
+	}
+	published := false
+	defer func() {
+		if !published {
+			_ = os.RemoveAll(tmp)
+		}
+	}()
+	// MkdirTemp 建的是 0700；备份目录要给宿主机脚本/其他用户看，改回 0755。
+	if err := os.Chmod(tmp, 0o755); err != nil {
 		return ""
 	}
 
@@ -76,15 +107,21 @@ func writeSnapshot() string {
 		if !fileExists(from) {
 			continue
 		}
-		if err := copyFile(from, filepath.Join(dst, f), snapshotFileMode(f)); err == nil {
-			copied++
+		if err := copyFile(from, filepath.Join(tmp, f), snapshotFileMode(f)); err != nil {
+			// 有文件在、但没拷成：这份备份不完整，宁可不发布，也不能让恢复
+			// 逻辑拿到一份缺密钥的“完整备份”。
+			return ""
 		}
+		copied++
 	}
 	if copied == 0 {
 		// 一个都没搬成（多半是权限问题），别留一个空目录冒充备份。
-		_ = os.RemoveAll(dst)
 		return ""
 	}
+	if err := renameFile(tmp, dst); err != nil {
+		return ""
+	}
+	published = true
 	pruneSnapshots(root)
 	return dst
 }
@@ -144,7 +181,16 @@ func pruneSnapshots(root string) {
 	}
 	var names []string
 	for _, e := range entries {
-		if e.IsDir() && snapshotPattern.MatchString(e.Name()) {
+		if !e.IsDir() {
+			continue
+		}
+		if snapshotTempPattern.MatchString(e.Name()) {
+			// 上次写到一半就退出留下的临时目录；它不会被恢复逻辑看见，
+			// 留着只会占空间，顺手清掉。只认自己的命名，用户放的 .tmp-* 不碰。
+			_ = os.RemoveAll(filepath.Join(root, e.Name()))
+			continue
+		}
+		if snapshotPattern.MatchString(e.Name()) {
 			names = append(names, e.Name())
 		}
 	}

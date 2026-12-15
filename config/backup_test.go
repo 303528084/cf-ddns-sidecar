@@ -1,12 +1,12 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 )
 
 // checkPerm 校验文件权限。Windows 上 chmod 只切只读属性，Mode().Perm() 恒为 0666，
@@ -98,6 +98,7 @@ func TestSaveWritesSnapshot(t *testing.T) {
 	}
 
 	snap := filepath.Join(backupRoot, dirs[0])
+	checkPerm(t, "备份目录", snap, 0o755)
 	for _, f := range []string{"config.json", "ddns.env", "dashboard-password", ".wizard-env-applied"} {
 		if !fileExists(filepath.Join(snap, f)) {
 			t.Fatalf("备份里缺 %s", f)
@@ -157,11 +158,7 @@ func TestSaveSnapshotsAgainWhenChanged(t *testing.T) {
 	}
 	firstDirs := snapshotDirs(t, backupRoot)
 
-	// 目录名只精确到秒，同一秒内两次保存会落进同一个目录（这是有意的：
-	// 同一秒内的新旧两份，留新的那份才对）。为了测「真的产生第二份」，
-	// 这里必须跨过一秒。
-	time.Sleep(1100 * time.Millisecond)
-
+	// 目录名只精确到秒；同一秒内第二次保存会追加 -1 后缀，不能覆盖第一份。
 	cfg.Domains = []string{"second.example.com"}
 	if err := cfg.Save(); err != nil {
 		t.Fatalf("第二次保存失败: %v", err)
@@ -233,6 +230,11 @@ func TestPruneSnapshotsKeepsNewestThree(t *testing.T) {
 	if err := os.WriteFile(keep, []byte("{}"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// 名字以 .tmp- 开头但不是本程序备份临时目录的东西，也不能碰。
+	userTmp := filepath.Join(root, ".tmp-keep")
+	if err := os.MkdirAll(userTmp, 0o755); err != nil {
+		t.Fatal(err)
+	}
 
 	pruneSnapshots(root)
 
@@ -253,6 +255,9 @@ func TestPruneSnapshotsKeepsNewestThree(t *testing.T) {
 	}
 	if !fileExists(keep) {
 		t.Fatal("不该动名字不像时间戳的文件")
+	}
+	if st, err := os.Stat(userTmp); err != nil || !st.IsDir() {
+		t.Fatal("不该动用户自己放的 .tmp-* 目录")
 	}
 }
 
@@ -295,11 +300,12 @@ func TestInspectBackupDir(t *testing.T) {
 	}
 }
 
-// 目录名必须和 upgrade_init 的 `date +%Y%m%d-%H%M%S` 完全一致，
+// 目录名的基础部分必须和 upgrade_init 的 `date +%Y%m%d-%H%M%S` 一致，
 // 否则两边的备份混在同一个目录里就没法按名字排出新旧。
+// 同一秒内第二次保存会追加 `-1`、`-2`，后缀仍按字典序排在基础名之后。
 func TestSnapshotPattern(t *testing.T) {
-	good := []string{"20261117-190500", "20260101-000000"}
-	bad := []string{"20261117-190500-1", "2026-11-17", "20261117190500", "backup", ""}
+	good := []string{"20261117-190500", "20260101-000000", "20261117-190500-1"}
+	bad := []string{"2026-11-17", "20261117190500", "backup", ""}
 	for _, s := range good {
 		if !snapshotPattern.MatchString(s) {
 			t.Fatalf("%q 应被认作备份目录名", s)
@@ -308,6 +314,79 @@ func TestSnapshotPattern(t *testing.T) {
 	for _, s := range bad {
 		if snapshotPattern.MatchString(s) {
 			t.Fatalf("%q 不该被认作备份目录名", s)
+		}
+	}
+}
+
+// 写到一半的临时备份不能被恢复逻辑当成完整备份。
+func TestRestoreIgnoresTempSnapshot(t *testing.T) {
+	dataDir, backupRoot := snapshotEnv(t)
+	tmp := filepath.Join(backupRoot, ".tmp-20260101-000000-123")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tmp, "config.json"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := newestSnapshot(backupRoot); got != "" {
+		t.Fatalf("临时目录不该被当成最新备份: %q", got)
+	}
+	if got := RestoreFromUpgradeBackup(); got != "" {
+		t.Fatalf("临时目录不该被恢复: %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(dataDir, "config.json")); err == nil {
+		t.Fatal("临时目录不该把配置写进数据目录")
+	}
+}
+
+// 正式备份发布成功后，备份根目录里不该留下 .tmp-* 目录。
+func TestSaveLeavesNoTempSnapshot(t *testing.T) {
+	_, backupRoot := snapshotEnv(t)
+	cfg := Default()
+	if err := cfg.Save(); err != nil {
+		t.Fatalf("保存失败: %v", err)
+	}
+	entries, err := os.ReadDir(backupRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".tmp-") {
+			t.Fatalf("保存成功后不该留下临时目录: %s", e.Name())
+		}
+	}
+}
+
+// 备份发布时改名失败：不能留下正式备份目录，也不能留下临时目录。
+func TestWriteSnapshotRenameFailureDoesNotPublish(t *testing.T) {
+	dataDir, backupRoot := snapshotEnv(t)
+	for name, body := range map[string]string{
+		"config.json": "{}",
+		"ddns.env":    "CF_API_TOKEN=secret\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dataDir, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	oldRename := renameFile
+	renameFile = func(string, string) error { return errors.New("模拟改名失败") }
+	t.Cleanup(func() { renameFile = oldRename })
+
+	if got := writeSnapshot(); got != "" {
+		t.Fatalf("改名失败时不该返回已发布的备份: %q", got)
+	}
+	if dirs := snapshotDirs(t, backupRoot); len(dirs) != 0 {
+		t.Fatalf("改名失败时不该留下正式备份: %v", dirs)
+	}
+	entries, err := os.ReadDir(backupRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".tmp-") {
+			t.Fatalf("失败后不该留下临时目录: %s", e.Name())
 		}
 	}
 }

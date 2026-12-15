@@ -61,7 +61,7 @@ func candidatesTextFromIPv6(count int) string {
 	return s
 }
 
-// stageIPv6Candidates 在探测开跑前把用户填的 v6 段链接下载解析一次。不在
+// stageIPv6Candidates 在探测开跑前并发下载用户填的 v6 段链接，再按填写顺序解析一次。不在
 // handleIPv6Candidates 里现场下载：引擎会重试、也可能请求多次，每来一次就下一遍外部站点，
 // 既慢又容易被限流。失败原因直接返回给 runIPv6Probe 写进 v6ProbeErr，用户看到的是
 // 「链接拉取失败（HTTP 404）」这种能动手修的话。支持一行一个链接：
@@ -86,8 +86,9 @@ func (s *Server) stageIPv6Candidates(ctx context.Context) error {
 	allCIDRs := make([]string, 0, 64)
 	seenCIDR := make(map[string]bool, 64)
 	var failed []string
-	for _, u := range urls {
-		text, err := fetchSourceText(ctx, u)
+	fetched := fetchSourceTexts(ctx, urls)
+	for i, u := range urls {
+		text, err := fetched[i].text, fetched[i].err
 		if err != nil {
 			failed = append(failed, fmt.Sprintf("%s（拉取失败：%v）", sourceLabel(mode, u), err))
 			continue

@@ -140,8 +140,8 @@ func looksLikeHTML(text string) bool {
 	return strings.HasPrefix(head, "<!doctype") || strings.HasPrefix(head, "<html")
 }
 
-// fetchHosts 把几个链接依次拉下来并合并，先填的链接优先：想用自己的一份清单
-// 盖住上游某几条，把自己的填在前面就行。
+// fetchHosts 并发拉取几个链接，再按填写顺序合并；先填的链接优先：想用自己
+// 的一份清单盖住上游某几条，把自己的填在前面就行。
 //
 // 返回 error 的只有两种，都是「这一轮不该拿结果去覆盖 AdGuard」：所有链接都失败、
 // 或者拉到了但一条都认不出来。第二种必须算失败，否则上游某天返回一个 200 的空白页
@@ -150,8 +150,9 @@ func fetchHosts(ctx context.Context, urls []string) (*hostsFetch, error) {
 	res := &hostsFetch{entries: make(map[string]string)}
 	var firstErr string
 
-	for _, u := range urls {
-		text, err := fetchSourceText(ctx, u)
+	fetched := fetchSourceTexts(ctx, urls)
+	for i, u := range urls {
+		text, err := fetched[i].text, fetched[i].err
 		if err != nil {
 			res.errs = append(res.errs, u+" —— "+friendlyErr(err))
 			if firstErr == "" {

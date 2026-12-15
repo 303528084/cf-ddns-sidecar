@@ -72,7 +72,8 @@ func RestoreFromUpgradeBackup() string {
 
 	var names []string
 	for _, e := range entries {
-		if !e.IsDir() {
+		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
+			// .tmp-* 是程序写到一半的备份，里面有 config.json 也不算完整。
 			continue
 		}
 		if fileExists(filepath.Join(root, e.Name(), "config.json")) {
@@ -151,6 +152,11 @@ func copyFile(from, to string, mode os.FileMode) error {
 		return err
 	}
 	if _, err := io.Copy(dst, src); err != nil {
+		dst.Close()
+		return err
+	}
+	// 备份文件在改名发布之前先落盘，掉电后不会留下内容不全的副本。
+	if err := dst.Sync(); err != nil {
 		dst.Close()
 		return err
 	}

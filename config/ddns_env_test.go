@@ -8,6 +8,7 @@ package config
 // 还是旧值，因为「最后一行生效」这条语义没被尊重。
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -97,4 +98,54 @@ func mustRead(t *testing.T, p string) string {
 		t.Fatalf("读 %s 失败: %v", p, err)
 	}
 	return string(b)
+}
+
+// 写入必须是「整份替换」：先写同目录临时文件，成功后再改名。
+// 这样写一半失败时旧文件仍然完整；同时不能把用户收紧过的权限放宽。
+func TestUpdateEnvFilePreservesModeAndLeavesNoTemp(t *testing.T) {
+	p := writeTempEnv(t, "CF_API_TOKEN=old\n")
+	if err := os.Chmod(p, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := UpdateEnvFile(p, map[string]string{"CF_API_TOKEN": "new"}); err != nil {
+		t.Fatalf("写入失败: %v", err)
+	}
+	if got := LoadEnvFile(p)["CF_API_TOKEN"]; got != "new" {
+		t.Fatalf("生效值应为 new，实际 %q", got)
+	}
+	checkPerm(t, "ddns.env", p, 0o600)
+
+	entries, err := os.ReadDir(filepath.Dir(p))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".ddns-env-") {
+			t.Fatalf("写完不该留下临时文件: %s", e.Name())
+		}
+	}
+}
+
+// 改名失败时旧文件必须原样保留，临时文件也要清掉。
+func TestUpdateEnvFileRenameFailureKeepsOldFile(t *testing.T) {
+	p := writeTempEnv(t, "CF_API_TOKEN=old\n")
+	oldRename := renameFile
+	renameFile = func(string, string) error { return errors.New("模拟改名失败") }
+	t.Cleanup(func() { renameFile = oldRename })
+
+	if err := UpdateEnvFile(p, map[string]string{"CF_API_TOKEN": "new"}); err == nil {
+		t.Fatal("改名失败时应当返回错误")
+	}
+	if got := LoadEnvFile(p)["CF_API_TOKEN"]; got != "old" {
+		t.Fatalf("旧文件被破坏了，现在读到 %q", got)
+	}
+	entries, err := os.ReadDir(filepath.Dir(p))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".ddns-env-") {
+			t.Fatalf("失败后不该留下临时文件: %s", e.Name())
+		}
+	}
 }

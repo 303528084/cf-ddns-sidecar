@@ -386,7 +386,7 @@ func (s *Server) unstageCandidates() {
 	s.mu.Unlock()
 }
 
-// resolveLinkSources 把配置里的链接下载下来，当成另一份 IP 列表并进 src。
+// resolveLinkSources 并发下载配置里的链接，再按填写顺序当成另一份 IP 列表并进 src。
 //
 // 返回合并后的来源，以及「本地认不出、留给引擎再试一次」的链接。
 // 两种情况都必须打日志说明原因：链接是用户自己填的，出问题时他只能靠日志判断
@@ -409,8 +409,9 @@ func (s *Server) resolveLinkSources(ctx context.Context, src extraSources, mode 
 	merged.urls = nil
 	var unparsed []string
 
-	for _, u := range src.urls {
-		text, err := fetchSourceText(ctx, u)
+	fetched := fetchSourceTexts(ctx, src.urls)
+	for i, u := range src.urls {
+		text, err := fetched[i].text, fetched[i].err
 		if err != nil {
 			s.appendLog(fmt.Sprintf("来源链接拉取失败（%s）：%v", sourceLabel(mode, u), err))
 			unparsed = append(unparsed, u)
@@ -1589,7 +1590,7 @@ func (s *Server) runNativeV4(ctx context.Context, cfg config.Config, extra extra
 	return res, nil
 }
 
-// appendFallbackCandidates 把本地解析器没认出的链接内容并进候选文本。
+// appendFallbackCandidates 并发拉取本地解析器没认出的链接，再按填写顺序把内容并进候选文本。
 // 原生路径在 TCP 预筛之前调用，保证预筛、EIV 和引擎看到的是同一批候选。
 func (s *Server) appendFallbackCandidates(ctx context.Context, staged string, urls []string) string {
 	var b strings.Builder
@@ -1597,10 +1598,11 @@ func (s *Server) appendFallbackCandidates(ctx context.Context, staged string, ur
 	if b.Len() > 0 && !strings.HasSuffix(staged, "\n") {
 		b.WriteByte('\n')
 	}
-	for _, u := range urls {
-		text, err := fetchSourceText(ctx, u)
+	fetched := fetchSourceTexts(ctx, urls)
+	for i, u := range urls {
+		text, err := fetched[i].text, fetched[i].err
 		if err != nil {
-			s.appendLog(fmt.Sprintf("原生引擎补拉来源链接失败：%v", err))
+			s.appendLog(fmt.Sprintf("原生引擎补拉来源链接失败（%s）：%v", u, err))
 			continue
 		}
 		lines := splitCandidateLines(text)
