@@ -184,6 +184,8 @@ apply_password() {
         err "无法写入 $PASS_FILE（权限不足？），后台密码未生效"
         return 1
     fi
+    # 0644 是给容器里的 app 用户读的；数据目录本身由入口收紧为 2770，
+    # 同机其他用户进不来。
     chmod 0644 "$tmp" 2>/dev/null || true
     if ! mv -f "$tmp" "$PASS_FILE" 2>/dev/null; then
         rm -f "$tmp" 2>/dev/null
@@ -204,6 +206,13 @@ apply_password() {
 }
 
 ensure_data_root || err "无法创建数据目录 $DATA_ROOT，配置可能无法保存（安装阶段共享目录可能还没建好，可稍后在「应用设置」里再保存一次）"
+
+# 把本脚本的组 GID 留给容器入口。入口据此把数据目录设成 app:package 2770，
+# 让容器里的 app 和生命周期脚本都能读写，同时挡住同机其他用户。
+if [ -d "$DATA_ROOT" ]; then
+    printf '%s\n' "$(id -g 2>/dev/null)" > "${DATA_ROOT}/.package-gid" 2>/dev/null || true
+    chmod 0644 "${DATA_ROOT}/.package-gid" 2>/dev/null || true
+fi
 
 # —— 0. 诊断：把「这次到底收到了什么」记下来 ——
 #

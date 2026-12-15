@@ -329,6 +329,7 @@ func (s *Server) runIPv6Probe() ([]string, error) {
 
 	stats := buildNodeStats(res, colos)
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	s.v6ProbeErr = ""
 	s.v6ProbeNodes = stats
@@ -346,8 +347,11 @@ func (s *Server) runIPv6Probe() ([]string, error) {
 	s.mu.Unlock()
 
 	if err := toSave.Save(); err != nil {
+		s.cfgMu.Unlock()
 		s.appendLog("v6 优选结果保存失败（重启后看不到这次结果）: " + friendlyErr(err))
+		return append([]string(nil), res.IPs...), nil
 	}
+	s.cfgMu.Unlock()
 	s.appendLog(fmt.Sprintf("v6 优选完成：最优 %s（共 %d 条可用）", res.Best(), len(res.IPs)))
 	// 返回一份独立的切片：调用方会拿它去构造重写/解析集合，别和配置里那份
 	// 共享底层数组。

@@ -80,7 +80,9 @@ func TestRestoreFromUpgradeBackup(t *testing.T) {
 	}
 
 	// config.json 里有 AdGuard 密码和各家密钥，不能比 Save() 写的更宽松。
-	checkPerm(t, "恢复出来的 config.json", filepath.Join(dataDir, "config.json"), 0o600)
+	checkPerm(t, "恢复出来的 config.json", filepath.Join(dataDir, "config.json"), 0o640)
+	checkPerm(t, "恢复出来的 dashboard-password", filepath.Join(dataDir, "dashboard-password"), 0o600)
+	checkPerm(t, "恢复出来的 ddns.env", filepath.Join(dataDir, "ddns.env"), 0o644)
 
 	// 标记必须落盘：程序可能马上因为改端口重启一次，只在内存里会丢。
 	if !restoredFromUpgradeBackup() {
@@ -223,5 +225,38 @@ func TestBackupDirDefault(t *testing.T) {
 	t.Setenv("CFDDNS_BACKUP_DIR", "  /data/backups  ")
 	if got := BackupDir(); got != "/data/backups" {
 		t.Fatalf("环境变量应能覆盖（且去空格），实际 %q", got)
+	}
+}
+
+// TestRestoreDoesNotPublishPartial 任一文件复制/发布失败时，不能留下半份恢复。
+func TestRestoreDoesNotPublishPartial(t *testing.T) {
+	tmp := t.TempDir()
+	dataDir := filepath.Join(tmp, "data")
+	backupRoot := filepath.Join(tmp, "backup")
+	if err := os.MkdirAll(dataDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CFDDNS_BACKUP_DIR", backupRoot)
+	src := writeBackup(t, backupRoot, "20260101-000000", map[string]string{
+		"config.json": sampleConfig,
+		"ddns.env":    "CF_API_TOKEN=secret\n",
+	})
+	useConfigPath(t, filepath.Join(dataDir, "config.json"))
+	// 目标位置是目录，发布 ddns.env 时必然失败。
+	if err := os.Mkdir(filepath.Join(dataDir, "ddns.env"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := RestoreFromUpgradeBackup(); got != "" {
+		t.Fatalf("部分失败时应返回空，实际 %q", got)
+	}
+	if fileExists(filepath.Join(dataDir, "config.json")) {
+		t.Fatal("部分失败时不应发布 config.json")
+	}
+	if restoredFromUpgradeBackup() {
+		t.Fatal("部分失败时不应写恢复标记")
+	}
+	if _, err := os.Stat(src); err != nil {
+		t.Fatalf("源备份不应被改动: %v", err)
 	}
 }

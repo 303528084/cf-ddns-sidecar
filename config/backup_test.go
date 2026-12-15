@@ -107,6 +107,9 @@ func TestSaveWritesSnapshot(t *testing.T) {
 
 	// 和 Save() 保持一致：这一份里有 AdGuard 密码，不能写成同机人人可读。
 	checkPerm(t, "备份里的 config.json", filepath.Join(snap, "config.json"), 0o600)
+	for _, f := range []string{"ddns.env", "dashboard-password"} {
+		checkPerm(t, "备份里的 "+f, filepath.Join(snap, f), 0o600)
+	}
 
 	// 模拟真机上发生的事情：整个数据目录被删掉，然后容器重建。
 	// 这一步是整条链路的意义所在——备份必须能把它救回来。

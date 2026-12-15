@@ -34,6 +34,7 @@ func (s *Server) handleSwitch(w http.ResponseWriter, r *http.Request) {
 	}
 	key := strings.TrimSpace(body.Key)
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	s.mu.Unlock()
@@ -49,6 +50,7 @@ func (s *Server) handleSwitch(w http.ResponseWriter, r *http.Request) {
 		// 引擎开关：必须存在于参数表里、且确实是布尔开关。
 		spec, ok := engine.Lookup(key)
 		if !ok || spec.Kind != engine.KindBool {
+			s.cfgMu.Unlock()
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "未知的开关"})
 			return
 		}
@@ -64,6 +66,7 @@ func (s *Server) handleSwitch(w http.ResponseWriter, r *http.Request) {
 
 	// 先落盘再改内存：写失败时界面显示的还是旧值，不会"以为存上了"。
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, http.StatusInternalServerError, map[string]string{
 			"error": "保存失败: " + friendlyErr(err),
 		})
@@ -71,7 +74,9 @@ func (s *Server) handleSwitch(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	s.cfg = &cfg
+	s.cfgGen++
 	s.mu.Unlock()
+	s.cfgMu.Unlock()
 	if key == "hosts_enabled" {
 		s.wakeScheduler()
 	}

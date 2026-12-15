@@ -295,7 +295,7 @@ EOF
     local pass_file="${DATA_ROOT}/dashboard-password"
     if [ ! -f "$pass_file" ]; then
         (tr -dc 'A-Za-z0-9' < /dev/urandom 2>/dev/null | head -c 16) > "$pass_file" 2>/dev/null || true
-        chmod 0644 "$pass_file" 2>/dev/null
+        chmod 0600 "$pass_file" 2>/dev/null
         echo "[cf-ddns-sidecar] 已生成 Dashboard 初始密码: $pass_file"
     fi
 
@@ -305,7 +305,23 @@ EOF
     # 容器里的程序启动时读出来打进运行日志——用户不用翻文件管理器就能知道真相。
     # 放在最后是因为它要等数据目录和备份目录都安置完，才能记全两边的情况。
     # 写不进去也不影响启动（容器里还有自己的日志可以看）。
+    record_package_gid
     record_location
+}
+
+# 把生命周期脚本所在的组 GID 留给容器入口。入口以 root 运行，拿到这个 GID 后
+# 可以把数据目录设成 app:package 2770，并让 app 以这个组为主组启动；这样
+#   · 容器里的 app 能写；
+#   · 飞牛生命周期脚本（package 用户）也能读写 ddns.env/密码；
+#   · 同机其他用户进不了数据目录。
+# 没有这个文件时入口会退回旧的 0777 兼容模式，避免老安装一升级就写不进配置。
+record_package_gid() {
+    local f="${DATA_ROOT}/.package-gid" gid
+    [ -d "$DATA_ROOT" ] || return 0
+    gid="$(id -g 2>/dev/null)"
+    [ -n "$gid" ] || return 0
+    printf '%s\n' "$gid" > "$f" 2>/dev/null || return 0
+    chmod 0644 "$f" 2>/dev/null || true
 }
 
 # 端口同步：ddns.env 里的 CFDDNS_PORT 是唯一来源（默认 8080）。

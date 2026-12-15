@@ -24,32 +24,67 @@ DATA_DIR="${CFDDNS_DATA_DIR:-/app/data}"
 BACKUP_DIR="${CFDDNS_BACKUP_DIR:-/app/backup}"
 APP_BIN="/usr/local/bin/cf-ddns-sidecar"
 
+# 先建目录，.package-gid 才可能已经在里面。
+mkdir -p "$DATA_DIR" 2>/dev/null || true
+
+# 生命周期脚本（飞牛以 package 用户运行）会把它的组 GID 写进 .package-gid。
+# 有它时数据目录用 app:package 2770：容器里的 app 和宿主脚本都能写，同机
+# 其他用户进不来；没有它时退回旧的 0777 兼容模式，避免老安装升级后写不进配置。
+PKG_GID=""
+PKG_GROUP=""
+if [ -f "$DATA_DIR/.package-gid" ]; then
+    PKG_GID="$(head -n 1 "$DATA_DIR/.package-gid" 2>/dev/null | tr -cd '0-9')"
+fi
+if [ -n "$PKG_GID" ] && [ "$PKG_GID" != "0" ]; then
+    PKG_GROUP="$(awk -F: -v gid="$PKG_GID" '$3 == gid { print $1; exit }' /etc/group 2>/dev/null)"
+    if [ -z "$PKG_GROUP" ]; then
+        addgroup -g "$PKG_GID" cfddns-package >/dev/null 2>&1 || true
+        PKG_GROUP="$(awk -F: -v gid="$PKG_GID" '$3 == gid { print $1; exit }' /etc/group 2>/dev/null)"
+    fi
+    # 组没建出来就退回兼容模式，不能出现「文件 0640 但 app 不在组里」。
+    [ -n "$PKG_GROUP" ] || PKG_GID=""
+fi
+
 if [ "$(id -u)" != "0" ]; then
     # 用户显式指定了 --user，尊重它，不再尝试改权限
     exec "$APP_BIN" "$@"
 fi
 
-mkdir -p "$DATA_DIR" 2>/dev/null || true
-
 chown_ok=0
-if chown -R app:app "$DATA_DIR" 2>/dev/null; then
-    chown_ok=1
+if [ -n "$PKG_GID" ]; then
+    if chown -R app:"$PKG_GID" "$DATA_DIR" 2>/dev/null; then
+        chown_ok=1
+    fi
 else
+    if chown -R app:app "$DATA_DIR" 2>/dev/null; then
+        chown_ok=1
+    fi
+fi
+if [ "$chown_ok" != "1" ]; then
     echo "[警告] 无法修改 $DATA_DIR 的属主，配置可能保存失败。" >&2
     echo "       请检查该目录是否挂载为可写（不要只读挂载）。" >&2
 fi
 
-# 目录给到可读写执行，保证容器内 app 用户能建子目录。
-chmod 0777 "$DATA_DIR" 2>/dev/null || true
+# 有 package 组时用 2770(setgid)：app 是属主可写，package 组可写，
+# 新文件自动继承 package 组；其他用户不能进入或替换文件。
+# 没有 package 组时退回旧的 0777 兼容模式。
+if [ -n "$PKG_GID" ]; then
+    chmod 2770 "$DATA_DIR" 2>/dev/null || true
+else
+    chmod 0777 "$DATA_DIR" 2>/dev/null || true
+fi
 
 # 含密钥/密码的三个文件单独收紧权限。
-# 属主改成功了就用 0600（仅 app 可读）；改失败说明文件还是 root 的，
-# 这时必须给其他用户读权限，否则 app 用户读不到密码，会误判成
-# 「未设置后台密码」而以无密码方式启动。
+# 有 package 组时 0640（app 属主 + package 组），生命周期脚本能读；
+# 没有时 0600（仅 app）。属主改不动说明文件还是 root 的，只能 0644。
 for f in ddns.env config.json dashboard-password; do
     [ -f "$DATA_DIR/$f" ] || continue
     if [ "$chown_ok" = "1" ]; then
-        chmod 0600 "$DATA_DIR/$f" 2>/dev/null || true
+        if [ -n "$PKG_GID" ]; then
+            chmod 0640 "$DATA_DIR/$f" 2>/dev/null || true
+        else
+            chmod 0600 "$DATA_DIR/$f" 2>/dev/null || true
+        fi
     else
         chmod 0644 "$DATA_DIR/$f" 2>/dev/null || true
     fi
@@ -91,10 +126,17 @@ fi
 #
 # 跟数据目录同一套逻辑，但有一处刻意不同：**不把里面的文件放开权限**。
 # 备份里放的是配置副本（含密钥），只需要目录本身可写就够了；文件保持
-# writeSnapshot 写下的原权限（config.json 0600、其余 0644）。
+# writeSnapshot 写下的原权限（敏感文件 0600，标记文件 0644）。
 mkdir -p "$BACKUP_DIR" 2>/dev/null || true
 if [ -d "$BACKUP_DIR" ]; then
-    if chown -R app:app "$BACKUP_DIR" 2>/dev/null; then
+    if [ -n "$PKG_GID" ]; then
+        if chown -R app:"$PKG_GID" "$BACKUP_DIR" 2>/dev/null; then
+            chmod 2770 "$BACKUP_DIR" 2>/dev/null || true
+        else
+            chmod 0777 "$BACKUP_DIR" 2>/dev/null || true
+            echo "[警告] 无法修改 $BACKUP_DIR 的属主，已尝试开放写权限。" >&2
+        fi
+    elif chown -R app:app "$BACKUP_DIR" 2>/dev/null; then
         chmod 0755 "$BACKUP_DIR" 2>/dev/null || true
     else
         # 属主改不动（目录属于宿主机上别的用户，且连容器内 root 都没权限，
@@ -105,4 +147,7 @@ if [ -d "$BACKUP_DIR" ]; then
     fi
 fi
 
+if [ -n "$PKG_GROUP" ]; then
+    exec su-exec app:"$PKG_GROUP" "$APP_BIN" "$@"
+fi
 exec su-exec app:app "$APP_BIN" "$@"

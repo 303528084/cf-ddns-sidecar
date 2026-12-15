@@ -289,11 +289,22 @@ func lastRankForType(c *config.Config, rtype string) (best string, rank []string
 // 概览页两处状态徽章也读这里：界面按配置条数截、推送按门槛筛的话，
 // 用户会看到 5 条「已写入」而实际只写了 1 条。
 func writePlanFor(cfg *config.Config, rtype string) (string, []string, string) {
+	// 来源关掉后，LastIP/LastIPv6IPs 仍然保留着「上次测出来的结果」。
+	// 直接拿它算写入计划，会让「关闭」开关在手动更新/状态页上失效。
+	if rtype == "AAAA" {
+		if cfg.EffectiveIPv6SourceMode() == config.SourceOff {
+			return "", nil, ""
+		}
+	} else if cfg.EffectiveSourceMode() == config.SourceOff {
+		return "", nil, ""
+	}
+
 	best, rank, nodes := lastRankForType(cfg, rtype)
 	pick := pickForWrite(rank, nodes, cfg.DDNS.MinSpeedMbps, cfg.DDNS.EffectiveIPCount())
 	ips := pick.IPs
-	// 只有老配置里没有列表时才退回 last_ip；门槛刷空时不退，理由见 handleDDNSUpdate。
-	if len(ips) == 0 && best != "" && pick.dropped() == 0 {
+	// 只有没设最低速度门槛时，才允许退回「只有 LastIP、没有速度数据」的老配置。
+	// 设了门槛就必须有速度证据，否则等于把没测过速度的旧地址写进解析。
+	if len(ips) == 0 && best != "" && pick.dropped() == 0 && cfg.DDNS.MinSpeedMbps <= 0 {
 		ips = []string{best}
 	}
 	note := ""

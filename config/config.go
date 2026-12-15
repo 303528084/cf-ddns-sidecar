@@ -285,8 +285,18 @@ func Load() (*Config, error) {
 	data, err := os.ReadFile(resolvePath())
 	switch {
 	case err == nil:
-		if err := json.Unmarshal(data, c); err != nil {
-			return nil, err
+		if uerr := json.Unmarshal(data, c); uerr != nil {
+			// 主文件存在但内容坏了（外部编辑、磁盘损坏、非原子写入的旧版本），
+			// 和「文件不存在」一样应该尝试 .bak。以前这里直接 fatal，用户明明
+			// 有一份可用备份却起不来。
+			if bak, berr := os.ReadFile(resolvePath() + backupSuffix); berr == nil && len(bak) > 0 {
+				if berr := json.Unmarshal(bak, c); berr == nil {
+					c.RestoredFromBackup = true
+					c.PendingSave = true
+					break
+				}
+			}
+			return nil, uerr
 		}
 		// 这份配置是从「升级前备份」捡回来的（见 restore.go）。必须让界面也知道：
 		// 捡回来的配置看起来和正常的完全一样，不说的话用户会以为升级一切顺利。
@@ -493,7 +503,9 @@ func (c *Config) Save() error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	if err := os.Chmod(name, 0o600); err != nil {
+	// 0640：属主 app 可读写，package 组可读（飞牛升级前备份脚本要读它）。
+	// 数据目录本身由入口设成 2770，同机其他用户进不来。
+	if err := os.Chmod(name, 0o640); err != nil {
 		return err
 	}
 	// 落盘前把上一版留一份 .bak。失败不影响主流程，备份是加分项，

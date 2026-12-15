@@ -184,10 +184,12 @@ func (l *Log) Close() error {
 
 // reopen 重新打开当前日志文件（追加模式）并同步 size。调用方必须已持锁或独占访问。
 func (l *Log) reopen() error {
-	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err
 	}
+	// 旧版本创建的是 0644；启动时顺手收紧一次。改不动不影响日志继续写。
+	_ = os.Chmod(l.path, 0o600)
 	if l.f != nil {
 		_ = l.f.Close()
 	}

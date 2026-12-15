@@ -92,8 +92,13 @@ type Server struct {
 	throttle    *loginThrottle
 	logFile     *applog.Log // 落盘的运行日志（可为 nil，表示只在内存里记）
 
+	// cfgMu 串行化「克隆 → 落盘 → 替换内存」这一段。没有它，两个并发保存
+	// 都从旧快照出发，后写的那个会把前一个的改动整段丢掉。
+	// 锁顺序固定为 cfgMu → mu。
+	cfgMu   sync.Mutex
 	mu      sync.Mutex
 	cfg     *config.Config
+	cfgGen  uint64 // 用户配置每成功保存一次 +1；测速轮用它判断结果是否还配得上当前设置
 	running bool
 	logs    []string
 	// history 是最近几轮测速的摘要（见 history.go）。只留在内存 + 数据目录的
@@ -208,6 +213,14 @@ func New(cfg *config.Config, configPath, enginePath, workDir string, auth Auth, 
 		s.lastV6IPs = append(make([]string, 0, len(cfg.LastIPv6IPs)), cfg.LastIPv6IPs...)
 	}
 	return s
+}
+
+// configGeneration 返回当前用户配置的版本号。运行时结果（LastIP、hosts 账本）
+// 不增加版本；只有用户主动改设置才增加。
+func (s *Server) configGeneration() uint64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cfgGen
 }
 
 // SetSpeedEngine 选择测速引擎。mode 为空或 "native" 时用内置 Go 引擎，
@@ -697,8 +710,9 @@ func writePasswordFile(path, pw string) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	// 0644 与生命周期脚本写出的权限保持一致：程序以另一个用户身份也可能要读它。
-	if err := os.Chmod(name, 0o644); err != nil {
+	// 密码文件只给运行用户读。飞牛生命周期脚本是替换文件（临时文件+mv），
+	// 不需要读旧密码，所以 0600 不会影响它改密码。
+	if err := os.Chmod(name, 0o600); err != nil {
 		return err
 	}
 	return os.Rename(name, path)
@@ -1154,6 +1168,7 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		keptDomains, rejectedDomains, unknownDomains = screenDomains(r.Context(), normalizeDomains(*body.Domains))
 	}
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	cfg.AdGuard.URL = strings.TrimSpace(body.AdGuardURL)
@@ -1209,6 +1224,7 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 	// 测速报「来源里没解析出任何可用 IP」清楚得多——那时用户已经忘了自己改过什么。
 	if cfg.EffectiveSourceMode() == config.SourceCustom && len(cfg.Speed.ExtraSources) == 0 {
 		s.mu.Unlock()
+		s.cfgMu.Unlock()
 		writeJSON(w, 400, map[string]string{
 			"error": "「优选 IP 段」选的是「自定义」，但一条来源都没填",
 		})
@@ -1216,6 +1232,7 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	if cfg.EffectiveIPv6SourceMode() == config.SourceCustom && len(cfg.IPv6SourceURLs()) == 0 {
 		s.mu.Unlock()
+		s.cfgMu.Unlock()
 		writeJSON(w, 400, map[string]string{
 			"error": "「IPv6 段链接」选的是「自定义」，但一条链接都没填",
 		})
@@ -1242,21 +1259,26 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		cfg.DDNS.RecordType = rt
 	}
 
-	s.cfg = &cfg
 	s.mu.Unlock()
 
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, 500, map[string]string{"error": "保存失败: " + friendlyErr(err)})
 		return
 	}
 
+	// 落盘成功后才替换内存。否则磁盘满/只读挂载时，接口虽然返回 500，
+	// 运行时却已经按新配置在跑，重启后又变回旧值，用户无法判断哪份生效。
+	s.mu.Lock()
+	s.cfg = &cfg
+	s.cfgGen++
 	// 用户主动保存过一次 = 已经看过并确认了恢复出来的内容，那条红条可以撤了。
 	// 只在这里清，不在定时测速顺手保存时清，那种保存不是「人看过了」。
-	s.mu.Lock()
 	s.restored = false
 	s.restoredUpgrade = false
 	s.restoredSource = ""
 	s.mu.Unlock()
+	s.cfgMu.Unlock()
 	// 落盘的标记也要一起清。否则下次重启改从 .bak 那条路走，红条又冒出来一次，
 	// 用户会以为自己刚才那次保存没生效（这一条只有真的从备份恢复过才有文件）。
 	config.ClearRestoreMarker()
@@ -1392,13 +1414,14 @@ func (s *Server) handleRun(w http.ResponseWriter, r *http.Request) {
 	s.running = true
 	s.lastErr = ""
 	cfg := s.cfg.Clone()
+	gen := s.cfgGen
 	s.mu.Unlock()
 
 	// 以前这里是 s.logs = nil，每点一次「立即测速」就把之前的记录全抹掉，
 	// 出事时想回看上一轮发生了什么已经没有了。改成插一行分隔。
 	s.appendLog("—— 手动触发的测速 ——")
 
-	go func() { _ = s.runOnce(cfg, triggerManual) }()
+	go func() { _ = s.runOnceAt(cfg, triggerManual, gen) }()
 
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
@@ -1412,8 +1435,9 @@ func (s *Server) RunOnce() error {
 	}
 	s.running = true
 	cfg := s.cfg.Clone()
+	gen := s.cfgGen
 	s.mu.Unlock()
-	return s.runOnce(cfg, triggerBoot)
+	return s.runOnceAt(cfg, triggerBoot, gen)
 }
 
 // retryDelay 是测速失败后自动重试的等待时间。抽成变量是为了测试能改成 0。
@@ -1512,7 +1536,7 @@ func buildNodeStats(res *engine.Result, colos map[string]string) []config.NodeSt
 
 // failBeforeRun 记录「还没把候选交给引擎就失败」的情况，并把错误写进日志。
 //
-// 为什么不能只 return err：定时器那条路径是 `_ = s.runOnce(cfg, triggerTimer)`，
+// 为什么不能只 return err：定时器那条路径是 `_ = s.runOnceAt(cfg, triggerTimer, gen)`，
 // 错误被丢掉了。2026-11-17 那次「候选全被筛掉」就是这样，日志停在「候选预筛：
 // 剔除 N 个」半句话，用户完全看不出这一轮为什么没有结果，只会以为程序卡住了。
 // （出错也会在历史里记一行，那是另一条让人看见的路。）
@@ -1539,6 +1563,15 @@ func rewriteAnswers(bestV4 string, v6IPs []string) map[string]bool {
 		answers[v6IPs[0]] = true
 	}
 	return answers
+}
+
+// adguardAnswers 处理「v6 被手动探测挡住」这一种特殊情况：这一轮没有新的
+// v6 结果，但也不能把旧的 AAAA 当成失败结果清掉。保留账本里上一次成功的 v6。
+func adguardAnswers(cfg config.Config, bestV4 string, v6RoundIPs []string, v6Skipped bool) map[string]bool {
+	if v6Skipped {
+		v6RoundIPs = cfg.LastIPv6IPs
+	}
+	return rewriteAnswers(bestV4, v6RoundIPs)
 }
 
 // rewriteAnswersFor 按「当前的开关状态」算这一组域名该有哪些答案。
@@ -1601,6 +1634,27 @@ func rewritePlan(cfg config.Config, names []string, answers map[string]bool) map
 	return want
 }
 
+// rewritePlanClearing 和 rewritePlan 的区别只有一个：answers 为空时也允许清理
+// 账本里已经不在当前域名列表中的旧域名。用于「两族都关闭」或「用户已经删掉
+// 所有域名」这种明确的收回场景；普通测速没有结果时仍走 rewritePlan，避免
+// 把当前域名下上一轮好好的记录全抹掉。
+func rewritePlanClearing(cfg config.Config, names []string, answers map[string]bool) map[string]map[string]bool {
+	want := make(map[string]map[string]bool, len(names)+len(cfg.RewrittenDomains))
+	for _, d := range names {
+		want[d] = answers
+	}
+	for _, d := range cfg.RewrittenDomains {
+		if d == "" {
+			continue
+		}
+		if _, ok := want[d]; ok {
+			continue
+		}
+		want[d] = map[string]bool{}
+	}
+	return want
+}
+
 // rememberRewritten 把「这一轮真正认领了哪些域名」记进配置并落盘。
 //
 // 只在内容变了的时候写盘：没变还写的话，每一轮测速都会顺手刷新一次
@@ -1609,20 +1663,38 @@ func rewritePlan(cfg config.Config, names []string, answers map[string]bool) map
 // 失败只打日志、不往上抛：账本没记上不影响这一轮已经写进 AdGuard 的结果，
 // 下一轮同步会自动再记一次（账本是自愈的，不需要人工补救）。
 func (s *Server) rememberRewritten(domains []string) {
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cur := s.cfg
 	if cur == nil || slices.Equal(cur.RewrittenDomains, domains) {
 		s.mu.Unlock()
+		s.cfgMu.Unlock()
 		return
 	}
 	next := cur.Clone()
 	next.RewrittenDomains = domains
-	s.cfg = &next
+	gen := s.cfgGen
 	s.mu.Unlock()
 
-	if err := next.Save(); err != nil {
-		s.appendLog("记下 AdGuard 域名清单失败（不影响这次写入，下次同步会再记一次）: " + friendlyErr(err))
+	// 复制期间用户改了设置：这份账本已经过期，不能拿它覆盖磁盘。
+	if s.configGeneration() != gen {
+		s.cfgMu.Unlock()
+		return
 	}
+	if err := next.Save(); err != nil {
+		s.cfgMu.Unlock()
+		s.appendLog("记下 AdGuard 域名清单失败（不影响这次写入，下次同步会再记一次）: " + friendlyErr(err))
+		return
+	}
+
+	s.mu.Lock()
+	// 保存期间配置可能已被别的请求替换；只在当前指针仍是同一份快照时回写，
+	// 否则会覆盖用户刚保存的新设置。
+	if s.cfg == cur {
+		s.cfg = &next
+	}
+	s.mu.Unlock()
+	s.cfgMu.Unlock()
 }
 
 // runNativeV4 用内置 Go 引擎跑一轮 v4。
@@ -1963,6 +2035,10 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 // runOnce 跑一轮完整流程。trigger 是「谁触发的」，只用来在历史里标一行
 // （手动 / 定时 / 开机），不参与任何逻辑判断。
 func (s *Server) runOnce(cfg config.Config, trigger string) error {
+	return s.runOnceAt(cfg, trigger, s.configGeneration())
+}
+
+func (s *Server) runOnceAt(cfg config.Config, trigger string, gen uint64) error {
 	startedAt := time.Now()
 	defer func() {
 		s.mu.Lock()
@@ -2023,6 +2099,9 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	// v6RoundIPs 是这一轮的结果，写 AdGuard / DDNS 都用它而不是 cfg.LastIPv6
 	// （那是上一次成功的，可能是上一个小时的，拿去写解析等于塞一个早就不通的地址）。
 	var v6RoundIPs []string
+	// v6Skipped 表示这一轮不是「v6 失败」，而是手动探测占着坑、主动跳过。
+	// 这两种情况写 AdGuard 时必须分开：失败可以收回旧 AAAA，跳过不能。
+	v6Skipped := false
 	// v6Nodes 是这一轮 v6 的明细，跟 v6RoundIPs 一起给历史用。探测刚跑完时
 	// s.v6ProbeNodes 正好是这一轮的结果，拷一份走，别和历史记录共享底层数组。
 	var v6Nodes []config.NodeStat
@@ -2046,6 +2125,7 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 				s.mu.Unlock()
 			}
 		} else {
+			v6Skipped = true
 			s.appendLog("v6 探测正在手动进行中，这一轮跳过 v6 优选")
 		}
 	} else {
@@ -2091,10 +2171,19 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 			hostsEntries = cfg.HostsEntries
 		} else {
 			hostsCtx, hostsCancel := context.WithTimeout(context.Background(), 40*time.Second)
-			hostsEntries = s.resolveHosts(hostsCtx, cfg)
+			// 只有真正拉取成功才更新 HostsSyncedAt。失败时 resolveHostsChecked
+			// 会沿用旧账本，但时间戳必须停在上一轮成功，不能伪装成「刚刚同步」。
+			hostsEntries, hostsFetched = s.resolveHostsChecked(hostsCtx, cfg)
 			hostsCancel()
-			hostsFetched = true
 		}
+	}
+
+	// 测速开始后用户可能改了域名、DDNS、hosts 或来源。继续用旧快照写
+	// AdGuard/DDNS 等于把刚改的设置又覆盖回去，所以这一轮到此为止。
+	if s.configGeneration() != gen {
+		msg := "测速期间配置已变更，本轮结果不写入 AdGuard/DDNS；请用新设置重新测速"
+		s.appendLog(msg)
+		return fmt.Errorf("%s", msg)
 	}
 
 	// 这一轮允不允许改写 hosts 账本。只有真的动过 AdGuard 重写表（写成功）才
@@ -2102,13 +2191,16 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	// 现在有哪些是我的」，没动过表就不该动它。
 	hostsLedgerOK := false
 
-	needSync := len(rewriteNames) > 0 || len(hostsEntries) > 0 || len(cfg.HostsEntries) > 0
+	// RewrittenDomains 也是需要同步的理由：用户删掉最后一个域名、而当时 AdGuard
+	// 连不上时，下一轮 rewriteNames 为空；不把账本算进来，旧重写就永远没人清。
+	needSync := len(rewriteNames) > 0 || len(hostsEntries) > 0 ||
+		len(cfg.HostsEntries) > 0 || len(cfg.RewrittenDomains) > 0
 	if cfg.AdGuard.URL != "" && needSync {
 		provider, perr := dns.New(cfg.AdGuard.Instance())
 		if perr != nil {
 			s.appendLog("AdGuard 写入失败: " + perr.Error())
 		} else {
-			want := rewritePlan(cfg, rewriteNames, rewriteAnswers(best, v6RoundIPs))
+			want := rewritePlan(cfg, rewriteNames, adguardAnswers(cfg, best, v6RoundIPs, v6Skipped))
 			hostsStat := mergeHostsWant(want, cfg, rewriteNames, hostsEntries)
 			stats, werr := provider.ReplaceRewrites(want)
 			if werr != nil {
@@ -2232,6 +2324,7 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	}
 
 	// 3) 记录结果
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	s.cfg.LastIP = best
 	s.cfg.LastIPs = append(make([]string, 0, len(res.IPs)), res.IPs...)
@@ -2257,9 +2350,18 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	toSave := s.cfg.Clone()
 	s.mu.Unlock()
 
+	// 写 AdGuard 之后、落盘之前又发生了一次用户保存：这次运行结果可以留在
+	// 内存里，但不能拿旧快照覆盖磁盘上刚保存的新设置。
+	if s.configGeneration() != gen {
+		s.cfgMu.Unlock()
+		s.appendLog("测速结束前配置又发生变化，本轮结果只留在内存，不覆盖已保存的配置")
+		return nil
+	}
+
 	if err := toSave.Save(); err != nil {
 		log.Printf("保存配置失败: %v", err)
 	}
+	s.cfgMu.Unlock()
 
 	// 历史放在最后记：走到这里「写了多少条、花了多久」才都定下来。
 	// nodes 和 cfg.LastNodes 是同一个底层数组，历史要自己拷一份，
@@ -2323,6 +2425,7 @@ func (s *Server) StartScheduler() {
 			s.mu.Lock()
 			busy := s.running
 			cfg := s.cfg.Clone()
+			gen := s.cfgGen
 			if !busy {
 				s.running = true
 			}
@@ -2330,7 +2433,7 @@ func (s *Server) StartScheduler() {
 			if busy {
 				continue
 			}
-			_ = s.runOnce(cfg, triggerTimer)
+			_ = s.runOnceAt(cfg, triggerTimer, gen)
 		}
 	}()
 }
