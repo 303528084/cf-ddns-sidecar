@@ -36,6 +36,10 @@ jobs:
           else
             V="${GITHUB_REF_NAME#v}"
           fi
+          if ! printf '%s' "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::版本号必须是 X.Y.Z（实际：$V）"
+            exit 1
+          fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "tag=v$V" >> "$GITHUB_OUTPUT"
           echo "版本号: $V / 镜像tag: v$V"

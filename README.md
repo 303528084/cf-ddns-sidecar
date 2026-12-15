@@ -60,7 +60,11 @@
 
 程序每次保存也会自己留一份备份；万一只剩下备份，启动时会自己搬回来，并在界面上挂一条红条提醒你核对。
 
-数据目录在存储空间根目录下的 `cf-ddns-sidecar-data` 文件夹里。
+数据目录按安装方式不同：
+
+- 飞牛 `.fpk`：平台运行数据目录下的 `@appdata/cf-ddns-sidecar`，由 `TRIM_PKGVAR` 决定，通常在 `/vol*/@appdata/cf-ddns-sidecar`；备份在同级 `backup/`；
+- 本仓库 `docker-compose.yml`：compose 文件旁的 `./data` 和 `./backup`；
+- 老版本或没有 `TRIM_PKGVAR` 的手动部署仍可能用 `/var/apps/cf-ddns-sidecar-data`、`/var/apps/cf-ddns-sidecar-backup`，只作为升级迁移来源/兼容回退。
 
 ## 常见问题
 
@@ -73,7 +77,7 @@
 | 「上次结果：失败」 | 看运行日志最后几行。失败会自动重试一次，所以这里的失败是重试之后仍然失败 |
 | 改了 TTL，外面查到的还是旧 IP | TTL 是让全世界缓存多久，改小了也得等旧的那一轮过期 |
 | 点「导出配置文件」浏览器没反应 | 页面下方会出现一段文本框，全选复制、存成 `.json` 就行 |
-| 想卸载干净 | 卸载不会删数据。要清干净就去「文件管理」删掉 `cf-ddns-sidecar-data` 和 `cf-ddns-sidecar-backup` 两个文件夹 |
+| 想卸载干净 | 卸载不会删数据。飞牛 fpk 安装的去「文件管理」删 `@appdata/cf-ddns-sidecar`（含 `backup/`）；Docker 部署删 compose 旁的 `data/` 和 `backup/`；老版本还可能留下 `/var/apps/cf-ddns-sidecar-data`、`/var/apps/cf-ddns-sidecar-backup` |
 | 想在外面也能打开后台 | 用 Tailscale / ZeroTier 这类组网工具，别在路由器上开端口映射 |
 
 ## 遇到问题

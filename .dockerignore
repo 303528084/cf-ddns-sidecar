@@ -1,8 +1,13 @@
 # 防止敏感文件与无关目录进入 Docker 构建上下文（Dockerfile 的 COPY . .）
 .env
 config.yaml
+config.json
+ddns.env
+dashboard-password
 sidecar-data/
 subject-data/
+data/
+backup/
 dist-fpk/
 *.fpk
 .git/

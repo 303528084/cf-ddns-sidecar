@@ -63,6 +63,8 @@ RUN mkdir -p /app/data && chown -R app:app /app
 ENV TZ=Asia/Shanghai \
     CFDDNS_ENGINE=/app/cfnb/main.py
 
+# EXPOSE 只声明默认值，方便阅读和 docker run -P；实际监听端口由
+# ddns.env 里的 CFDDNS_PORT 决定（默认 8080，可热切换）。
 EXPOSE 8080
 
 # 端口可配置，所以健康检查不能写死 8080：跟随 ddns.env 里的 CFDDNS_PORT。
