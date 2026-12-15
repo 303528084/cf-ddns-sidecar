@@ -169,6 +169,11 @@ def main() -> int:
         print("[fpk] 错误：必须设置 DOCKERHUB_REPO，例如 yourname/cf-ddns-sidecar", file=sys.stderr)
         return 1
     version = os.environ.get("FPK_VERSION", "1.0.0").strip()
+    # 飞牛要求 manifest 的 version 是 X.Y.Z，写错时 fnpack 的报错很难对应回来。
+    # release.yml 解析 tag 时用的是同一条正则，两边不要各写一套。
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        print(f"[fpk] 错误：FPK_VERSION 必须是 X.Y.Z，实际是 {version!r}", file=sys.stderr)
+        return 1
     image_tag = os.environ.get("IMAGE_TAG", version).strip()
 
     work = OUT / f"{APPNAME}-{version}"

@@ -2,7 +2,7 @@
 # 飞牛用户推荐直接用 .fpk 安装（内部已内置等价 compose）。
 #
 # 单容器单体程序：测速（cfnb 引擎）+ 写入 AdGuard Home
-# + 推送四家 DNS 服务商 + 统一后台界面，全部在一个进程、一个端口、一个数据目录里。
+# + 推送四家 DNS 服务商 + 统一后台界面，全部在一个进程、一个端口里。
 #
 # 首次启动后浏览器打开 http://<本机IP>:8080 ，所有配置都在界面里填，
 # 不需要手工编辑任何文件。
@@ -21,5 +21,7 @@ services:
       # 两者都没有时，程序会自动生成一个并打印在启动日志里（不会免登录）。
       # DSA_PASSWORD: "改成你自己的密码"
     volumes:
-      # 一个目录装下全部：config.json、ddns.env、dashboard-password、测速工作目录
+      # 数据目录：config.json、ddns.env、dashboard-password、测速工作目录
       - ./data:/app/data
+      # 备份目录：自动备份；单独挂出来，重建容器不丢
+      - ./backup:/app/backup

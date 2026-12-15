@@ -1,14 +1,13 @@
 name: Native Engine Preview Image
 
-# 只服务 feat/native-engine 分支：构建 amd64 + arm64 预览镜像并推 DockerHub。
+# 手动触发：构建 amd64 + arm64 预览镜像并推 DockerHub。
 #
-# 和 release.yml 的区别：这里不创建 GitHub Release、不打包 FPK、不碰 :latest，
-# 只推两个预览标签，方便在真机上拉下来试：
-#   <DOCKERHUB_USERNAME>/cf-ddns-sidecar:native-engine   （跟着分支走）
+# 原来的 feat/native-engine 分支已经不存在，不再用 push 触发；需要预览时
+# 在 Actions 里手动运行。和 release.yml 的区别：这里不创建 GitHub Release、
+# 不打包 FPK、不碰 :latest，只推两个预览标签：
+#   <DOCKERHUB_USERNAME>/cf-ddns-sidecar:native-engine   （手动预览标签）
 #   <DOCKERHUB_USERNAME>/cf-ddns-sidecar:native-<sha>    （固定到某次提交）
 on:
-  push:
-    branches: ["feat/native-engine"]
   workflow_dispatch:
 
 permissions:
