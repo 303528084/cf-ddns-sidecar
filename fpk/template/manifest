@@ -12,5 +12,5 @@ ctl_stop=true
 service_port=8080
 checkport=false
 os_min_version=1.2.0
-changelog=新增「清除运行日志」，可一次清掉界面记录和 app.log/.1；保存配置改为原子写并保留备份；AdGuard 重写改为批量写入；多个候选链接并发下载（先填的仍优先）。
+changelog=GitHub hosts 源支持单独设置同步间隔：0 跟随测速，大于 0 时独立定时同步，失败 5 分钟后重试，换源 1 分钟内生效；新增「清除运行日志」，可一次清掉界面记录和 app.log/.1；保存配置改为原子写并保留备份；AdGuard 重写改为批量写入；多个候选链接并发下载（先填的仍优先）。
 disable_authorization_path=true
