@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -19,14 +21,66 @@ import (
 
 // ---------- 来源识别 ----------
 
-// isTrustedProxy 判断这条连接是不是「我们自己的反代/隧道」发起的。
+// trustedProxyNets 是允许我们采信转发头的地址范围。
+//
+// 默认只信回环：cloudflared / Nginx / Caddy 通常跟本程序跑在同一台机器上，
+// 转发过来就是 127.0.0.1。反代在别的机器或另一个容器里时用
+// CFDDNS_TRUSTED_PROXY 指定（逗号分隔的 IP 或 CIDR）。注意它是「替换」而不是
+// 「追加」：写了这个变量，回环就不再自动可信，需要的话把 127.0.0.1/8 也写上。
+var trustedProxyNets = parseTrustedProxies(os.Getenv("CFDDNS_TRUSTED_PROXY"))
+
+// parseTrustedProxies 解析 CFDDNS_TRUSTED_PROXY。空值用回环兜底；
+// 显式写了但一条都不合法时返回空表——一个转发头都不信，比悄悄退回默认值
+// 更容易让人发现配置写错了。
+func parseTrustedProxies(spec string) []*net.IPNet {
+	if strings.TrimSpace(spec) == "" {
+		return []*net.IPNet{
+			{IP: net.IPv4(127, 0, 0, 0).To4(), Mask: net.CIDRMask(8, 32)},
+			{IP: net.ParseIP("::1"), Mask: net.CIDRMask(128, 128)},
+		}
+	}
+	nets := make([]*net.IPNet, 0, 4)
+	for _, item := range strings.Split(spec, ",") {
+		s := strings.TrimSpace(item)
+		if s == "" {
+			continue
+		}
+		if strings.Contains(s, "/") {
+			if _, n, err := net.ParseCIDR(s); err == nil {
+				nets = append(nets, n)
+			}
+			continue
+		}
+		ip := net.ParseIP(s)
+		if ip == nil {
+			continue
+		}
+		if v4 := ip.To4(); v4 != nil {
+			nets = append(nets, &net.IPNet{IP: v4, Mask: net.CIDRMask(32, 32)})
+		} else {
+			nets = append(nets, &net.IPNet{IP: ip, Mask: net.CIDRMask(128, 128)})
+		}
+	}
+	return nets
+}
+
+// isTrustedProxy 判断这条连接是不是「我们自己的反代/隧道」发起的，也就是
+// 转发头能不能采信。
 //
 // 为什么重要：cloudflared（Cloudflare Tunnel）和反向代理通常都跑在同一台机器上，
 // 于是**所有**外部请求在程序眼里都来自 127.0.0.1。
 // 如果代码只看 RemoteAddr 判断「是不是本机」，那就等于对外网敞开。
 func isTrustedProxy(r *http.Request) bool {
 	ip := net.ParseIP(hostOnly(r.RemoteAddr))
-	return ip != nil && ip.IsLoopback()
+	if ip == nil {
+		return false
+	}
+	for _, n := range trustedProxyNets {
+		if n.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 func hostOnly(addr string) string {
@@ -36,36 +90,76 @@ func hostOnly(addr string) string {
 	return addr
 }
 
+// normalizeIP 把转发头里的值变成规范 IP；不合法（乱填的字符串、域名）返回空串。
+//
+// 必须校验：这个值会被当成限流表的 key，任意字符串既能用来绕过「连续失败 5 次
+// 锁定」，也能把 map 撑大。规范化（ip.String()）顺带把 ::1 这类不同写法归一，
+// 免得同一个地址因为写法不同分成两条记录。
+func normalizeIP(v string) string {
+	v = strings.TrimSpace(strings.Trim(v, `"`))
+	if v == "" {
+		return ""
+	}
+	if ip := net.ParseIP(hostOnly(v)); ip != nil {
+		return ip.String()
+	}
+	return ""
+}
+
+// forwardedIP 从转发头里取客户端 IP，取不到可信值就返回空串。
+//
+// 顺序有讲究：X-Forwarded-For 的**最后一跳**是离我们最近的那台代理自己写进去的，
+// 前面几段全是客户端带进来的，可以随便填。Nginx 默认会把客户端自带的
+// CF-Connecting-IP 原样转发，所以不能优先信它，否则伪造一个头就绕过去了。
+// XFF 在但最后一跳不合法时不退回去看别的头：那多半是链路上有人塞了垃圾，
+// 继续采信剩下的头等于给了另一条伪造路径。
+func forwardedIP(r *http.Request) string {
+	if v := r.Header.Get("X-Forwarded-For"); v != "" {
+		hops := strings.Split(v, ",")
+		return normalizeIP(hops[len(hops)-1])
+	}
+	if ip := normalizeIP(r.Header.Get("CF-Connecting-IP")); ip != "" {
+		return ip
+	}
+	return normalizeIP(r.Header.Get("X-Real-IP"))
+}
+
 // clientIP 取「真实访问者的 IP」。
 //
-// 只有在连接来自本机（反代/隧道）时才采信转发头。原因：攻击者直连本机端口时，
-// 可以随便伪造 X-Forwarded-For，每次换一个「IP」，限流就形同虚设。
+// 只有在连接来自可信代理时才采信转发头，且值必须是合法 IP。原因：攻击者直连
+// 端口时可以随便伪造转发头，每次换一个「IP」，限流就形同虚设。
 func clientIP(r *http.Request) string {
 	if isTrustedProxy(r) {
-		if v := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); v != "" {
-			return v
-		}
-		if v := r.Header.Get("X-Forwarded-For"); v != "" {
-			if i := strings.IndexByte(v, ','); i > 0 {
-				return strings.TrimSpace(v[:i])
-			}
-			return strings.TrimSpace(v)
-		}
-		if v := strings.TrimSpace(r.Header.Get("X-Real-IP")); v != "" {
-			return v
+		if ip := forwardedIP(r); ip != "" {
+			return ip
 		}
 	}
 	return hostOnly(r.RemoteAddr)
+}
+
+// throttleKey 是登录限流表的 key：连接地址 + 规范化后的转发来源。
+//
+// 只用连接地址：同一个反代后面的所有访问者共用一份计数，一个人输错 5 次就把
+// 别人一起锁住。只用转发头：直连本机端口的进程每换一个头就是一条新记录，
+// 锁定永远不触发。两者都带上，但只有可信代理给出的合法转发 IP 才会进入后半段。
+func throttleKey(r *http.Request) string {
+	remote := hostOnly(r.RemoteAddr)
+	if ip := clientIP(r); ip != remote {
+		return remote + "|" + ip
+	}
+	return remote
 }
 
 // isLocalRequest 判断这是不是真正的「进程内调用」，目前只有测速引擎
 // （cfnb 子进程）回调 /api/candidates 这一处。
 //
 // 只看 RemoteAddr 不够：加了隧道或反代之后，公网请求在程序眼里同样是 127.0.0.1。
-// 所以额外要求「没有任何转发头」：真正的进程内 HTTP 调用不会加这些头，
+// 所以这里坚持只认回环地址（不跟随 CFDDNS_TRUSTED_PROXY 放宽），并额外要求
+// 「没有任何转发头」：真正的进程内 HTTP 调用不会加这些头，
 // 而 cloudflared / Caddy / Nginx 一定会加。
 func isLocalRequest(r *http.Request) bool {
-	if !isTrustedProxy(r) {
+	ip := net.ParseIP(hostOnly(r.RemoteAddr))
+	if ip == nil || !ip.IsLoopback() {
 		return false
 	}
 	for _, h := range []string{"X-Forwarded-For", "X-Real-IP", "CF-Connecting-IP", "Forwarded"} {
@@ -99,6 +193,9 @@ const (
 	throttleMaxLock    = time.Hour       // 锁定时间的上限
 	throttleForget     = 24 * time.Hour  // 这么久没动静就丢掉这条记录
 	throttleSweepEvery = 256             // 每这么多次调用顺手清理一遍过期记录
+	// throttleMaxEntries 是表的上限。key 里有请求头参与，不封顶的话
+	// 换着花样伪造转发头就能让 map 一直长。
+	throttleMaxEntries = 10000
 )
 
 type failState struct {
@@ -158,6 +255,10 @@ func (t *loginThrottle) fail(ip string) {
 
 	st := t.state[ip]
 	if st == nil {
+		if len(t.state) >= throttleMaxEntries {
+			t.sweepLocked(now)
+			t.evictLocked(len(t.state) - throttleMaxEntries + 1)
+		}
 		st = &failState{}
 		t.state[ip] = st
 	}
@@ -192,6 +293,26 @@ func (t *loginThrottle) sweepLocked(now time.Time) {
 		if now.Sub(st.lastSeen) > throttleForget {
 			delete(t.state, ip)
 		}
+	}
+}
+
+// evictLocked 在表满时按 lastSeen 从旧到新丢掉 n 条，给新记录腾位置。
+// 只有真的到上限才会走到这里，平时不做这次排序。
+func (t *loginThrottle) evictLocked(n int) {
+	if n <= 0 {
+		return
+	}
+	type bucket struct {
+		ip   string
+		seen time.Time
+	}
+	all := make([]bucket, 0, len(t.state))
+	for ip, st := range t.state {
+		all = append(all, bucket{ip: ip, seen: st.lastSeen})
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].seen.Before(all[j].seen) })
+	for i := 0; i < n && i < len(all); i++ {
+		delete(t.state, all[i].ip)
 	}
 }
 

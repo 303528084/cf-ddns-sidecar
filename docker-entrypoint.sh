@@ -29,7 +29,7 @@ mkdir -p "$DATA_DIR" 2>/dev/null || true
 
 # 生命周期脚本（飞牛以 package 用户运行）会把它的组 GID 写进 .package-gid。
 # 有它时数据目录用 app:package 2770：容器里的 app 和宿主脚本都能写，同机
-# 其他用户进不来；没有它时退回旧的 0777 兼容模式，避免老安装升级后写不进配置。
+# 其他用户进不来；没有它时用 0700 / 0600，只给 app 自己（见下面的权限段）。
 PKG_GID=""
 PKG_GROUP=""
 if [ -f "$DATA_DIR/.package-gid" ]; then
@@ -41,7 +41,7 @@ if [ -n "$PKG_GID" ] && [ "$PKG_GID" != "0" ]; then
         addgroup -g "$PKG_GID" cfddns-package >/dev/null 2>&1 || true
         PKG_GROUP="$(awk -F: -v gid="$PKG_GID" '$3 == gid { print $1; exit }' /etc/group 2>/dev/null)"
     fi
-    # 组没建出来就退回兼容模式，不能出现「文件 0640 但 app 不在组里」。
+    # 组没建出来就按「没有 package 组」处理，不能出现「文件 0640 但 app 不在组里」。
     [ -n "$PKG_GROUP" ] || PKG_GID=""
 fi
 
@@ -50,45 +50,60 @@ if [ "$(id -u)" != "0" ]; then
     exec "$APP_BIN" "$@"
 fi
 
-chown_ok=0
+# 权限只有两档，都不给「其他人」：
+#   · 有 package 组（.package-gid）：2770 / 0640。宿主生命周期脚本以 package
+#     用户读写 ddns.env 和后台密码，组权限是它工作的前提；
+#   · 没有：0700 / 0600，只有容器里的 app 能进。
+# 以前没有 package 组时退到 0777、chown 失败时退到 0644，等于把四家密钥和后台
+# 密码交给同机任意用户（还能替换 config.json 和 cfnb/main.py）。现在只收紧、
+# 不放宽：收不住就报错，确认 app 写不进去时直接停下。
 if [ -n "$PKG_GID" ]; then
-    if chown -R app:"$PKG_GID" "$DATA_DIR" 2>/dev/null; then
-        chown_ok=1
-    fi
+    DATA_OWNER="app:$PKG_GID"
+    DIR_MODE=2770
+    SECRET_MODE=0640
 else
-    if chown -R app:app "$DATA_DIR" 2>/dev/null; then
-        chown_ok=1
+    DATA_OWNER="app:app"
+    DIR_MODE=0700
+    SECRET_MODE=0600
+fi
+
+# 和最后 exec 用的是同一个身份，否则「检查通过、运行却写不进去」。
+run_as_app() {
+    if [ -n "$PKG_GROUP" ]; then
+        su-exec app:"$PKG_GROUP" "$@"
+    else
+        su-exec app:app "$@"
     fi
+}
+
+chown_ok=0
+if chown -R "$DATA_OWNER" "$DATA_DIR" 2>/dev/null; then
+    chown_ok=1
 fi
 if [ "$chown_ok" != "1" ]; then
-    echo "[警告] 无法修改 $DATA_DIR 的属主，配置可能保存失败。" >&2
-    echo "       请检查该目录是否挂载为可写（不要只读挂载）。" >&2
+    echo "[错误] 无法修改 $DATA_DIR 的属主（只读挂载、NFS root-squash 都会这样）。" >&2
+    echo "       已保持 $DIR_MODE，不再放开到 0777；下面会确认 app 用户是否还能写入。" >&2
 fi
 
-# 有 package 组时用 2770(setgid)：app 是属主可写，package 组可写，
-# 新文件自动继承 package 组；其他用户不能进入或替换文件。
-# 没有 package 组时退回旧的 0777 兼容模式。
-if [ -n "$PKG_GID" ]; then
-    chmod 2770 "$DATA_DIR" 2>/dev/null || true
-else
-    chmod 0777 "$DATA_DIR" 2>/dev/null || true
+if ! chmod "$DIR_MODE" "$DATA_DIR" 2>/dev/null; then
+    echo "[错误] 无法把 $DATA_DIR 的权限设为 $DIR_MODE，请检查挂载是否可写。" >&2
 fi
 
-# 含密钥/密码的三个文件单独收紧权限。
-# 有 package 组时 0640（app 属主 + package 组），生命周期脚本能读；
-# 没有时 0600（仅 app）。属主改不动说明文件还是 root 的，只能 0644。
+# 含密钥/密码的三个文件单独收紧：有 package 组时 0640（app 属主 + package 组读），
+# 没有时 0600（仅 app）。改不动也要说出来，不能静默留着旧权限。
 for f in ddns.env config.json dashboard-password; do
     [ -f "$DATA_DIR/$f" ] || continue
-    if [ "$chown_ok" = "1" ]; then
-        if [ -n "$PKG_GID" ]; then
-            chmod 0640 "$DATA_DIR/$f" 2>/dev/null || true
-        else
-            chmod 0600 "$DATA_DIR/$f" 2>/dev/null || true
-        fi
-    else
-        chmod 0644 "$DATA_DIR/$f" 2>/dev/null || true
-    fi
+    chmod "$SECRET_MODE" "$DATA_DIR/$f" 2>/dev/null \
+        || echo "[错误] 无法收紧 $DATA_DIR/$f 的权限（应为 $SECRET_MODE）。" >&2
 done
+
+# 收紧之后必须确认 app 真的能写：属主没对齐时这一步会失败，那就直接停下，
+# 而不是启动一个「配置永远保存失败、日志里只有 permission denied」的容器。
+if ! run_as_app sh -c 'test -w "$0"' "$DATA_DIR" 2>/dev/null; then
+    echo "[错误] 数据目录 $DATA_DIR 对容器内 app 用户不可写，配置无法保存。" >&2
+    echo "       请把挂载目录的属主改为 1000:1000（或 .package-gid 里的 GID）后重启。" >&2
+    exit 1
+fi
 
 # —— 旧备份搬迁（v1.6.3）——
 #
@@ -129,25 +144,17 @@ fi
 # writeSnapshot 写下的原权限（敏感文件 0600，标记文件 0644）。
 mkdir -p "$BACKUP_DIR" 2>/dev/null || true
 if [ -d "$BACKUP_DIR" ]; then
-    if [ -n "$PKG_GID" ]; then
-        if chown -R app:"$PKG_GID" "$BACKUP_DIR" 2>/dev/null; then
-            chmod 2770 "$BACKUP_DIR" 2>/dev/null || true
-        else
-            chmod 0777 "$BACKUP_DIR" 2>/dev/null || true
-            echo "[警告] 无法修改 $BACKUP_DIR 的属主，已尝试开放写权限。" >&2
-        fi
-    elif chown -R app:app "$BACKUP_DIR" 2>/dev/null; then
-        chmod 0755 "$BACKUP_DIR" 2>/dev/null || true
-    else
-        # 属主改不动（目录属于宿主机上别的用户，且连容器内 root 都没权限，
-        # 比如 root-squash 的 NFS）→ 放开写权限当兜底。
-        # 宁可权限宽一点，也不要让「每次保存都备不了份」这件事安静发生。
-        chmod 0777 "$BACKUP_DIR" 2>/dev/null || true
-        echo "[警告] 无法修改 $BACKUP_DIR 的属主，已尝试开放写权限。" >&2
+    # 备份写不进去只影响「下一次升级有没有安全网」，不拦启动；但同样不放开
+    # 到 0777——里面是 config.json 和 ddns.env 的完整副本。
+    if ! chown -R "$DATA_OWNER" "$BACKUP_DIR" 2>/dev/null; then
+        echo "[警告] 无法修改 $BACKUP_DIR 的属主；权限保持 $DIR_MODE，不再放开。" >&2
+    fi
+    if ! chmod "$DIR_MODE" "$BACKUP_DIR" 2>/dev/null; then
+        echo "[警告] 无法设置 $BACKUP_DIR 的权限（应为 $DIR_MODE）。" >&2
+    fi
+    if ! run_as_app sh -c 'test -w "$0"' "$BACKUP_DIR" 2>/dev/null; then
+        echo "[警告] 备份目录 $BACKUP_DIR 对 app 用户不可写，本次启动后不会产生备份。" >&2
     fi
 fi
 
-if [ -n "$PKG_GROUP" ]; then
-    exec su-exec app:"$PKG_GROUP" "$APP_BIN" "$@"
-fi
-exec su-exec app:app "$APP_BIN" "$@"
+run_as_app "$APP_BIN" "$@"

@@ -570,8 +570,8 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	// 先看这个来源是不是已经在「罚站」。放在解析 body 之前：被锁的人连尝试
 	// 的机会都没有，也省得被灌数据。
-	ip := clientIP(r)
-	if ok, wait := s.throttle.allow(ip); !ok {
+	key := throttleKey(r)
+	if ok, wait := s.throttle.allow(key); !ok {
 		writeTooManyAttempts(w, wait)
 		return
 	}
@@ -588,12 +588,12 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if subtle.ConstantTimeCompare([]byte(body.Password), []byte(s.pass.Current())) != 1 {
-		s.throttle.fail(ip)
+		s.throttle.fail(key)
 		time.Sleep(loginFailDelay) // 抬高单路爆破成本；并发的那些靠上面的限流兜住
 		writeJSON(w, 401, map[string]string{"error": "密码错误，请核对「应用设置」里的登录密码"})
 		return
 	}
-	s.throttle.reset(ip)
+	s.throttle.reset(key)
 	token := s.signToken()
 	s.setSessionCookie(w, r, token)
 	writeJSON(w, 200, map[string]any{"ok": true, "token": token})
@@ -653,18 +653,18 @@ func (s *Server) handlePassword(w http.ResponseWriter, r *http.Request) {
 
 	// 改密码也要走同一套限流：否则这里就成了一个不需要本机位置、
 	// 可以慢慢试当前密码的入口。
-	ip := clientIP(r)
-	if ok, wait := s.throttle.allow(ip); !ok {
+	key := throttleKey(r)
+	if ok, wait := s.throttle.allow(key); !ok {
 		writeTooManyAttempts(w, wait)
 		return
 	}
 	if subtle.ConstantTimeCompare([]byte(body.Old), []byte(s.pass.Current())) != 1 {
-		s.throttle.fail(ip)
+		s.throttle.fail(key)
 		time.Sleep(loginFailDelay)
 		writeJSON(w, 401, map[string]string{"error": "当前密码不对"})
 		return
 	}
-	s.throttle.reset(ip)
+	s.throttle.reset(key)
 
 	if reason := WeakPasswordReason(body.New); reason != "" {
 		writeJSON(w, 400, map[string]string{"error": "新密码" + reason})

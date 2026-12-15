@@ -3,9 +3,11 @@ package web
 import (
 	"context"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -49,8 +51,9 @@ func TestIsLocalRequest(t *testing.T) {
 	}
 }
 
-// TestClientIP 验证取真实来源 IP 的规则：只有来路是本机（反代/隧道）才采信转发头。
-// 直连时如果也采信，攻击者每次伪造一个不同的 X-Forwarded-For 就能绕过限流。
+// TestClientIP 验证取真实来源 IP 的规则：只有来路是可信代理才采信转发头，
+// 而且只认最后一跳、只认合法 IP。
+// 直连时如果也采信，攻击者每次伪造一个不同的头就能绕过限流。
 func TestClientIP(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -59,14 +62,96 @@ func TestClientIP(t *testing.T) {
 		want    string
 	}{
 		{"直连不采信伪造的 XFF", "8.8.8.8:1234", map[string]string{"X-Forwarded-For": "9.9.9.9"}, "8.8.8.8"},
-		{"隧道优先用 CF-Connecting-IP", "127.0.0.1:1234", map[string]string{"CF-Connecting-IP": "5.5.5.5", "X-Forwarded-For": "9.9.9.9"}, "5.5.5.5"},
-		{"XFF 多值时取第一个", "127.0.0.1:1234", map[string]string{"X-Forwarded-For": "8.8.8.8, 10.0.0.1"}, "8.8.8.8"},
+		{"直连不采信伪造的 CF-Connecting-IP", "8.8.8.8:1234", map[string]string{"CF-Connecting-IP": "9.9.9.9"}, "8.8.8.8"},
+		{"直连不采信伪造的 X-Real-IP", "8.8.8.8:1234", map[string]string{"X-Real-IP": "9.9.9.9"}, "8.8.8.8"},
+		{"反代 XFF 取最后一跳", "127.0.0.1:1234", map[string]string{"X-Forwarded-For": "8.8.8.8, 10.0.0.1"}, "10.0.0.1"},
+		{"反代不采信客户端自带的 CF-Connecting-IP", "127.0.0.1:1234",
+			map[string]string{"CF-Connecting-IP": "5.5.5.5", "X-Forwarded-For": "9.9.9.9, 203.0.113.7"}, "203.0.113.7"},
+		{"反代只有 CF-Connecting-IP", "127.0.0.1:1234", map[string]string{"CF-Connecting-IP": "5.5.5.5"}, "5.5.5.5"},
+		{"反代 XFF 最后一跳非法就退回连接地址", "127.0.0.1:1234",
+			map[string]string{"X-Forwarded-For": "1.2.3.4, unknown"}, "127.0.0.1"},
+		{"反代 XFF 带端口", "127.0.0.1:1234", map[string]string{"X-Forwarded-For": "[2001:db8::1]:443"}, "2001:db8::1"},
 		{"回环无头就用回环", "127.0.0.1:1234", nil, "127.0.0.1"},
 	}
 	for _, c := range cases {
 		if got := clientIP(mkReq("POST", "/api/login", c.remote, c.headers)); got != c.want {
 			t.Errorf("%s: clientIP = %q，期望 %q", c.name, got, c.want)
 		}
+	}
+}
+
+// TestThrottleKey 验证限流 key 由「连接地址 + 规范化后的转发来源」组成。
+func TestThrottleKey(t *testing.T) {
+	plain := mkReq("POST", "/api/login", "203.0.113.9:1234", nil)
+	forged := mkReq("POST", "/api/login", "203.0.113.9:1234",
+		map[string]string{"CF-Connecting-IP": "1.1.1.1", "X-Forwarded-For": "2.2.2.2"})
+	if throttleKey(forged) != throttleKey(plain) {
+		t.Errorf("直连时伪造转发头不该改变 key：%q vs %q", throttleKey(forged), throttleKey(plain))
+	}
+	if throttleKey(plain) != "203.0.113.9" {
+		t.Errorf("直连的 key 应只有连接地址，实际 %q", throttleKey(plain))
+	}
+
+	a := mkReq("POST", "/api/login", "127.0.0.1:1234",
+		map[string]string{"X-Forwarded-For": "198.51.100.1, 203.0.113.7"})
+	b := mkReq("POST", "/api/login", "127.0.0.1:1234",
+		map[string]string{"X-Forwarded-For": "192.0.2.5, 203.0.113.7"})
+	if throttleKey(a) != throttleKey(b) {
+		t.Errorf("XFF 前面的段由客户端填写，不该影响 key：%q vs %q", throttleKey(a), throttleKey(b))
+	}
+	c := mkReq("POST", "/api/login", "127.0.0.1:1234",
+		map[string]string{"X-Forwarded-For": "203.0.113.8"})
+	if throttleKey(a) == throttleKey(c) {
+		t.Errorf("不同来源不能共用一个 key：%q", throttleKey(a))
+	}
+	bad := mkReq("POST", "/api/login", "127.0.0.1:1234",
+		map[string]string{"X-Forwarded-For": "garbage"})
+	if throttleKey(bad) != "127.0.0.1" {
+		t.Errorf("非法转发 IP 应退回连接地址，实际 %q", throttleKey(bad))
+	}
+}
+
+func containsIP(nets []*net.IPNet, s string) bool {
+	ip := net.ParseIP(s)
+	if ip == nil {
+		return false
+	}
+	for _, n := range nets {
+		if n.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+// TestParseTrustedProxies 验证 CFDDNS_TRUSTED_PROXY 的解析：空值默认只信回环，
+// 写了就按写的来，全都不合法时一条都不信。
+func TestParseTrustedProxies(t *testing.T) {
+	def := parseTrustedProxies("")
+	for _, ip := range []string{"127.0.0.1", "127.9.9.9", "::1"} {
+		if !containsIP(def, ip) {
+			t.Errorf("默认应信任回环 %s", ip)
+		}
+	}
+	if containsIP(def, "10.0.0.1") {
+		t.Error("默认不应信任局域网地址")
+	}
+
+	list := parseTrustedProxies(" 10.0.0.0/8 , 192.168.1.9 ")
+	for _, ip := range []string{"10.1.2.3", "192.168.1.9"} {
+		if !containsIP(list, ip) {
+			t.Errorf("显式配置应包含 %s", ip)
+		}
+	}
+	if containsIP(list, "127.0.0.1") {
+		t.Error("显式配置是替换而不是追加，不应再自动信任回环")
+	}
+
+	if n := parseTrustedProxies("nonsense"); len(n) != 0 {
+		t.Errorf("全都非法时应返回空表，实际 %d 条", len(n))
+	}
+	if n := parseTrustedProxies("nonsense, 10.0.0.0/8"); len(n) != 1 {
+		t.Errorf("非法项应跳过、留下合法项，实际 %d 条", len(n))
 	}
 }
 
@@ -213,6 +298,58 @@ func TestLoginCookieSecure(t *testing.T) {
 	}
 	if c := login(nil, "127.0.0.1:1000"); !strings.Contains(c, "HttpOnly") {
 		t.Errorf("Cookie 应带 HttpOnly，实际=%q", c)
+	}
+}
+
+// TestLoginThrottleMapCap 验证限流表有条数上限：换着花样伪造 key 也不会无限长。
+func TestLoginThrottleMapCap(t *testing.T) {
+	clock := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	th := newLoginThrottle()
+	th.now = func() time.Time { return clock }
+
+	for i := 0; i < throttleMaxEntries; i++ {
+		th.fail("10.0." + strconv.Itoa(i/256) + "." + strconv.Itoa(i%256))
+	}
+	if got := len(th.state); got != throttleMaxEntries {
+		t.Fatalf("填满后应有 %d 条，实际 %d", throttleMaxEntries, got)
+	}
+
+	th.fail("203.0.113.1")
+	if got := len(th.state); got > throttleMaxEntries {
+		t.Fatalf("超过上限后应立即腾位置，实际 %d 条", got)
+	}
+	if th.state["203.0.113.1"] == nil {
+		t.Fatal("新 key 必须留在表里，否则锁定对它无效")
+	}
+}
+
+// TestLoginForgedHeaders 是 SEC-01 的端到端回归：直连端口时每次换一个伪造的
+// 转发头，第 6 次必须被锁，而不是每次都算新来源。
+func TestLoginForgedHeaders(t *testing.T) {
+	old := loginFailDelay
+	loginFailDelay = 0
+	defer func() { loginFailDelay = old }()
+
+	for _, header := range []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"} {
+		t.Run(header, func(t *testing.T) {
+			s := newTestServer("right-password")
+			attempt := func(i int) int {
+				r := httptest.NewRequest("POST", "/api/login", strings.NewReader(`{"password":"wrong"}`))
+				r.RemoteAddr = "203.0.113.9:1000"
+				r.Header.Set(header, "198.51.100."+strconv.Itoa(i))
+				rec := httptest.NewRecorder()
+				s.handleLogin(rec, r)
+				return rec.Code
+			}
+			for i := 0; i < throttleMaxFail; i++ {
+				if code := attempt(i + 1); code != http.StatusUnauthorized {
+					t.Fatalf("第 %d 次应返回 401，实际 %d", i+1, code)
+				}
+			}
+			if code := attempt(99); code != http.StatusTooManyRequests {
+				t.Fatalf("换伪造头也不该躲过锁定，第 %d 次应返回 429，实际 %d", throttleMaxFail+1, code)
+			}
+		})
 	}
 }
 
