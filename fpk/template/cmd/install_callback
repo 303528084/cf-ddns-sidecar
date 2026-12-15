@@ -18,6 +18,20 @@
 # 覆盖掉。这些项统一放后台界面里改，那里显示的是当前真实值。
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# 失败兜底：飞牛不收集回调脚本的 stdout，出错原因必须写进它给的回调日志
+# （TRIM_TEMP_LOGFILE）；拿不到这个变量时退到 stderr。两段都带 2>/dev/null：
+# 非 root 下 `> /dev/stderr` 会被拒（v1.5.0 探针实测），不能让它把脚本带崩。
+# 和 cmd/main 的 fail() 打印同一句话，区别是不 exit：安装该不该失败由应用中心
+# 判断，本脚本只保证「哪一步没做成」在界面上看得见。
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ] \
+        && printf '[cf-ddns-sidecar][错误] %s\n' "$1" >> "$TRIM_TEMP_LOGFILE" 2>/dev/null; then
+        return 1
+    fi
+    printf '[cf-ddns-sidecar][错误] %s\n' "$1" >&2 2>/dev/null || true
+    return 1
+}
+
 # v1.4.0：先把数据目录安置到位，再写配置。
 #
 # 关键是**必须赶在飞牛建容器之前**把 /var/apps/<app>-data 这个符号链接建好：
@@ -30,7 +44,7 @@ SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 # (share/<app>/data) 的数据搬过去 → 建软链 → 对齐权限。任何一步失败都退回
 # 真实目录，不会阻断安装。
 if [ -x "${SELF_DIR}/main" ]; then
-    "${SELF_DIR}/main" init || true
+    "${SELF_DIR}/main" init || fail "main init 未成功，数据目录可能没安置好（安装继续）"
 fi
 
 if [ -x "${SELF_DIR}/config_callback" ]; then
@@ -38,7 +52,7 @@ if [ -x "${SELF_DIR}/config_callback" ]; then
     # 必然失败——那一步已经降级成日志提示了，这里再兜一层，确保
     # 写配置出问题也不会让整个安装流程报错。
     "${SELF_DIR}/config_callback" || \
-        echo "[cf-ddns-sidecar] 安装向导配置写入未完成，可在「应用设置」里重新保存一次"
+        fail "安装向导配置写入未完成，可在「应用设置」里重新保存一次"
 fi
 
 exit 0

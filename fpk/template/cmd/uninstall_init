@@ -12,21 +12,54 @@ log() {
     echo "[cf-ddns-sidecar] $*"
 }
 
+# 失败兜底：飞牛不收集回调脚本的 stdout，出错原因必须写进它给的回调日志
+# （TRIM_TEMP_LOGFILE）；拿不到这个变量时退到 stderr。两段都带 2>/dev/null：
+# 非 root 下 `> /dev/stderr` 会被拒（v1.5.0 探针实测），不能让它把脚本带崩。
+# 和 cmd/main 的 fail() 打印同一句话，区别是不 exit：卸载该不该判失败由应用
+# 中心决定，本脚本只保证「哪一步没清掉」在界面上看得见。
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ] \
+        && printf '[cf-ddns-sidecar][错误] %s\n' "$1" >> "$TRIM_TEMP_LOGFILE" 2>/dev/null; then
+        return 1
+    fi
+    printf '[cf-ddns-sidecar][错误] %s\n' "$1" >&2 2>/dev/null || true
+    return 1
+}
+
+# 没有 docker 命令时下面每一步都会静默跳过（`docker inspect` 失败被当成「容器
+# 不存在」），现象是卸载「成功」、容器和镜像全留着。这里先把它说出来。
+if ! command -v docker >/dev/null 2>&1; then
+    fail "找不到 docker 命令（PATH=${PATH:-<空>}），容器和镜像都没有清理"
+    exit 0
+fi
+
 # 1) 停止并删除容器（-v 同时删匿名卷）
 if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-    docker rm -f -v "$CONTAINER_NAME" >/dev/null 2>&1 && log "已删除容器 $CONTAINER_NAME"
+    if docker rm -f -v "$CONTAINER_NAME" >/dev/null 2>&1; then
+        log "已删除容器 $CONTAINER_NAME"
+    else
+        fail "删除容器 $CONTAINER_NAME 失败，可能需要在应用中心重试"
+    fi
 fi
 
 # 2) 兼容 v1.0.x 双容器架构遗留的主体容器
 if docker inspect cf-dns-select >/dev/null 2>&1; then
-    docker rm -f cf-dns-select >/dev/null 2>&1 && log "已删除遗留容器 cf-dns-select"
+    if docker rm -f cf-dns-select >/dev/null 2>&1; then
+        log "已删除遗留容器 cf-dns-select"
+    else
+        fail "删除遗留容器 cf-dns-select 失败（它可能继续占用 8080）"
+    fi
 fi
 
 # 3) 清理 compose 项目残留容器（compose 会给容器打 project 标签）
 PROJECT_CONTAINERS=$(docker ps -aq --filter "label=com.docker.compose.project=${APP_NAME}" 2>/dev/null)
 if [ -n "$PROJECT_CONTAINERS" ]; then
     # shellcheck disable=SC2086
-    docker rm -f $PROJECT_CONTAINERS >/dev/null 2>&1 && log "已清理 compose 项目残留容器"
+    if docker rm -f $PROJECT_CONTAINERS >/dev/null 2>&1; then
+        log "已清理 compose 项目残留容器"
+    else
+        fail "清理 compose 项目残留容器失败：${PROJECT_CONTAINERS}"
+    fi
 fi
 
 # 4) 清理 compose 默认网络
@@ -44,7 +77,11 @@ if [ -n "$IMAGE_REPO" ]; then
     OLD_IMAGES=$(docker images "$IMAGE_REPO" -q 2>/dev/null | sort -u)
     if [ -n "$OLD_IMAGES" ]; then
         # shellcheck disable=SC2086
-        docker rmi -f $OLD_IMAGES >/dev/null 2>&1 && log "已删除镜像 $IMAGE_REPO"
+        if docker rmi -f $OLD_IMAGES >/dev/null 2>&1; then
+            log "已删除镜像 $IMAGE_REPO"
+        else
+            fail "删除镜像 $IMAGE_REPO 失败（可能仍被别的容器引用）"
+        fi
     fi
 fi
 

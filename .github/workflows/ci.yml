@@ -1,10 +1,10 @@
 name: CI
 
-# 每次推送和 PR 都跑：格式、静态检查、单元测试。
+# 每次推送和 PR 都跑：格式、静态检查、单元测试、规则静态检查。
 #
 # 为什么单独一个工作流：release.yml 只在打 tag 时跑，等它发现问题时镜像已经在
 # 构建了，回滚成本比在这里挡一下高得多。这个仓库没有第三方依赖（go.mod 里没有
-# require），所以三个检查都是秒级，没必要省。
+# require），所以这几个检查都是秒级，没必要省。
 on:
   push:
     branches: ["main"]
@@ -45,3 +45,16 @@ jobs:
       # 数据竞争不会报错，只会偶发地读出半个状态。跑一遍全套只要一两秒。
       - name: go test
         run: go test -race ./...
+
+  rules:
+    name: check_rules --strict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 必须带 --strict：不带的时候脚本永远退出 0，等于没检查。
+      # --strict 只对低误报项（FAIL 级）返回 1，启发式项（CK-04、11~16、20、22）
+      # 只报 WARN、不进退出码，所以现有 WARN 不会把这一步打红。
+      # CK-16 拿 git diff HEAD 判断新增行，checkout 默认的浅克隆够用。
+      - name: check_rules
+        run: python3 scripts/check_rules.py --strict

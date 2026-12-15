@@ -15,14 +15,31 @@ else
     DATA_ROOT="/var/apps/${APP_NAME}-data"
 fi
 
+# 失败兜底：飞牛不收集回调脚本的 stdout，出错原因必须写进它给的回调日志
+# （TRIM_TEMP_LOGFILE）；拿不到这个变量时退到 stderr。两段都带 2>/dev/null：
+# 非 root 下 `> /dev/stderr` 会被拒（v1.5.0 探针实测），不能让它把脚本带崩。
+# 和 cmd/main 的 fail() 打印同一句话，区别是不 exit：安装该不该失败由应用中心
+# 判断，本脚本只保证「哪一步没做成」在界面上看得见。
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ] \
+        && printf '[cf-ddns-sidecar][错误] %s\n' "$1" >> "$TRIM_TEMP_LOGFILE" 2>/dev/null; then
+        return 1
+    fi
+    printf '[cf-ddns-sidecar][错误] %s\n' "$1" >&2 2>/dev/null || true
+    return 1
+}
+
 # 前提：飞牛已经把共享目录挂上，或者上一次安装已经把数据目录安置好了。
 #
 # 有 TRIM_PKGVAR 时**无条件**跑一次：install_init 是「容器还没建出来」的最后时机，
 # docker 一旦按一个不存在的挂载源把空目录建出来（属主 root），容器里的 uid 1000
 # 就再也写不进去。这一步跑得越早，走到那个死局的机会越小。
+#
+# 以前这里是 `|| true`：main init 失败时一个字都不留，装完发现数据目录没安置好
+# 也只能靠翻文件管理器猜。现在把原因交给 fail() 落到回调日志，安装仍然继续。
 if { [ -n "${TRIM_PKGVAR:-}" ] || [ -d "$SHARE_ROOT" ] || [ -d "$DATA_ROOT" ]; } \
     && [ -x "${SELF_DIR}/main" ]; then
-    "${SELF_DIR}/main" init || true
+    "${SELF_DIR}/main" init || fail "main init 未成功，数据目录可能没安置好（安装继续）"
 fi
 
 exit 0
