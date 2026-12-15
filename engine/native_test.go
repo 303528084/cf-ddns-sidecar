@@ -1,7 +1,15 @@
 package engine
 
 import (
+	"context"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"path/filepath"
+	"strconv"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -113,11 +121,46 @@ func TestSelectNativeFinalistsKeepsWarm(t *testing.T) {
 	}
 }
 
-func TestMedianFloat(t *testing.T) {
-	if got := medianFloat(nil); got != 0 {
-		t.Fatalf("空切片 = %v, want 0", got)
+func TestNativeHTTPSProbeReusesConnection(t *testing.T) {
+	var conns int32
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = io.WriteString(w, "colo=NRT\n")
+	}))
+	srv.Config.ConnState = func(_ net.Conn, s http.ConnState) {
+		if s == http.StateNew {
+			atomic.AddInt32(&conns, 1)
+		}
 	}
-	if got := medianFloat([]float64{3, 1, 2}); got != 2 {
-		t.Fatalf("中位数 = %v, want 2", got)
+	srv.StartTLS()
+	defer srv.Close()
+
+	u, err := url.Parse(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	host, portStr, err := net.SplitHostPort(u.Host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	port, err := strconv.Atoi(portStr)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	probes := nativeHTTPSProbeN(context.Background(), host, port, "example.com", 2*time.Second, 2)
+	if len(probes) != 2 {
+		t.Fatalf("采样数 = %d, want 2", len(probes))
+	}
+	for i, p := range probes {
+		if !p.ok || p.colo != "NRT" {
+			t.Fatalf("第 %d 次探测失败: %+v", i, p)
+		}
+		if p.ttfb <= 0 {
+			t.Fatalf("第 %d 次探测没有 TTFB: %+v", i, p)
+		}
+	}
+	if got := atomic.LoadInt32(&conns); got != 1 {
+		t.Fatalf("TCP 连接数 = %d, want 1（第二次必须复用连接）", got)
 	}
 }

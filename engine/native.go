@@ -31,6 +31,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -445,25 +446,25 @@ type nativeProbe struct {
 	ttfb    time.Duration
 	colo    string
 	ok      bool
-	err     error
 }
 
 // nativeVerify 对一条候选做多次 TLS + HTTPS 探测，取中位数并记录抖动。
+// 多次采样复用同一条连接：握手只付一次，TTFB 仍按每次请求单独计时。
 func nativeVerify(ctx context.Context, c *nativeCandidate, opt NativeOptions) {
 	c.samples = opt.Samples
 	var connects, tlss, ttfbs []time.Duration
 	var colo string
-	for s := 0; s < opt.Samples; s++ {
-		if ctx.Err() != nil {
-			break
-		}
-		p := nativeHTTPSProbe(ctx, c.ip, c.port, opt.Host, opt.HandshakeTimeout)
+	for _, p := range nativeHTTPSProbeN(ctx, c.ip, c.port, opt.Host, opt.HandshakeTimeout, opt.Samples) {
 		if !p.ok {
 			continue
 		}
 		c.success++
-		connects = append(connects, p.connect)
-		tlss = append(tlss, p.tls)
+		if p.connect > 0 {
+			connects = append(connects, p.connect)
+		}
+		if p.tls > 0 {
+			tlss = append(tlss, p.tls)
+		}
 		ttfbs = append(ttfbs, p.ttfb)
 		if colo == "" {
 			colo = p.colo
@@ -480,101 +481,108 @@ func nativeVerify(ctx context.Context, c *nativeCandidate, opt NativeOptions) {
 	c.colo = colo
 }
 
-// nativeHTTPSProbe 连到指定 IP，却用 host 当 SNI/Host 去请求 /cdn-cgi/trace。
-// 返回的 ttfb 是「写完请求 → 收到第一个响应字节」的时间，和浏览器感知一致。
-func nativeHTTPSProbe(ctx context.Context, ip string, port int, host string, timeout time.Duration) nativeProbe {
-	pctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-
-	addr := net.JoinHostPort(ip, strconv.Itoa(port))
-	d := &net.Dialer{Timeout: timeout}
-	t0 := time.Now()
-	raw, err := d.DialContext(pctx, "tcp", addr)
-	if err != nil {
-		return nativeProbe{err: err}
+// nativeHTTPSProbeN 连到指定 IP，却用 host 当 SNI/Host 连续请求 n 次
+// /cdn-cgi/trace。第一次付 TCP/TLS 握手成本，后续复用同一条连接；返回的
+// ttfb 是「写完请求 → 收到第一个响应字节」的时间，和浏览器感知一致。
+func nativeHTTPSProbeN(ctx context.Context, ip string, port int, host string, timeout time.Duration, n int) []nativeProbe {
+	if n <= 0 {
+		n = 1
 	}
-	defer raw.Close()
-	p := nativeProbe{connect: time.Since(t0)}
-
-	tc := tls.Client(raw, &tls.Config{
-		ServerName:         host,
-		InsecureSkipVerify: true, // 只读公开的 trace，不传任何凭据
-		NextProtos:         []string{"http/1.1"},
-	})
-	t1 := time.Now()
-	if err := tc.HandshakeContext(pctx); err != nil {
-		p.err = err
-		return p
+	dialer := &net.Dialer{Timeout: timeout}
+	tr := &http.Transport{
+		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
+		},
+		TLSClientConfig: &tls.Config{
+			ServerName:         host,
+			InsecureSkipVerify: true, // 只读公开的 trace，不传任何凭据
+			NextProtos:         []string{"http/1.1"},
+		},
+		DisableKeepAlives:   false,
+		MaxIdleConnsPerHost: 1,
+		ForceAttemptHTTP2:   false,
 	}
-	p.tls = time.Since(t1)
-
-	req := "GET /cdn-cgi/trace HTTP/1.1\r\n" +
-		"Host: " + host + "\r\n" +
-		"User-Agent: cf-ddns-sidecar\r\n" +
-		"Accept: */*\r\n" +
-		"Accept-Encoding: identity\r\n" +
-		"Connection: close\r\n\r\n"
-	t2 := time.Now()
-	if _, err := io.WriteString(tc, req); err != nil {
-		p.err = err
-		return p
+	defer tr.CloseIdleConnections()
+	client := &http.Client{
+		Transport: tr,
+		Timeout:   timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
 	}
 
-	var head []byte
-	tmp := make([]byte, 4096)
-	first := true
-	for {
-		n, rerr := tc.Read(tmp)
-		if n > 0 {
-			if first {
-				p.ttfb = time.Since(t2)
-				first = false
-			}
-			head = append(head, tmp[:n]...)
-		}
-		if rerr != nil {
-			if !first {
-				break
-			}
-			p.err = rerr
-			return p
-		}
-		if bytes.Contains(head, []byte("\r\n\r\n")) || len(head) > 32<<10 {
+	out := make([]nativeProbe, 0, n)
+	var firstConnect, firstTLS time.Duration
+	for i := 0; i < n; i++ {
+		if ctx.Err() != nil {
 			break
 		}
-	}
-	if len(head) == 0 {
-		p.err = errors.New("空响应")
-		return p
-	}
-
-	// 状态行：HTTP/1.1 200 OK
-	statusLine := head
-	if i := bytes.Index(head, []byte("\r\n")); i >= 0 {
-		statusLine = head[:i]
-	}
-	fields := bytes.Fields(statusLine)
-	status := 0
-	if len(fields) >= 2 {
-		status, _ = strconv.Atoi(string(fields[1]))
-	}
-	// trace 正文可能和响应头在同一个包里，也可能还要再读一次。
-	body := head
-	if i := bytes.Index(head, []byte("\r\n\r\n")); i >= 0 {
-		body = head[i+4:]
-	}
-	if !bytes.Contains(body, []byte("colo=")) {
-		rest, _ := io.ReadAll(io.LimitReader(tc, 8<<10))
-		body = append(body, rest...)
-	}
-	for _, line := range bytes.Split(body, []byte("\n")) {
-		k, v, ok := bytes.Cut(bytes.TrimSpace(line), []byte("="))
-		if ok && string(k) == "colo" {
-			p.colo = string(bytes.TrimSpace(v))
+		var connect, tlsDur, ttfb time.Duration
+		var connStart, tlsStart, wrote time.Time
+		trace := &httptrace.ClientTrace{
+			ConnectStart: func(_, _ string) { connStart = time.Now() },
+			ConnectDone: func(_, _ string, err error) {
+				if err == nil && !connStart.IsZero() {
+					connect = time.Since(connStart)
+				}
+			},
+			TLSHandshakeStart: func() { tlsStart = time.Now() },
+			TLSHandshakeDone: func(_ tls.ConnectionState, err error) {
+				if err == nil && !tlsStart.IsZero() {
+					tlsDur = time.Since(tlsStart)
+				}
+			},
+			WroteRequest: func(httptrace.WroteRequestInfo) { wrote = time.Now() },
+			GotFirstResponseByte: func() {
+				if !wrote.IsZero() {
+					ttfb = time.Since(wrote)
+				}
+			},
 		}
+		req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace),
+			http.MethodGet, "https://"+host+"/cdn-cgi/trace", nil)
+		if err != nil {
+			out = append(out, nativeProbe{})
+			continue
+		}
+		req.Host = host
+		req.Header.Set("User-Agent", "cf-ddns-sidecar")
+		req.Header.Set("Accept", "*/*")
+		req.Header.Set("Accept-Encoding", "identity")
+
+		resp, err := client.Do(req)
+		if err != nil {
+			out = append(out, nativeProbe{})
+			continue
+		}
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 32<<10))
+		_ = resp.Body.Close()
+
+		p := nativeProbe{connect: connect, tls: tlsDur, ttfb: ttfb, ok: resp.StatusCode == http.StatusOK}
+		if i == 0 {
+			firstConnect, firstTLS = connect, tlsDur
+		} else {
+			// 复用连接时不会再触发握手回调，沿用第一条的握手耗时，
+			// 避免中位数被 0 拉低。
+			if p.connect == 0 {
+				p.connect = firstConnect
+			}
+			if p.tls == 0 {
+				p.tls = firstTLS
+			}
+		}
+		if p.ok {
+			for _, line := range bytes.Split(body, []byte("\n")) {
+				k, v, ok := bytes.Cut(bytes.TrimSpace(line), []byte("="))
+				if ok && string(k) == "colo" {
+					p.colo = string(bytes.TrimSpace(v))
+				}
+			}
+			p.ok = p.colo != ""
+		}
+		out = append(out, p)
 	}
-	p.ok = status == 200 && p.colo != ""
-	return p
+	return out
 }
 
 type downloadMark struct {
@@ -853,15 +861,6 @@ func saveNativeHistory(path string, h *nativeHistory) {
 	_ = os.Rename(tmp, path)
 }
 
-func medianFloat(v []float64) float64 {
-	if len(v) == 0 {
-		return 0
-	}
-	cp := append([]float64(nil), v...)
-	sort.Float64s(cp)
-	return cp[len(cp)/2]
-}
-
 func runNativePool(ctx context.Context, n, workers int, fn func(int)) {
 	if n <= 0 {
 		return
@@ -929,16 +928,6 @@ func durationMS(d time.Duration) float64 {
 
 func round2(v float64) float64 {
 	return float64(int64(v*100+0.5)) / 100
-}
-
-func clampInt64(v, lo, hi int64) int64 {
-	if v < lo {
-		return lo
-	}
-	if v > hi {
-		return hi
-	}
-	return v
 }
 
 func unknownIfEmpty(s string) string {

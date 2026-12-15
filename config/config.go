@@ -382,23 +382,15 @@ func NormalizeDomain(s string) string {
 // 一行一个，空行和 # 注释跳过，顺序保持原样（先填的先拉，日志按这个顺序报错）。
 // 抽成方法是为了「用户到底填没填」只有一个判据，各处分头 split 迟早会出现
 // 「这里认为填了、那里认为没填」的分歧。
-func (c *Config) IPv6SourceURLs() []string {
-	var out []string
-	for _, line := range strings.Split(c.IPv6ProbeURL, "\n") {
-		t := strings.TrimSpace(line)
-		if t == "" || strings.HasPrefix(t, "#") {
-			continue
-		}
-		out = append(out, t)
-	}
-	return out
-}
+func (c *Config) IPv6SourceURLs() []string { return splitSourceURLs(c.IPv6ProbeURL) }
 
 // HostsSourceURLs 和 IPv6SourceURLs 同一套规矩，单独一个方法是为了两处能各改各的：
 // 哪天 hosts 那栏允许「只填域名不要协议」之类的例外，改这里不会连带改掉 v6 的解析。
-func (c *Config) HostsSourceURLs() []string {
+func (c *Config) HostsSourceURLs() []string { return splitSourceURLs(c.HostsSource) }
+
+func splitSourceURLs(s string) []string {
 	var out []string
-	for _, line := range strings.Split(c.HostsSource, "\n") {
+	for _, line := range strings.Split(s, "\n") {
 		t := strings.TrimSpace(line)
 		if t == "" || strings.HasPrefix(t, "#") {
 			continue
