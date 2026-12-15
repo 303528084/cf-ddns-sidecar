@@ -190,7 +190,7 @@ init_on_start() {
     #      root:root 0755 的目录它写不进去，于是「备份目录在、但永远是空的」，
     #      恢复时又是两手空空。
     #
-    # 属主对齐失败才退回放开 0777——宁可权限宽一点，也不要让备份悄悄写不进去。
+    # 属主对齐失败时只保持 0700，不再放开 0777——备份里是密钥副本。
     # 这一段整体失败也不影响启动。
     # v1.6.3：备份改到官方建议的位置 —— 数据根目录下的 backup 子目录。
     #
@@ -212,22 +212,32 @@ init_on_start() {
     BACKUP_REAL="$(readlink -f "$BACKUP_ROOT" 2>/dev/null)"
     [ -n "$BACKUP_REAL" ] || BACKUP_REAL="$BACKUP_ROOT"
     if mkdir -p "$BACKUP_REAL" 2>/dev/null; then
-        if ! chown 1000:1000 "$BACKUP_REAL" 2>/dev/null; then
-            chmod 0777 "$BACKUP_REAL" 2>/dev/null
+        # 属主对不齐时保持 0700，不再放开 0777：备份里是配置和密钥的副本，
+        # 同机其他用户不该读到。容器入口以 root 启动，会再对齐一次属主。
+        if [ "$(stat -c '%u' "$BACKUP_REAL" 2>/dev/null)" != "1000" ] \
+            && ! chown 1000:1000 "$BACKUP_REAL" 2>/dev/null; then
+            echo "[cf-ddns-sidecar] 警告：无法把 ${BACKUP_REAL} 的属主改为 1000:1000，备份可能写不进去（容器入口会再试一次）"
         fi
+        # 不管 chown 成没成功都收一次：v1.8.0 及更早留下的是 0777 / 0755。
+        chmod 0700 "$BACKUP_REAL" 2>/dev/null
     fi
 
     # 容器内以非 root（uid 1000）运行，需保证它写得进数据目录
     # （config.json、ddns.env、测速工作目录都要往里写），否则配置存不下来。
-    # 与备份目录同一套做法：属主能对齐就对齐，对齐不了才放开 0777。
+    # 每次都收到 0700：老版本留下的是 0777，属主对不齐时也不再放开——
+    # 数据目录里放着四家密钥和后台密码。容器入口会以 root 再对齐一次属主，
+    # 真对齐不了时入口会报错停下，而不是让程序带着错的权限跑。
     # 必须作用在 readlink -f 之后的真实目录上——chmod 会跟随软链，但 chown 不会，
     # 直接 chown 软链只是改了链接自己的属主，容器照样写不进去。
     DATA_REAL="$(readlink -f "$DATA_ROOT" 2>/dev/null)"
     [ -n "$DATA_REAL" ] || DATA_REAL="$DATA_ROOT"
     if mkdir -p "$DATA_REAL" 2>/dev/null; then
-        if ! chown 1000:1000 "$DATA_REAL" 2>/dev/null; then
-            chmod 0777 "$DATA_REAL" 2>/dev/null
+        if [ "$(stat -c '%u' "$DATA_REAL" 2>/dev/null)" != "1000" ] \
+            && ! chown 1000:1000 "$DATA_REAL" 2>/dev/null; then
+            echo "[cf-ddns-sidecar] 警告：无法把 ${DATA_REAL} 的属主改为 1000:1000，容器入口会再试一次"
         fi
+        # 不管 chown 成没成功都收一次：v1.8.0 及更早留下的是 0777。
+        chmod 0700 "$DATA_REAL" 2>/dev/null
     fi
 
     # 生成 ddns.env 示例（仅当不存在时），避免配置缺失导致排错时无从下手。
@@ -286,8 +296,10 @@ EOF
         echo "[cf-ddns-sidecar] 已生成示例配置: ${DATA_ROOT}/ddns.env"
     fi
 
-    # 保证容器内非 root 用户可读取配置（防止 umask 077 导致 0600）
-    chmod 0644 "${DATA_ROOT}/ddns.env" 2>/dev/null
+    # 容器里的 app（uid 1000）要读它，宿主上的 package 用户也要读写它：
+    # 这里只收到 0600（属主仍是 package），容器入口启动时会改成 app:package
+    # 0640，两边都读得到。不再直接放 0644——里面是四家 DNS 密钥。
+    chmod 0600 "${DATA_ROOT}/ddns.env" 2>/dev/null
 
     # Dashboard 登录密码：只在首次安装时生成一次，之后保持不变。
     # 主体默认每次启动都会重新生成随机密码，用户难以使用；
@@ -314,7 +326,8 @@ EOF
 #   · 容器里的 app 能写；
 #   · 飞牛生命周期脚本（package 用户）也能读写 ddns.env/密码；
 #   · 同机其他用户进不了数据目录。
-# 没有这个文件时入口会退回旧的 0777 兼容模式，避免老安装一升级就写不进配置。
+# 没有这个文件时入口用 0700 / 0600（只给 app），老安装升级后容器入口
+# 会先 chown 再收紧，写不进去时入口会报错停下。
 record_package_gid() {
     local f="${DATA_ROOT}/.package-gid" gid
     [ -d "$DATA_ROOT" ] || return 0
