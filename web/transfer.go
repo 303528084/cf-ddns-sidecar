@@ -406,7 +406,8 @@ func parseBundle(raw []byte) (bundle, []string, error) {
 		for k, v := range b.Config.HostsEntries {
 			d := config.NormalizeDomain(k)
 			v = strings.TrimSpace(v)
-			if !plausibleHostname(d) || net.ParseIP(v) == nil || len(out) >= maxHostsEntries {
+			ip := net.ParseIP(v)
+			if !plausibleHostname(d) || ip == nil || ip.IsUnspecified() || ip.IsLoopback() || ip.IsMulticast() || len(out) >= maxHostsEntries {
 				dropped++
 				continue
 			}
@@ -497,6 +498,7 @@ func (s *Server) handleImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	s.mu.Unlock()
@@ -626,6 +628,7 @@ func (s *Server) handleImport(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, 500, map[string]string{"error": "保存配置失败: " + friendlyErr(err)})
 		return
 	}
@@ -640,7 +643,9 @@ func (s *Server) handleImport(w http.ResponseWriter, r *http.Request) {
 
 	s.mu.Lock()
 	s.cfg = &cfg
+	s.cfgGen++
 	s.mu.Unlock()
+	s.cfgMu.Unlock()
 
 	// 配置里的间隔/域名也要回写 ddns.env，和手动保存保持一致。
 	if err := config.UpdateEnvFile(config.EnvFilePath(), map[string]string{

@@ -298,14 +298,18 @@ func (s *Server) enableHostsNow(cfg config.Config) string {
 	if !ok {
 		return note
 	}
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	s.cfg.HostsEntries = entries
 	s.cfg.HostsSyncedAt = time.Now().Format("2006-01-02 15:04:05")
 	toSave := s.cfg.Clone()
 	s.mu.Unlock()
 	if err := toSave.Save(); err != nil {
+		s.cfgMu.Unlock()
 		log.Printf("保存配置失败: %v", err)
+		return "已开启 hosts 源；这一次同步成功但保存配置失败，重启后会重新拉取"
 	}
+	s.cfgMu.Unlock()
 	return "已开启 hosts 源：" + note
 }
 

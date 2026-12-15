@@ -111,8 +111,11 @@ func (s *Server) syncRewritesHosts(cfg config.Config, hostsWant map[string]strin
 	// want 里没有的答案会被当成多余删掉，所以 v6 和 hosts 两边都必须带上：
 	// 少一边就等于「点一下加域名，另一边被悄悄清空」。
 	want := make(map[string]map[string]bool, len(names))
-	if len(answers) > 0 || allOff {
-		// answers 为空且 allOff 时，rewritePlan 给每个域名一个空集合，等于全收回。
+	if allOff {
+		// 两族都关闭是明确的收回：即使 answers 为空，也要把账本里已经不在
+		// 当前列表中的旧域名一起清掉。普通测速没结果时仍走 rewritePlan。
+		want = rewritePlanClearing(cfg, names, answers)
+	} else if len(answers) > 0 {
 		want = rewritePlan(cfg, names, answers)
 	}
 	// off 时传的是 nil：mergeHostsWant 会把账本里那些域名置成空集合，等于收回。
@@ -216,6 +219,7 @@ func (s *Server) handleDomainAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	exists := false
@@ -239,13 +243,19 @@ func (s *Server) handleDomainAdd(w http.ResponseWriter, r *http.Request) {
 		meta.AddedAt = time.Now().Format("2006-01-02 15:04:05")
 	}
 	cfg.DomainMeta[domain] = meta
-	s.cfg = &cfg
 	s.mu.Unlock()
 
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, 500, map[string]string{"error": "保存失败: " + friendlyErr(err)})
 		return
 	}
+
+	s.mu.Lock()
+	s.cfg = &cfg
+	s.cfgGen++
+	s.mu.Unlock()
+	s.cfgMu.Unlock()
 
 	note := s.syncRewrites(cfg)
 	suffix := ""
@@ -283,6 +293,7 @@ func (s *Server) handleDomainDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	kept := make([]string, 0, len(cfg.Domains))
@@ -296,18 +307,25 @@ func (s *Server) handleDomainDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	if !found {
 		s.mu.Unlock()
+		s.cfgMu.Unlock()
 		writeJSON(w, 404, map[string]string{"error": "列表里没有这个域名"})
 		return
 	}
 	cfg.Domains = kept
 	delete(cfg.DomainMeta, domain)
-	s.cfg = &cfg
 	s.mu.Unlock()
 
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, 500, map[string]string{"error": "保存失败: " + friendlyErr(err)})
 		return
 	}
+
+	s.mu.Lock()
+	s.cfg = &cfg
+	s.cfgGen++
+	s.mu.Unlock()
+	s.cfgMu.Unlock()
 	note := s.syncRewrites(cfg)
 	s.appendLog("已删除域名 " + domain + "：" + note)
 
@@ -326,11 +344,13 @@ func (s *Server) handleDomainDelete(w http.ResponseWriter, r *http.Request) {
 // 单独一个函数而不是在 handleDomainDelete 里改一行：那里是「按域名删」，这里有
 // 「一个都不剩」，两者对 DomainMeta 的处理不一样（整表置空 vs 删一个键）。
 func (s *Server) clearAllDomains(w http.ResponseWriter) {
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	n := len(cfg.Domains)
 	if n == 0 {
 		s.mu.Unlock()
+		s.cfgMu.Unlock()
 		writeJSON(w, 200, map[string]any{
 			"ok": true, "removed": 0,
 			"note": "列表本来就是空的", "domains": domainRows(cfg),
@@ -341,13 +361,19 @@ func (s *Server) clearAllDomains(w http.ResponseWriter) {
 	// 迟早会有人拿 == nil 去判断「从没配过」。
 	cfg.Domains = []string{}
 	cfg.PruneDomainMeta()
-	s.cfg = &cfg
 	s.mu.Unlock()
 
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, 500, map[string]string{"error": "保存失败: " + friendlyErr(err)})
 		return
 	}
+
+	s.mu.Lock()
+	s.cfg = &cfg
+	s.cfgGen++
+	s.mu.Unlock()
+	s.cfgMu.Unlock()
 	note := s.syncRewrites(cfg)
 	s.appendLog("已清空域名列表（" + strconv.Itoa(n) + " 个）：" + note)
 
@@ -370,6 +396,7 @@ func (s *Server) handleDomainWildcard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.cfgMu.Lock()
 	s.mu.Lock()
 	cfg := s.cfg.Clone()
 	exists := false
@@ -381,6 +408,7 @@ func (s *Server) handleDomainWildcard(w http.ResponseWriter, r *http.Request) {
 	}
 	if !exists {
 		s.mu.Unlock()
+		s.cfgMu.Unlock()
 		writeJSON(w, 404, map[string]string{"error": "列表里没有这个域名"})
 		return
 	}
@@ -390,13 +418,19 @@ func (s *Server) handleDomainWildcard(w http.ResponseWriter, r *http.Request) {
 	meta := cfg.DomainMeta[domain]
 	meta.Wildcard = wildcard
 	cfg.DomainMeta[domain] = meta
-	s.cfg = &cfg
 	s.mu.Unlock()
 
 	if err := cfg.Save(); err != nil {
+		s.cfgMu.Unlock()
 		writeJSON(w, 500, map[string]string{"error": "保存失败: " + friendlyErr(err)})
 		return
 	}
+
+	s.mu.Lock()
+	s.cfg = &cfg
+	s.cfgGen++
+	s.mu.Unlock()
+	s.cfgMu.Unlock()
 	note := s.syncRewrites(cfg)
 	if wildcard {
 		s.appendLog("域名 " + domain + " 改为包含子域（同时写 *." + domain + "）：" + note)

@@ -86,23 +86,49 @@ func RestoreFromUpgradeBackup() string {
 	sort.Sort(sort.Reverse(sort.StringSlice(names)))
 	src := filepath.Join(root, names[0])
 
-	copied := 0
+	if err := os.MkdirAll(dataDir, 0o755); err != nil {
+		return ""
+	}
+	// 先全部复制到数据目录下的隐藏临时目录。任何一个文件复制失败都不发布，
+	// 避免出现「config.json 回来了、ddns.env 没回来」却写恢复标记的半份恢复。
+	tmpDir, err := os.MkdirTemp(dataDir, ".restore-*")
+	if err != nil {
+		return ""
+	}
+	defer os.RemoveAll(tmpDir)
+
+	type stagedFile struct {
+		name string
+		mode os.FileMode
+	}
+	var staged []stagedFile
 	for _, f := range restoreFiles {
 		from := filepath.Join(src, f)
 		if !fileExists(from) {
 			continue
 		}
-		mode := os.FileMode(0o644)
-		if f == "config.json" {
-			// 和 Save() 保持一致：配置文件里有 AdGuard 密码，不该对同机其他用户可读。
-			mode = 0o600
+		mode := restoreFileMode(f)
+		if err := copyFile(from, filepath.Join(tmpDir, f), mode); err != nil {
+			return ""
 		}
-		if err := copyFile(from, filepath.Join(dataDir, f), mode); err == nil {
-			copied++
-		}
+		staged = append(staged, stagedFile{name: f, mode: mode})
 	}
-	if copied == 0 {
+	if len(staged) == 0 {
 		return ""
+	}
+
+	// 非 config.json 先发布，config.json 最后发布。这样中途失败时下次启动
+	// 仍然看不到 config.json，会重新尝试恢复，而不是把半份结果当成成功。
+	for pass := 0; pass < 2; pass++ {
+		for _, sf := range staged {
+			isConfig := sf.name == "config.json"
+			if (pass == 1) != isConfig {
+				continue
+			}
+			if err := os.Rename(filepath.Join(tmpDir, sf.name), filepath.Join(dataDir, sf.name)); err != nil {
+				return ""
+			}
+		}
 	}
 
 	// 标记写失败不算失败：配置已经回来了，红条只是提示。
@@ -112,6 +138,20 @@ func RestoreFromUpgradeBackup() string {
 		0o644,
 	)
 	return src
+}
+
+func restoreFileMode(name string) os.FileMode {
+	switch name {
+	case "config.json":
+		// 与 Save 一致：app 可写、package 组可读，方便升级前备份。
+		return 0o640
+	case "dashboard-password":
+		return 0o600
+	default:
+		// ddns.env 仍保持 0644：飞牛生命周期脚本以另一个用户读写它。
+		// 备份副本本身由 writeSnapshot 收紧到 0600。
+		return 0o644
+	}
 }
 
 // ClearRestoreMarker 在用户主动「保存全部设置」之后调用，表示他已经看过并确认了。

@@ -214,7 +214,17 @@ func main() {
 	}
 	if logFile != nil {
 		// 横幅也抄进日志文件，翻 app.log 时才知道这次跑的是哪个版本、哪个端口。
-		logFile.Line(time.Now().Format("2006/01/02 15:04:05") + " " + strings.Join(banner, "\n"))
+		// 自动生成的密码只给控制台，不写进 0600 的 app.log；否则拿到日志就等于拿到后台。
+		logBanner := banner
+		if passSource == "generated" {
+			logBanner = append([]string(nil), banner...)
+			for i, ln := range logBanner {
+				if strings.Contains(ln, "登录密码:") {
+					logBanner[i] = "  登录密码: [已隐藏；见启动控制台]"
+				}
+			}
+		}
+		logFile.Line(time.Now().Format("2006/01/02 15:04:05") + " " + strings.Join(logBanner, "\n"))
 	}
 
 	done := make(chan struct{})
@@ -351,7 +361,7 @@ func seedFromWizardEnv() {
 		passFile := filepath.Join(configDir, "dashboard-password")
 		cur, _ := os.ReadFile(passFile)
 		if strings.TrimSpace(string(cur)) == "" {
-			if err := os.WriteFile(passFile, []byte(seed), 0o644); err != nil {
+			if err := os.WriteFile(passFile, []byte(seed), 0o600); err != nil {
 				log.Printf("[警告] 安装向导密码未能写入 %s：%v", passFile, err)
 			} else {
 				log.Printf("[信息] 已把安装向导里设的密码写入 %s（%d 位）", passFile, len(seed))
@@ -510,7 +520,7 @@ func resolvePassword(passFile string) (string, string) {
 	if err != nil {
 		log.Fatalf("生成后台密码失败: %v", err)
 	}
-	if err := os.WriteFile(passFile, []byte(v), 0o644); err != nil {
+	if err := os.WriteFile(passFile, []byte(v), 0o600); err != nil {
 		log.Printf("[警告] 初始密码无法保存到 %s：%v", passFile, err)
 		log.Printf("[警告] 当前密码是临时的，重启应用后会变；建议立刻在「应用设置」里设置固定密码")
 	}

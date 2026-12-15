@@ -44,13 +44,15 @@ var snapshotTempPattern = regexp.MustCompile(`^\.tmp-\d{8}-\d{6}(?:-\d+)?-`)
 const snapshotKeep = 3
 
 // snapshotFileMode 决定备份副本的权限。
-// config.json 里有 AdGuard 密码、ddns.env 里有各家 DNS 密钥，不该对同机
-// 其他用户可读；dashboard-password 和标记文件按常规 0644。
+// 备份目录里放的是配置和密钥，不需要给生命周期脚本读取，所以含敏感内容的
+// 文件一律 0600；只有无密钥的标记文件保持 0644。
 func snapshotFileMode(name string) os.FileMode {
-	if name == "config.json" {
+	switch name {
+	case "config.json", "ddns.env", "dashboard-password":
 		return 0o600
+	default:
+		return 0o644
 	}
-	return 0o644
 }
 
 // writeSnapshot 在 config.json 成功落盘之后调用，把现在的 4 个配置文件

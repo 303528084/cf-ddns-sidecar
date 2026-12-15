@@ -56,6 +56,7 @@ func TestSaveWritesBackup(t *testing.T) {
 	}
 
 	// 主文件仍应是最新一版
+	checkPerm(t, "config.json", p, 0o640)
 	main, _ := os.ReadFile(p)
 	var cur Config
 	if err := json.Unmarshal(main, &cur); err != nil {
@@ -184,5 +185,33 @@ func TestEffectiveRecordMode(t *testing.T) {
 		if got != want {
 			t.Errorf("RecordType=%q 应得到 %q，实际 %q", in, want, got)
 		}
+	}
+}
+
+// TestLoadCorruptConfigUsesBak 主文件坏了但 .bak 是好的：必须能起来并挂恢复标志。
+func TestLoadCorruptConfigUsesBak(t *testing.T) {
+	p := setPath(t)
+	saved := Default()
+	saved.Domains = []string{"keep.example.com"}
+	raw, err := json.Marshal(saved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p+backupSuffix, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("{broken"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := Load()
+	if err != nil {
+		t.Fatalf("主文件损坏时应尝试 .bak，实际失败: %v", err)
+	}
+	if len(got.Domains) != 1 || got.Domains[0] != "keep.example.com" {
+		t.Fatalf("应从 .bak 恢复域名，实际 %v", got.Domains)
+	}
+	if !got.RestoredFromBackup || !got.PendingSave {
+		t.Fatalf("应标记为从备份恢复并等待落盘，实际 restored=%v pending=%v", got.RestoredFromBackup, got.PendingSave)
 	}
 }
