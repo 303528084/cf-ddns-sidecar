@@ -111,3 +111,35 @@ func TestOpenCreatesDirMissing(t *testing.T) {
 		t.Fatal("目录不存在时应当返回错误")
 	}
 }
+
+// TestClearRemovesCurrentAndHistory 清除日志必须同时清掉当前文件和 .1 历史，
+// 否则界面上清空了、重启后旧日志又回来了。
+func TestClearRemovesCurrentAndHistory(t *testing.T) {
+	l, p := newLog(t, 64)
+	for i := 0; i < 20; i++ {
+		l.Line(strings.Repeat("x", 20))
+	}
+	if _, err := os.Stat(p + historySuffix); err != nil {
+		t.Fatalf("前置条件失败，日志没有轮转: %v", err)
+	}
+
+	if err := l.Clear(); err != nil {
+		t.Fatalf("Clear 失败: %v", err)
+	}
+	if got := l.Tail(10); len(got) != 0 {
+		t.Fatalf("清除后不该还有日志，实际 %#v", got)
+	}
+	if st, err := os.Stat(p); err != nil {
+		t.Fatalf("清除后当前日志文件应还在: %v", err)
+	} else if st.Size() != 0 {
+		t.Fatalf("清除后当前日志应为空，实际 %d 字节", st.Size())
+	}
+	if _, err := os.Stat(p + historySuffix); !os.IsNotExist(err) {
+		t.Fatalf("清除后 .1 历史应删除，实际 err=%v", err)
+	}
+
+	l.Line("清除后的新日志")
+	if got := l.Tail(10); len(got) != 1 || got[0] != "清除后的新日志" {
+		t.Fatalf("清除后写入应正常，实际 %#v", got)
+	}
+}

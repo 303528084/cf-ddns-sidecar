@@ -235,6 +235,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/login", s.handleLogin)
 	mux.HandleFunc("/api/logout", s.handleLogout)
 	mux.HandleFunc("/api/status", s.auth(s.handleStatus))
+	mux.HandleFunc("/api/logs/clear", s.auth(s.handleClearLogs))
 	mux.HandleFunc("/api/config", s.auth(s.handleConfig))
 	mux.HandleFunc("/api/switch", s.auth(s.handleSwitch))
 	mux.HandleFunc("/api/config/export", s.auth(s.handleExport))
@@ -698,6 +699,27 @@ func writePasswordFile(path, pw string) error {
 }
 
 // ---------- 状态 ----------
+
+// handleClearLogs 清空界面日志和 app.log（含 .1 历史）。
+//
+// 先清文件再清内存：文件清失败时保留界面上的记录并报错，不能只清一半，
+// 让用户以为清干净了、重启后旧日志又回来。
+func (s *Server) handleClearLogs(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if s.logFile != nil {
+		if err := s.logFile.Clear(); err != nil {
+			writeJSON(w, 500, map[string]string{"error": "清除日志失败: " + friendlyErr(err)})
+			return
+		}
+	}
+	s.mu.Lock()
+	s.logs = nil
+	s.mu.Unlock()
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
 
 type statusResp struct {
 	Version      string   `json:"version"`

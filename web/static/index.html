@@ -1366,6 +1366,7 @@
     <span class="live"><i></i>实时</span>
     <div class="grow"></div>
     <button class="btn sm flat" id="btn-copy-log" onclick="event.stopPropagation();copyLogs()">复制全部</button>
+    <button class="btn sm flat" id="btn-clear-log" onclick="event.stopPropagation();clearLogs()">清除</button>
     <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>
   </div>
   <div class="drawer-b">
@@ -1403,7 +1404,8 @@ const PROVIDERS = {
 // 单独抽出来是因为前半句要拼运行时的日志文件名，两处必须一致——否则
 // 「日志插到哪里去了」和「怎么复制」这两句话里总有一句会丢。
 const LOG_HINT_TAIL = "最新的在最上面；点「复制全部」整段带走，也可以直接拖选——" +
-  "拖着选字的时候这里会暂停刷新，免得选到一半文字被换掉。";
+  "拖着选字的时候这里会暂停刷新，免得选到一半文字被换掉。" +
+  "点「清除」会同时清掉界面和 app.log 里的记录。";
 
 // 每个分页的标题和副标题。放在这里而不是写在 HTML 上，
 // 是因为「保存全部设置」按钮和标题栏是共用的，切页时要一起换。
@@ -2662,6 +2664,20 @@ async function copyLogs() {
   if (!text || text === "暂无日志") { toast("还没有日志可复制"); return; }
   const ok = await copyText(text);
   toast(ok ? `已复制 ${logShown.length} 行（顺序与显示一致）` : "复制失败，请直接拖选后按 Ctrl+C");
+}
+
+// clearLogs 清空界面和落盘日志。清除是不可恢复的，先让用户确认。
+async function clearLogs() {
+  if (!confirm("清除运行日志？\n界面上的记录和数据目录里的 app.log、app.log.1 都会删掉，无法恢复。")) return;
+  try {
+    await api("/api/logs/clear", { method: "POST" });
+    logShown = [];
+    logSig = "";
+    $("logs").textContent = "暂无日志";
+    toast("日志已清除");
+  } catch (e) {
+    toast("清除失败：" + e.message);
+  }
 }
 
 // copyText 把一段文字放进剪贴板。
