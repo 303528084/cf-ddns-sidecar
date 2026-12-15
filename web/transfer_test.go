@@ -184,6 +184,7 @@ func fullConfig() config.Config {
 	// 链接里也带一行注释，顺便验注释会不会被拆坏。
 	c.HostsEnabled = true
 	c.HostsSource = "https://hosts.gitcdn.top/hosts.txt\n# 备用源\nhttps://example.com/hosts.txt"
+	c.HostsSyncMinutes = 360
 	// hosts 账本：上一轮写进 AdGuard 的域名 → IP。它决定「源里删掉一个域名之后
 	// 能不能把旧记录清掉」，和 RewrittenDomains 一样必须跟着备份走。
 	c.HostsEntries = map[string]string{"github.com": "140.82.113.4", "raw.githubusercontent.com": "185.199.108.133"}
@@ -224,7 +225,7 @@ func TestBuildBundleCarriesEveryUserSetting(t *testing.T) {
 	for _, k := range []string{
 		"ipv6_probe_url", "ddns_ttl", "ddns_proxied", "ddns_ip_count",
 		"ddns_record_type", "domain_meta", "rewritten_domains",
-		"hosts_enabled", "hosts_source", "hosts_entries",
+		"hosts_enabled", "hosts_source", "hosts_sync_minutes", "hosts_entries",
 		"source_mode", "ipv6_source_mode",
 	} {
 		if _, ok := c[k]; !ok {
@@ -264,6 +265,9 @@ func TestBuildBundleCarriesEveryUserSetting(t *testing.T) {
 	}
 	if got := c["hosts_source"]; got != in.HostsSource {
 		t.Errorf("hosts 源链接没原样带上: %q", got)
+	}
+	if got, _ := c["hosts_sync_minutes"].(float64); got != 360 {
+		t.Errorf("hosts 同步间隔没带上: %v", c["hosts_sync_minutes"])
 	}
 	if got, _ := c["hosts_entries"].(map[string]any); len(got) != 2 {
 		t.Errorf("hosts 账本应带 2 条，实际 %v", c["hosts_entries"])
@@ -345,8 +349,8 @@ func TestImportRestoresEverySetting(t *testing.T) {
 	}
 	// hosts 源：开关 + 链接 + 账本全都要回来。开关丢了会导致 AdGuard 上那几十条
 	// 在下一轮被整份清掉；账本丢了则相反——源里删掉的域名会永远留在 AdGuard 上。
-	if !got.HostsEnabled || got.HostsSource != want.HostsSource {
-		t.Errorf("hosts 源没恢复: enabled=%v source=%q", got.HostsEnabled, got.HostsSource)
+	if !got.HostsEnabled || got.HostsSource != want.HostsSource || got.HostsSyncMinutes != want.HostsSyncMinutes {
+		t.Errorf("hosts 源没恢复: enabled=%v source=%q interval=%d", got.HostsEnabled, got.HostsSource, got.HostsSyncMinutes)
 	}
 	if len(got.HostsEntries) != 2 || got.HostsEntries["github.com"] != "140.82.113.4" {
 		t.Errorf("hosts 账本没恢复: %v", got.HostsEntries)
@@ -440,8 +444,8 @@ func TestImportOldBundleKeepsNewSettings(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("响应解析失败: %s", rec.Body.String())
 	}
-	if len(resp.Kept) != 11 {
-		t.Errorf("应明确列出 11 项「文件里没有、保持原值」，实际 %v", resp.Kept)
+	if len(resp.Kept) != 12 {
+		t.Errorf("应明确列出 12 项「文件里没有、保持原值」，实际 %v", resp.Kept)
 	}
 
 	s.mu.Lock()

@@ -2,10 +2,14 @@ package dns
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/303528084/cf-ddns-sidecar/config"
 )
@@ -127,8 +131,10 @@ func TestReplaceRewritesOnlyTouchesClaimedDomains(t *testing.T) {
 	if len(deletes) != 1 || deletes[0] != "openai.com|1.2.3.4" {
 		t.Fatalf("应只删 openai.com 的旧答案，实际删了 %v", deletes)
 	}
-	// v4 + v6 两条都要补上
-	if len(adds) != 2 || adds[0] != "openai.com|104.16.0.1" || adds[1] != "openai.com|2606:4700::1" {
+	// v4 + v6 两条都要补上。并发写入不保证完成顺序，按集合比较。
+	sort.Strings(adds)
+	wantAdds := []string{"openai.com|104.16.0.1", "openai.com|2606:4700::1"}
+	if len(adds) != 2 || adds[0] != wantAdds[0] || adds[1] != wantAdds[1] {
 		t.Fatalf("应新增 v4 与 v6 各一条，实际 %v", adds)
 	}
 	// keep.example.com 是**认领了但已经写对**的域名，不算「别人的记录」：
@@ -224,5 +230,48 @@ func TestReplaceRewritesEmptyWantTouchesNothing(t *testing.T) {
 	}
 	if len(table) != 1 || stats.Kept != 1 {
 		t.Fatalf("唯一那条别人记录应留着，实际 %v（Kept=%d）", table, stats.Kept)
+	}
+}
+
+// 写请求必须真的并行发出去，否则 hosts 清单大时还是会被一条条 HTTP 往返拖住。
+// 这里不看总耗时，只看服务端同时收到几条 add：串行实现最大并发只能是 1。
+func TestReplaceRewritesWritesConcurrently(t *testing.T) {
+	var inFlight, maxInFlight int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/control/rewrite/list":
+			_, _ = w.Write([]byte("[]"))
+		case "/control/rewrite/add":
+			n := atomic.AddInt32(&inFlight, 1)
+			for {
+				m := atomic.LoadInt32(&maxInFlight)
+				if n <= m || atomic.CompareAndSwapInt32(&maxInFlight, m, n) {
+					break
+				}
+			}
+			time.Sleep(20 * time.Millisecond)
+			atomic.AddInt32(&inFlight, -1)
+			_, _ = w.Write([]byte("{}"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	want := make(map[string]map[string]bool, 20)
+	for i := 0; i < 20; i++ {
+		want[fmt.Sprintf("concurrent-%d.example.com", i)] = map[string]bool{
+			fmt.Sprintf("10.1.0.%d", i+1): true,
+		}
+	}
+	stats, err := clientFor(srv).ReplaceRewrites(want)
+	if err != nil {
+		t.Fatalf("不该失败: %v", err)
+	}
+	if stats.Written != 20 {
+		t.Fatalf("应写入 20 条，实际 %d", stats.Written)
+	}
+	if got := atomic.LoadInt32(&maxInFlight); got < 2 {
+		t.Fatalf("写入应并行发生，服务端观测到的最大并发是 %d", got)
 	}
 }

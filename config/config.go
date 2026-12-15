@@ -188,6 +188,9 @@ type Config struct {
 	// HostsSource 是 hosts 列表来源，**一行一个链接**（和 IPv6ProbeURL 同构，
 	// 连校验函数都是同一个）。空 = 没配来源。
 	HostsSource string `json:"hosts_source,omitempty"`
+	// HostsSyncMinutes 是 hosts 源的独立同步间隔（分钟）。0 表示跟随每轮测速，
+	// 保留升级前的行为；大于 0 时由独立定时器只同步 hosts，不再跟着测速重复拉取。
+	HostsSyncMinutes int `json:"hosts_sync_minutes,omitempty"`
 	// HostsEntries 是上一次成功拉取并解析出来的「域名 → IP」，一身两职，都得持久化：
 	// 拉取失败时兜底（否则网络抖一下几十条重写全删、下轮再全加回来）；以及当「上一轮
 	// 我认领了哪些域名」的账本（某域名从源里消失后只有它还记得，下次同步才能清掉旧记录）。
@@ -325,6 +328,12 @@ func Load() (*Config, error) {
 	if c.Speed.IntervalMinutes < 0 {
 		c.Speed.IntervalMinutes = 0
 	}
+	if c.HostsSyncMinutes < 0 {
+		c.HostsSyncMinutes = 0
+	}
+	if c.HostsSyncMinutes > 43200 {
+		c.HostsSyncMinutes = 43200
+	}
 	if c.Speed.TopN <= 0 {
 		c.Speed.TopN = 5
 	}
@@ -382,23 +391,15 @@ func NormalizeDomain(s string) string {
 // 一行一个，空行和 # 注释跳过，顺序保持原样（先填的先拉，日志按这个顺序报错）。
 // 抽成方法是为了「用户到底填没填」只有一个判据，各处分头 split 迟早会出现
 // 「这里认为填了、那里认为没填」的分歧。
-func (c *Config) IPv6SourceURLs() []string {
-	var out []string
-	for _, line := range strings.Split(c.IPv6ProbeURL, "\n") {
-		t := strings.TrimSpace(line)
-		if t == "" || strings.HasPrefix(t, "#") {
-			continue
-		}
-		out = append(out, t)
-	}
-	return out
-}
+func (c *Config) IPv6SourceURLs() []string { return splitSourceURLs(c.IPv6ProbeURL) }
 
 // HostsSourceURLs 和 IPv6SourceURLs 同一套规矩，单独一个方法是为了两处能各改各的：
 // 哪天 hosts 那栏允许「只填域名不要协议」之类的例外，改这里不会连带改掉 v6 的解析。
-func (c *Config) HostsSourceURLs() []string {
+func (c *Config) HostsSourceURLs() []string { return splitSourceURLs(c.HostsSource) }
+
+func splitSourceURLs(s string) []string {
 	var out []string
-	for _, line := range strings.Split(c.HostsSource, "\n") {
+	for _, line := range strings.Split(s, "\n") {
 		t := strings.TrimSpace(line)
 		if t == "" || strings.HasPrefix(t, "#") {
 			continue

@@ -75,10 +75,11 @@ type bundleConfig struct {
 	// 清空是合法操作，得和「老文件里没这个字段」分开。
 	IPv6ProbeURL *string `json:"ipv6_probe_url,omitempty"`
 	// hosts 源那一块（GitHub hosts 清单写进 AdGuard 重写）。
-	// 两个都用指针，理由同上：「关掉」和「没这一项」必须分开，否则从一份老
-	// 文件恢复会把用户打开的开关静默关掉。
-	HostsEnabled *bool   `json:"hosts_enabled,omitempty"`
-	HostsSource  *string `json:"hosts_source,omitempty"`
+	// 几项都用指针，理由同上：「关掉 / 0」和「没这一项」必须分开，否则从一份老
+	// 文件恢复会把用户打开的开关、设过的间隔静默改掉。
+	HostsEnabled     *bool   `json:"hosts_enabled,omitempty"`
+	HostsSource      *string `json:"hosts_source,omitempty"`
+	HostsSyncMinutes *int    `json:"hosts_sync_minutes,omitempty"`
 	// HostsEntries 是 hosts 那一块的账本（域名 → 上一轮写进去的 IP）。
 	//
 	// 和 RewrittenDomains 一样属于「严格说是运行状态、但不带就会留下残骸」：
@@ -171,6 +172,7 @@ func buildBundle(cfg config.Config, creds map[string]string, ver string, now tim
 	v6Mode := cfg.EffectiveIPv6SourceMode()
 	hostsOn := cfg.HostsEnabled
 	hostsSrc := cfg.HostsSource
+	hostsSync := cfg.HostsSyncMinutes
 
 	// hosts 账本同样要拷一份：导出期间一轮测速跑完会整段替换它，直接引用
 	// 那张表就可能导出成一半旧一半新。
@@ -204,6 +206,7 @@ func buildBundle(cfg config.Config, creds map[string]string, ver string, now tim
 			IPv6SourceMode:   &v6Mode,
 			HostsEnabled:     &hostsOn,
 			HostsSource:      &hostsSrc,
+			HostsSyncMinutes: &hostsSync,
 			HostsEntries:     hostsBook,
 			DDNSEnabled:      cfg.DDNS.Enabled,
 			DDNSProvider:     cfg.DDNS.Provider,
@@ -385,6 +388,13 @@ func parseBundle(raw []byte) (bundle, []string, error) {
 			b.Config.HostsSource = &joined
 		}
 	}
+	if b.Config.HostsSyncMinutes != nil {
+		if v := *b.Config.HostsSyncMinutes; v < 0 || v > 43200 {
+			warns = append(warns, "hosts 同步间隔超出 0~43200 分钟，这一项已忽略（保持当前设置）")
+			b.Config.HostsSyncMinutes = nil
+		}
+	}
+
 	// hosts 账本：域名归一化，IP 必须真能解析。
 	//
 	// 这里的校验比对 RewrittenDomains 更硬一点是必要的：账本里的 IP 会被原样
@@ -575,6 +585,10 @@ func (s *Server) handleImport(w http.ResponseWriter, r *http.Request) {
 		cfg.HostsSource = *b.Config.HostsSource
 	}
 	note("GitHub hosts 源链接", b.Config.HostsSource != nil)
+	if b.Config.HostsSyncMinutes != nil {
+		cfg.HostsSyncMinutes = *b.Config.HostsSyncMinutes
+	}
+	note("GitHub hosts 同步间隔", b.Config.HostsSyncMinutes != nil)
 	// 账本同 RewrittenDomains：不进 restored / kept（它不是用户设的项），
 	// 但文件里有就得用，否则换机恢复之后，源里已经没有的那些域名会在
 	// AdGuard 上留下永久残留。文件里没有（老备份）就保持当前值。

@@ -1,0 +1,77 @@
+name: Native Engine Preview Image
+
+# 只服务 feat/native-engine 分支：构建 amd64 + arm64 预览镜像并推 DockerHub。
+#
+# 和 release.yml 的区别：这里不创建 GitHub Release、不打包 FPK、不碰 :latest，
+# 只推两个预览标签，方便在真机上拉下来试：
+#   <DOCKERHUB_USERNAME>/cf-ddns-sidecar:native-engine   （跟着分支走）
+#   <DOCKERHUB_USERNAME>/cf-ddns-sidecar:native-<sha>    （固定到某次提交）
+on:
+  push:
+    branches: ["feat/native-engine"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/cf-ddns-sidecar
+
+concurrency:
+  group: native-engine-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 计算标签
+        id: meta
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "version=native-${SHA}" >> "$GITHUB_OUTPUT"
+          echo "本次镜像: native-engine / native-${SHA}"
+
+      - name: 设置 Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 登录 DockerHub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 构建并推送预览镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+          tags: |
+            ${{ env.IMAGE_NAME }}:native-engine
+            ${{ env.IMAGE_NAME }}:native-${{ steps.meta.outputs.sha }}
+          labels: |
+            org.opencontainers.image.title=cf-ddns-sidecar (native engine preview)
+            org.opencontainers.image.description=Native Go speed-test engine preview build
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 输出拉取命令
+        run: |
+          {
+            echo "### 预览镜像已推送"
+            echo
+            echo '```'
+            echo "docker pull ${{ env.IMAGE_NAME }}:native-engine"
+            echo "docker pull ${{ env.IMAGE_NAME }}:native-${{ steps.meta.outputs.sha }}"
+            echo '```'
+            echo
+            echo "镜像内默认已启用原生 Go 引擎；回退旧 Python 引擎加 \`-e CFDDNS_SPEED_ENGINE=python\`。"
+          } >> "$GITHUB_STEP_SUMMARY"

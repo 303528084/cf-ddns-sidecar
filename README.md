@@ -13,6 +13,19 @@
 | DDNS | 把最优 IP 写进自有域名的 A 记录，支持 Cloudflare / 阿里云 / 腾讯云 DNSPod / 华为云 |
 | 出问题看得见 | 实时运行日志；最近 20 轮测速的时间、最快 IP、耗时与成败，点一行看当时的节点；「测试密钥」只读校验不动你的解析；「立即更新一次」不用等下一个周期 |
 
+## 测速引擎
+
+默认使用内置的 Go 引擎（`engine/native.go`），一轮 600 个候选通常 **3~5 秒**：
+
+1. 并发 TCP 连 443，筛掉连不上的；
+2. 对连得上的做 HTTPS 首字节 + 抖动采样，同时从 `/cdn-cgi/trace` 读回真实机房（colo）；
+3. 按延迟/抖动选 5~8 个决赛节点，每个节点真实下载 **8MB**，量整段正文的平均速度——第一个请求包含 TCP 慢启动，最接近用户真实下载一个 8MB 文件的体验，也和 curl 独立测出的速度一致（真机对比误差 4%）；
+4. 按「带宽为主，延迟、抖动、成功率做惩罚」排序，同一 IP 的历史成绩用 65/35 平滑，单次抖动不会让排名来回跳。
+
+每轮真实下载约 **40~64MB**（5~8 个决赛节点 × 8MB）。旧 Python 引擎每轮约 100MB，但 100 个候选分 3 个并发互相抢带宽，自报速度会低估 5~10 倍（实测 66Mbps vs curl 718Mbps）。
+
+需要对照或排障时可以回退到原来的 Python 引擎：给容器加环境变量 `CFDDNS_SPEED_ENGINE=python`，默认是 `native`。
+
 ## 安装
 
 1. 到 [Releases](../../releases) 下载 `cf-ddns-sidecar-<版本>.fpk`；
@@ -74,7 +87,7 @@
 用到的第三方项目：
 
 - [neon9809/cf-dns-select](https://github.com/neon9809/cf-dns-select)（GPL-3.0，AdGuard Home 写入能力），原始许可证见 `LICENSE.UPSTREAM`；
-- [xinyitang3/cfnb](https://github.com/xinyitang3/cfnb)（MIT，测速引擎），见 `third_party/cfnb/LICENSE`；
+- [xinyitang3/cfnb](https://github.com/xinyitang3/cfnb)（MIT，可回退的 Python 测速引擎，`CFDDNS_SPEED_ENGINE=python`），见 `third_party/cfnb/LICENSE`；
 - 测速思路参考 [XIU2/CloudflareSpeedTest](https://github.com/XIU2/CloudflareSpeedTest)，DDNS 签名参考 [jeessy2/ddns-go](https://github.com/jeessy2/ddns-go)（MIT）。
 
 > 本工具仅供个人学习与家庭内使用，请遵守各服务商 API 条款与相关法律法规。

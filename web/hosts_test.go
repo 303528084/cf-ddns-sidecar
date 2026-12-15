@@ -15,7 +15,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/303528084/cf-ddns-sidecar/config"
 )
@@ -395,5 +397,40 @@ func TestEnableHostsNowWritesImmediately(t *testing.T) {
 	}
 	if s.cfg.HostsSyncedAt == "" {
 		t.Error("HostsSyncedAt 应该写上，卡片要显示「上次同步」")
+	}
+}
+
+// 链接并发下载后，先填的清单仍然必须优先。这里故意让第一条最慢：
+// 如果实现按「谁先下载完谁先合并」，结果会被第二条盖住。
+func TestFetchHostsParallelKeepsInputPriority(t *testing.T) {
+	var inFlight, maxInFlight int32
+	handler := func(body string, delay time.Duration) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			n := atomic.AddInt32(&inFlight, 1)
+			for {
+				m := atomic.LoadInt32(&maxInFlight)
+				if n <= m || atomic.CompareAndSwapInt32(&maxInFlight, m, n) {
+					break
+				}
+			}
+			time.Sleep(delay)
+			atomic.AddInt32(&inFlight, -1)
+			_, _ = w.Write([]byte(body))
+		}
+	}
+	first := httptest.NewServer(handler("140.82.113.4 github.com\n", 50*time.Millisecond))
+	defer first.Close()
+	second := httptest.NewServer(handler("1.2.3.4 github.com\n", 5*time.Millisecond))
+	defer second.Close()
+
+	res, err := fetchHosts(context.Background(), []string{first.URL, second.URL})
+	if err != nil {
+		t.Fatalf("两个链接都可用，不该失败: %v", err)
+	}
+	if got := res.entries["github.com"]; got != "140.82.113.4" {
+		t.Fatalf("先填的链接应优先，实际用了 %s", got)
+	}
+	if got := atomic.LoadInt32(&maxInFlight); got < 2 {
+		t.Fatalf("链接应并发下载，服务端观测到的最大并发是 %d", got)
 	}
 }

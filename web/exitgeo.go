@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/303528084/cf-ddns-sidecar/engine"
 )
 
 // 这一组做的是「这些 IP 的真实出口在哪儿」。
@@ -253,6 +255,52 @@ func countryCode(colo string) string {
 // 探不到的 IP 不会出现在返回的 map 里，查不到就说查不到，不编。
 func (s *Server) logExitCountries(ctx context.Context, ips []string) map[string]string {
 	return s.logExitColos(ctx, ips, "")
+}
+
+// colosFromResult 把引擎结果里已经带回来的机房代码抽出来。
+//
+// 原生引擎在 HTTPS 校验阶段读的是同一个 IP、同一条连接上的 /cdn-cgi/trace，
+// 拿到的 colo 和后面单独探测完全等价，所以能省掉一整轮请求（10~20 秒）。
+// Python 引擎的 Node 没有 Colo 字段，这里返回空 map，调用方会自动退回探测。
+func colosFromResult(res *engine.Result) map[string]string {
+	if res == nil {
+		return nil
+	}
+	out := make(map[string]string, len(res.Nodes))
+	for _, n := range res.Nodes {
+		if n.IP != "" && n.Colo != "" {
+			out[n.IP] = n.Colo
+		}
+	}
+	return out
+}
+
+// logExitColosWithKnown 优先使用引擎已经带回来的 colo；只有缺失时才探测。
+//
+// 日志格式必须和 logExitColos 完全一致（编号、中文、结论句），因为界面上的
+// 表格就是按「第 N 条」和这行日志对号的。全部已知时一条请求都不发。
+func (s *Server) logExitColosWithKnown(ctx context.Context, ips []string, known map[string]string, tag string) map[string]string {
+	n, _ := exitProbePlan(len(ips))
+	if n == 0 {
+		return map[string]string{}
+	}
+	head := ips[:n]
+	for _, ip := range head {
+		if known[ip] == "" {
+			return s.logExitColos(ctx, ips, tag)
+		}
+	}
+	if len(ips) > n {
+		s.appendLog(tag + fmt.Sprintf("机房位置只探前 %d 个（共 %d 个结果），其余显示位置未知", n, len(ips)))
+	}
+	results := make([]string, n)
+	out := make(map[string]string, n)
+	for i, ip := range head {
+		results[i] = fmt.Sprintf("%d. %s→%s", i+1, ip, exitInfo(known[ip]))
+		out[ip] = known[ip]
+	}
+	s.appendLog(tag + "各节点实际出口（对应上面同样序号那一条）：" + strings.Join(results, "、"))
+	return out
 }
 
 // logExitColos 是 logExitCountries 的带标签版本：tag 会插在日志开头。

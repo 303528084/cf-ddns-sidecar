@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/303528084/cf-ddns-sidecar/config"
@@ -189,6 +190,80 @@ func (c *adguardClient) removeRewrite(e agRewrite) error {
 // 那条会被我们删掉，AdGuard 的重写记录里没有「谁写的」这个字段，只能按
 // 「域名归谁管」划分地盘。域名一旦被本工具接管，它的重写就由本工具全权负责，
 // 界面上要说明白，不能只留在代码注释里。
+
+// rewriteWorkers 是同时发往 AdGuard 的写请求上限。AdGuard 是本机服务，
+// 一条一条发在 hosts 清单较大时会把同步拖成几十秒；8 路足够快，也不会把
+// 本机 AdGuard 打满。
+const rewriteWorkers = 8
+
+// runRewriteTasks 并发执行写操作，返回成功的条数。
+//
+// 第一条错误出现后不再派新任务；已经发出去的请求会跑完，统计只算真正成功的
+// 那些。这样失败时仍然保留原来的「部分写入」语义，但不会因为第一条失败就
+// 让后面几百条都没机会尝试。
+func runRewriteTasks(tasks []func() error) (int, error) {
+	if len(tasks) == 0 {
+		return 0, nil
+	}
+	workers := rewriteWorkers
+	if workers > len(tasks) {
+		workers = len(tasks)
+	}
+
+	jobs := make(chan func() error)
+	stop := make(chan struct{})
+	var stopOnce sync.Once
+	var mu sync.Mutex
+	var firstErr error
+	done := 0
+
+	fail := func(err error) {
+		mu.Lock()
+		if firstErr == nil {
+			firstErr = err
+		}
+		mu.Unlock()
+		stopOnce.Do(func() { close(stop) })
+	}
+
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for {
+				select {
+				case <-stop:
+					return
+				case task, ok := <-jobs:
+					if !ok {
+						return
+					}
+					if err := task(); err != nil {
+						fail(err)
+						return
+					}
+					mu.Lock()
+					done++
+					mu.Unlock()
+				}
+			}
+		}()
+	}
+
+schedule:
+	for _, task := range tasks {
+		select {
+		case jobs <- task:
+		case <-stop:
+			break schedule
+		}
+	}
+	close(jobs)
+	wg.Wait()
+	return done, firstErr
+}
+
 func (c *adguardClient) ReplaceRewrites(want map[string]map[string]bool) (SyncStats, error) {
 	var stats SyncStats
 
@@ -217,6 +292,8 @@ func (c *adguardClient) ReplaceRewrites(want map[string]map[string]bool) (SyncSt
 	}
 
 	// 1) 删：归本工具管、但答案不在期望集合里（或已停用）的记录。
+	// 任务顺序保持原来的 list 顺序；实际完成顺序由 AdGuard 响应决定。
+	var removals []func() error
 	for _, ent := range list {
 		allowed, managed := want[ent.Domain]
 		if !managed {
@@ -225,18 +302,22 @@ func (c *adguardClient) ReplaceRewrites(want map[string]map[string]bool) (SyncSt
 		if ent.Enabled && allowed[ent.Answer] {
 			continue // 已经对了，不删了再加，省一次写操作
 		}
-		if err := c.removeRewrite(ent); err != nil {
-			return stats, fmt.Errorf("删除重写规则失败 (%s -> %s): %w", ent.Domain, ent.Answer, err)
-		}
-		stats.Removed++
+		ent := ent
+		removals = append(removals, func() error { return c.removeRewrite(ent) })
+	}
+	removed, err := runRewriteTasks(removals)
+	stats.Removed += removed
+	if err != nil {
+		return stats, err
 	}
 
-	// 2) 加：want 里有、表里还没有的（排序保证顺序确定，重复跑和日志都稳定）
+	// 2) 加：want 里有、表里还没有的（排序保证任务顺序确定；并发完成顺序不保证）
 	domains := make([]string, 0, len(want))
 	for d := range want {
 		domains = append(domains, d)
 	}
 	sort.Strings(domains)
+	var additions []func() error
 	for _, d := range domains {
 		answers := make([]string, 0, len(want[d]))
 		for a := range want[d] {
@@ -247,11 +328,11 @@ func (c *adguardClient) ReplaceRewrites(want map[string]map[string]bool) (SyncSt
 			if have[d][a] {
 				continue
 			}
-			if err := c.addRewrite(d, a); err != nil {
-				return stats, err
-			}
-			stats.Written++
+			domain, answer := d, a
+			additions = append(additions, func() error { return c.addRewrite(domain, answer) })
 		}
 	}
-	return stats, nil
+	written, err := runRewriteTasks(additions)
+	stats.Written += written
+	return stats, err
 }

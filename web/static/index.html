@@ -1112,17 +1112,23 @@
       </div>
 
       <div class="card">
-        <div class="card-h"><h2>GitHub hosts 源</h2><span class="sub">每轮跟着测速同步</span></div>
+        <div class="card-h"><h2>GitHub hosts 源</h2><span class="sub">可单独定时同步</span></div>
         <div class="card-b">
           <div class="field switch">
             <input type="checkbox" class="tgl" id="hs-enabled" onchange="onToggle('hosts_enabled',this.checked,this)">
-            <label for="hs-enabled">启用（打开即同步一次，之后跟着每轮测速）</label>
+            <label for="hs-enabled">启用（打开即同步一次，之后按下面的间隔同步）</label>
           </div>
           <div class="field">
             <label>hosts 列表链接</label>
             <textarea id="hs-src" rows="2" placeholder="https://hosts.gitcdn.top/hosts.txt"></textarea>
             <div class="hint">一行一个链接，要填 hosts.txt 本身（填项目首页会提示「返回的是网页」）。
               和「要加速的域名」撞车时用测速出来的 IP；0.0.0.0、127.0.0.1 这类拦截条目跳过。</div>
+          </div>
+          <div class="field">
+            <label>同步间隔（分钟）</label>
+            <input type="number" id="hs-interval" min="0" max="43200" step="1" placeholder="0">
+            <div class="hint">0 = 跟着每轮测速；填 360 就是每 6 小时单独同步一次，不再跟测速重复拉取。
+              最多 43200 分钟（30 天）。</div>
           </div>
           <div class="hint" id="hs-state"></div>
         </div>
@@ -1366,6 +1372,7 @@
     <span class="live"><i></i>实时</span>
     <div class="grow"></div>
     <button class="btn sm flat" id="btn-copy-log" onclick="event.stopPropagation();copyLogs()">复制全部</button>
+    <button class="btn sm flat" id="btn-clear-log" onclick="event.stopPropagation();clearLogs()">清除</button>
     <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>
   </div>
   <div class="drawer-b">
@@ -1403,7 +1410,8 @@ const PROVIDERS = {
 // 单独抽出来是因为前半句要拼运行时的日志文件名，两处必须一致——否则
 // 「日志插到哪里去了」和「怎么复制」这两句话里总有一句会丢。
 const LOG_HINT_TAIL = "最新的在最上面；点「复制全部」整段带走，也可以直接拖选——" +
-  "拖着选字的时候这里会暂停刷新，免得选到一半文字被换掉。";
+  "拖着选字的时候这里会暂停刷新，免得选到一半文字被换掉。" +
+  "点「清除」会同时清掉界面和 app.log 里的记录。";
 
 // 每个分页的标题和副标题。放在这里而不是写在 HTML 上，
 // 是因为「保存全部设置」按钮和标题栏是共用的，切页时要一起换。
@@ -1929,6 +1937,7 @@ async function loadConfig() {
   // hosts 源那一块（独立设置，和上面的域名/测速都不共用）
   $("hs-enabled").checked = !!c.hosts_enabled;
   $("hs-src").value = c.hosts_source || "";
+  $("hs-interval").value = c.hosts_sync_minutes || 0;
   renderHostsState(c);
   renderAdvanced(c);
   $("dd-enabled").checked = !!c.ddns_enabled;
@@ -1956,14 +1965,19 @@ async function loadConfig() {
 function renderHostsState(c) {
   const el = $("hs-state");
   const n = c.hosts_entry_count || 0;
+  const every = c.hosts_sync_minutes || 0;
+  let sched = every > 0 ? "每 " + every + " 分钟单独同步一次" : "跟着每轮测速同步";
+  if (every > 0 && c.hosts_next_run_at) sched += "，下次 " + c.hosts_next_run_at;
   if (!n) {
     el.textContent = c.hosts_enabled
-      ? "还没同步过。下一轮测速（或点「立即测速」）时会拉一次。"
+      ? "还没同步过。" + (every > 0 && c.hosts_next_run_at
+          ? "下次 " + c.hosts_next_run_at + " 会拉一次。"
+          : "下一轮测速（或点「立即测速」）时会拉一次。")
       : "";
     return;
   }
   el.textContent = "上次同步：" + (c.hosts_synced_at || "时间未知") +
-    "，已写进 AdGuard " + n + " 条。";
+    "，已写进 AdGuard " + n + " 条；" + sched + "。";
 }
 
 // ---------- 高级设置（引擎参数） ----------
@@ -2364,6 +2378,8 @@ async function loadStatus() {
   // 开发构建的版本号就是 "dev"，拼上 v 会变成「vdev」这种四不像。
   $("ver").textContent = !s.version ? "" : (s.version === "dev" ? "开发版" : "v" + s.version);
   renderBanners(s);
+  // hosts 卡片也靠状态轮询刷新「下次同步」，不能只在打开设置页时拉一次配置。
+  renderHostsState(s);
   // 节点列表先算出来：下面四张卡里「最优节点」的那几项都从它取，
   // 保证卡片和表格说的是同一件事（两处各算一次迟早会打架）。
   const nodes = renderIPList(s);
@@ -2662,6 +2678,20 @@ async function copyLogs() {
   if (!text || text === "暂无日志") { toast("还没有日志可复制"); return; }
   const ok = await copyText(text);
   toast(ok ? `已复制 ${logShown.length} 行（顺序与显示一致）` : "复制失败，请直接拖选后按 Ctrl+C");
+}
+
+// clearLogs 清空界面和落盘日志。清除是不可恢复的，先让用户确认。
+async function clearLogs() {
+  if (!confirm("清除运行日志？\n界面上的记录和数据目录里的 app.log、app.log.1 都会删掉，无法恢复。")) return;
+  try {
+    await api("/api/logs/clear", { method: "POST" });
+    logShown = [];
+    logSig = "";
+    $("logs").textContent = "暂无日志";
+    toast("日志已清除");
+  } catch (e) {
+    toast("清除失败：" + e.message);
+  }
 }
 
 // copyText 把一段文字放进剪贴板。
@@ -3192,6 +3222,7 @@ async function saveAll() {
         // 空串」意思不一样，后者是用户主动清空，得真的清掉。
         hosts_enabled: $("hs-enabled").checked,
         hosts_source: $("hs-src").value,
+        hosts_sync_minutes: parseInt($("hs-interval").value || "0", 10) || 0,
         ddns_enabled: $("dd-enabled").checked,
         ddns_provider: $("dd-provider").value,
         ddns_domain: $("dd-domain").value.trim(),

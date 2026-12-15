@@ -135,13 +135,51 @@ func UpdateEnvFile(path string, kv map[string]string) error {
 		b.WriteString(k + "=" + sanitizeEnvValue(kv[k]) + "\n")
 	}
 
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	// 0644 而不是 0600：这个文件有两个不同用户在读写。程序以 app 用户跑，
+	// 默认 0644 而不是 0600：这个文件有两个不同用户在读写。程序以 app 用户跑，
 	// 飞牛生命周期脚本以 docker-<appname> 用户跑；用 0600 的话脚本读不到内容，
 	// 它的 set_kv 会「读了个空」然后把整个文件重写成只剩它要写的那一项。
-	return os.WriteFile(path, []byte(b.String()), 0o644)
+	// 已经存在的文件按原权限写回，避免一次保存把用户收紧过的权限放宽。
+	mode := os.FileMode(0o644)
+	if st, err := os.Stat(path); err == nil {
+		mode = st.Mode().Perm()
+	}
+
+	// 先写同目录临时文件再整体替换：写到一半断电/磁盘满时，旧 ddns.env
+	// 仍然完整可读，不会留下半截文件把密钥一起弄丢。
+	tmp, err := os.CreateTemp(dir, ".ddns-env-*")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	defer os.Remove(name)
+
+	if _, err := tmp.WriteString(b.String()); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Chmod(name, mode); err != nil {
+		return err
+	}
+	if err := renameFile(name, path); err != nil {
+		return err
+	}
+	// 目录项也落盘，掉电后新文件名才更稳。失败不影响已经写好的内容。
+	if d, err := os.Open(dir); err == nil {
+		_ = d.Sync()
+		_ = d.Close()
+	}
+	return nil
 }
 
 func hasKey(m map[string]string, k string) bool {

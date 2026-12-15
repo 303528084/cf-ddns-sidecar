@@ -76,33 +76,33 @@ func countryFilterFrom(cfg config.Config) countryFilter {
 	ov := cfg.Speed.EngineOverrides
 
 	// 白名单：前置白名单 → 输出白名单（后者在前者的基础上再收窄）
-	if switchOn(ov, "FILTER_COUNTRIES_ENABLED") {
-		if l := countryList(effectiveValue(ov, "ALLOWED_COUNTRIES")); len(l) > 0 {
-			f.Allow = allowMerge(f.Allow, l)
-			f.Why = append(f.Why, "前置白名单「"+strings.Join(l, "/")+"」")
-		}
-	}
-	if switchOn(ov, "OUTPUT_FILTER_COUNTRIES_ENABLED") {
-		if l := countryList(effectiveValue(ov, "OUTPUT_ALLOWED_COUNTRIES")); len(l) > 0 {
-			f.Allow = allowMerge(f.Allow, l)
-			f.Why = append(f.Why, "输出白名单「"+strings.Join(l, "/")+"」")
-		}
-	}
+	f.addAllow(ov, "FILTER_COUNTRIES_ENABLED", "ALLOWED_COUNTRIES", "前置白名单")
+	f.addAllow(ov, "OUTPUT_FILTER_COUNTRIES_ENABLED", "OUTPUT_ALLOWED_COUNTRIES", "输出白名单")
 
 	// 黑名单：前置黑名单 + DNS 黑名单，合并成一份「不要」
-	if switchOn(ov, "FILTER_BLOCKED_COUNTRIES_ENABLED") {
-		if l := countryList(effectiveValue(ov, "BLOCKED_COUNTRIES")); len(l) > 0 {
-			f.Deny = denyMerge(f.Deny, l)
-			f.Why = append(f.Why, "DNS 黑名单「"+strings.Join(l, "/")+"」")
-		}
-	}
-	if switchOn(ov, "PRE_FILTER_BLOCKED_ENABLED") {
-		if l := countryList(effectiveValue(ov, "PRE_FILTER_BLOCKED_COUNTRIES")); len(l) > 0 {
-			f.Deny = denyMerge(f.Deny, l)
-			f.Why = append(f.Why, "前置黑名单「"+strings.Join(l, "/")+"」")
-		}
-	}
+	f.addDeny(ov, "FILTER_BLOCKED_COUNTRIES_ENABLED", "BLOCKED_COUNTRIES", "DNS 黑名单")
+	f.addDeny(ov, "PRE_FILTER_BLOCKED_ENABLED", "PRE_FILTER_BLOCKED_COUNTRIES", "前置黑名单")
 	return f
+}
+
+func (f *countryFilter) addAllow(ov map[string]any, switchKey, listKey, label string) {
+	if !switchOn(ov, switchKey) {
+		return
+	}
+	if l := countryList(effectiveValue(ov, listKey)); len(l) > 0 {
+		f.Allow = allowMerge(f.Allow, l)
+		f.Why = append(f.Why, label+"「"+strings.Join(l, "/")+"」")
+	}
+}
+
+func (f *countryFilter) addDeny(ov map[string]any, switchKey, listKey, label string) {
+	if !switchOn(ov, switchKey) {
+		return
+	}
+	if l := countryList(effectiveValue(ov, listKey)); len(l) > 0 {
+		f.Deny = denyMerge(f.Deny, l)
+		f.Why = append(f.Why, label+"「"+strings.Join(l, "/")+"」")
+	}
 }
 
 // allowMerge 把一份白名单并进来：第一份就是它本身，之后取交集。

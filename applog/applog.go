@@ -143,6 +143,33 @@ func (l *Log) Tail(n int) []string {
 	return out
 }
 
+// Clear 清空当前日志并删除轮转历史，之后写入会从空文件继续。
+//
+// 先关掉句柄再截断，避免继续往旧 inode 写；任何一步失败都返回错误，
+// 但句柄仍会尝试重新打开，清日志失败不能让后续日志从此消失。
+func (l *Log) Clear() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	if l.f != nil {
+		_ = l.f.Close()
+		l.f = nil
+	}
+
+	var firstErr error
+	if err := os.Remove(l.path + historySuffix); err != nil && !os.IsNotExist(err) {
+		firstErr = err
+	}
+	if err := os.Truncate(l.path, 0); err != nil && !os.IsNotExist(err) && firstErr == nil {
+		firstErr = err
+	}
+	l.size = 0
+	if err := l.reopen(); err != nil && firstErr == nil {
+		firstErr = err
+	}
+	return firstErr
+}
+
 // Close 关闭文件句柄。之后仍可 Write（会重新打开）。
 func (l *Log) Close() error {
 	l.mu.Lock()

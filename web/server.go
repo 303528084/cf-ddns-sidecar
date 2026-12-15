@@ -81,11 +81,16 @@ func (a Auth) Current() string {
 type Server struct {
 	configPath string
 	enginePath string
-	workDir    string
-	pass       Auth
-	selfURL    string // 本机地址，用于给测速引擎提供本地候选列表
-	throttle   *loginThrottle
-	logFile    *applog.Log // 落盘的运行日志（可为 nil，表示只在内存里记）
+	// speedEngine 是测速引擎的选择：空/"python" = 旧的 cfnb Python 脚本，
+	// "native" = 内置的 Go 高速引擎（见 engine/native.go）。默认保持 Python，
+	// 这样所有现有测试（把 enginePath 指向坏路径来验证失败重试）行为不变；
+	// 生产入口 main.go 会显式切到 native，可用 CFDDNS_SPEED_ENGINE=python 回退。
+	speedEngine string
+	workDir     string
+	pass        Auth
+	selfURL     string // 本机地址，用于给测速引擎提供本地候选列表
+	throttle    *loginThrottle
+	logFile     *applog.Log // 落盘的运行日志（可为 nil，表示只在内存里记）
 
 	mu      sync.Mutex
 	cfg     *config.Config
@@ -99,8 +104,10 @@ type Server struct {
 	// 以前后台只能看到「上次测速时间」，看不出「它到底还活着吗、还是每小时
 	// 都在失败」，这两样才是判断「要不要管它」的依据。
 	nextRunAt time.Time
-	lastOK    bool
-	failCount int
+	// hostsNextRunAt 是 hosts 源独立同步的下一次时刻；间隔为 0（跟随测速）时为零值。
+	hostsNextRunAt time.Time
+	lastOK         bool
+	failCount      int
 	// lastDurSec 是上一次测速实际花了几秒。
 	// 界面用它回答「跑一轮要多久」，用户点完「立即测速」最想知道的就是
 	// 「还要等多久」，而这是唯一能给他一个具体数字的依据（同一台机器、
@@ -123,6 +130,9 @@ type Server struct {
 	// 没有它的话，用户把间隔从 60 分钟改成 10 分钟，调度器还按旧的 60 分钟
 	// 睡在那儿，界面上「下次测速」也要等它醒过来才更新，最长能差一小时。
 	schedWake chan struct{}
+	// hostsWake 单独一条：测速定时器和 hosts 定时器都要被配置变更叫醒，
+	// 一个 channel 只能有一个接收者，共用一个会漏掉另一边。
+	hostsWake chan struct{}
 
 	// candText 非空时，/api/candidates 直接返回这一段。用于「来源里有链接」的情形：
 	// 链接必须在开跑前下载解析一次，不能等引擎来请求时再下，引擎会重试、也可能请求
@@ -176,6 +186,7 @@ func New(cfg *config.Config, configPath, enginePath, workDir string, auth Auth, 
 		cfg:        cfg,
 		restored:   cfg.RestoredFromBackup,
 		schedWake:  make(chan struct{}, 1),
+		hostsWake:  make(chan struct{}, 1),
 	}
 	if cfg.RestoredFromUpgradeBackup {
 		s.restoredUpgrade = true
@@ -199,6 +210,20 @@ func New(cfg *config.Config, configPath, enginePath, workDir string, auth Auth, 
 	return s
 }
 
+// SetSpeedEngine 选择测速引擎。mode 为空或 "native" 时用内置 Go 引擎，
+// "python"/"legacy" 时回退到 cfnb 脚本。未知值按 native 处理：生产环境默认
+// 应该是快的那个，写错一个环境变量不该把用户退回慢 10 倍的旧路径。
+func (s *Server) SetSpeedEngine(mode string) {
+	switch strings.ToLower(strings.TrimSpace(mode)) {
+	case "python", "legacy", "cfnb":
+		s.speedEngine = "python"
+	default:
+		s.speedEngine = "native"
+	}
+}
+
+func (s *Server) useNativeEngine() bool { return s.speedEngine == "native" }
+
 // signingKey 由当前密码派生出令牌签名密钥。
 //
 // 每次都按当前密码现算，所以改密码等于立刻吊销所有旧令牌，
@@ -216,6 +241,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/login", s.handleLogin)
 	mux.HandleFunc("/api/logout", s.handleLogout)
 	mux.HandleFunc("/api/status", s.auth(s.handleStatus))
+	mux.HandleFunc("/api/logs/clear", s.auth(s.handleClearLogs))
 	mux.HandleFunc("/api/config", s.auth(s.handleConfig))
 	mux.HandleFunc("/api/switch", s.auth(s.handleSwitch))
 	mux.HandleFunc("/api/config/export", s.auth(s.handleExport))
@@ -367,7 +393,7 @@ func (s *Server) unstageCandidates() {
 	s.mu.Unlock()
 }
 
-// resolveLinkSources 把配置里的链接下载下来，当成另一份 IP 列表并进 src。
+// resolveLinkSources 并发下载配置里的链接，再按填写顺序当成另一份 IP 列表并进 src。
 //
 // 返回合并后的来源，以及「本地认不出、留给引擎再试一次」的链接。
 // 两种情况都必须打日志说明原因：链接是用户自己填的，出问题时他只能靠日志判断
@@ -390,8 +416,9 @@ func (s *Server) resolveLinkSources(ctx context.Context, src extraSources, mode 
 	merged.urls = nil
 	var unparsed []string
 
-	for _, u := range src.urls {
-		text, err := fetchSourceText(ctx, u)
+	fetched := fetchSourceTexts(ctx, src.urls)
+	for i, u := range src.urls {
+		text, err := fetched[i].text, fetched[i].err
 		if err != nil {
 			s.appendLog(fmt.Sprintf("来源链接拉取失败（%s）：%v", sourceLabel(mode, u), err))
 			unparsed = append(unparsed, u)
@@ -679,19 +706,47 @@ func writePasswordFile(path, pw string) error {
 
 // ---------- 状态 ----------
 
+// handleClearLogs 清空界面日志和 app.log（含 .1 历史）。
+//
+// 先清文件再清内存：文件清失败时保留界面上的记录并报错，不能只清一半，
+// 让用户以为清干净了、重启后旧日志又回来。
+func (s *Server) handleClearLogs(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if s.logFile != nil {
+		if err := s.logFile.Clear(); err != nil {
+			writeJSON(w, 500, map[string]string{"error": "清除日志失败: " + friendlyErr(err)})
+			return
+		}
+	}
+	s.mu.Lock()
+	s.logs = nil
+	s.mu.Unlock()
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
 type statusResp struct {
-	Version      string   `json:"version"`
-	Running      bool     `json:"running"`
-	LastIP       string   `json:"last_ip"`
-	LastTime     string   `json:"last_time"`
-	LastError    string   `json:"last_error"`
-	Logs         []string `json:"logs"`
-	Domains      []string `json:"domains"`
-	DDNSEnabled  bool     `json:"ddns_enabled"`
-	DDNSProvider string   `json:"ddns_provider"`
-	DDNSDomain   string   `json:"ddns_domain"`
-	DDNSMissing  []string `json:"ddns_missing"`
-	IntervalMin  int      `json:"interval_minutes"`
+	Version   string   `json:"version"`
+	Running   bool     `json:"running"`
+	LastIP    string   `json:"last_ip"`
+	LastTime  string   `json:"last_time"`
+	LastError string   `json:"last_error"`
+	Logs      []string `json:"logs"`
+	// hosts 源状态：概览页轮询时也要能更新「上次同步 / 下次同步」，不能只在设置页拉配置时刷新。
+	HostsEnabled      bool     `json:"hosts_enabled"`
+	HostsEntryCount   int      `json:"hosts_entry_count"`
+	HostsSyncedAt     string   `json:"hosts_synced_at"`
+	HostsSyncMinutes  int      `json:"hosts_sync_minutes"`
+	HostsNextRunAt    string   `json:"hosts_next_run_at"`
+	HostsNextRunInSec int      `json:"hosts_next_run_in_sec"`
+	Domains           []string `json:"domains"`
+	DDNSEnabled       bool     `json:"ddns_enabled"`
+	DDNSProvider      string   `json:"ddns_provider"`
+	DDNSDomain        string   `json:"ddns_domain"`
+	DDNSMissing       []string `json:"ddns_missing"`
+	IntervalMin       int      `json:"interval_minutes"`
 
 	// 下面两个是「必须让用户看见」的状态：配置是从备份恢复的。以前只进运行日志，而
 	// 运行日志在卡片最下面、还要往下滚，等于没提示。这里曾有一个 password_weak 用来挂
@@ -753,29 +808,35 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	resp := statusResp{
-		Version:         version,
-		Running:         s.running,
-		LastIP:          cfg.LastIP,
-		LastTime:        cfg.LastTime,
-		LastError:       s.lastErr,
-		Logs:            append([]string(nil), s.logs...),
-		Domains:         append([]string(nil), cfg.Domains...),
-		DDNSEnabled:     cfg.DDNS.Enabled,
-		DDNSProvider:    cfg.DDNS.Provider,
-		DDNSDomain:      cfg.DDNS.Domain,
-		IntervalMin:     cfg.Speed.IntervalMinutes,
-		RestoredConfig:  s.restored,
-		RestoredUpgrade: s.restoredUpgrade,
-		RestoredSource:  s.restoredSource,
-		NextRunAt:       formatRunTime(s.nextRunAt),
-		NextRunInSec:    secsUntil(s.nextRunAt),
-		LastOK:          s.lastOK,
-		FailCount:       s.failCount,
-		LastIPs:         append([]string{}, cfg.LastIPs...),
-		LastV6IPs:       append([]string{}, s.lastV6IPs...),
-		LastV6Place:     v6Place,
-		Nodes:           append([]config.NodeStat{}, cfg.LastNodes...),
-		LastDurationSec: s.lastDurSec,
+		Version:           version,
+		Running:           s.running,
+		LastIP:            cfg.LastIP,
+		LastTime:          cfg.LastTime,
+		LastError:         s.lastErr,
+		Logs:              append([]string(nil), s.logs...),
+		HostsEnabled:      cfg.HostsEnabled,
+		HostsEntryCount:   len(cfg.HostsEntries),
+		HostsSyncedAt:     cfg.HostsSyncedAt,
+		HostsSyncMinutes:  cfg.HostsSyncMinutes,
+		HostsNextRunAt:    formatRunTime(s.hostsNextRunAt),
+		HostsNextRunInSec: secsUntil(s.hostsNextRunAt),
+		Domains:           append([]string(nil), cfg.Domains...),
+		DDNSEnabled:       cfg.DDNS.Enabled,
+		DDNSProvider:      cfg.DDNS.Provider,
+		DDNSDomain:        cfg.DDNS.Domain,
+		IntervalMin:       cfg.Speed.IntervalMinutes,
+		RestoredConfig:    s.restored,
+		RestoredUpgrade:   s.restoredUpgrade,
+		RestoredSource:    s.restoredSource,
+		NextRunAt:         formatRunTime(s.nextRunAt),
+		NextRunInSec:      secsUntil(s.nextRunAt),
+		LastOK:            s.lastOK,
+		FailCount:         s.failCount,
+		LastIPs:           append([]string{}, cfg.LastIPs...),
+		LastV6IPs:         append([]string{}, s.lastV6IPs...),
+		LastV6Place:       v6Place,
+		Nodes:             append([]config.NodeStat{}, cfg.LastNodes...),
+		LastDurationSec:   s.lastDurSec,
 	}
 	// 徽章读的是「按当前设置真会写哪几条」，不是把名单按 ip_count 截一段。
 	// 这张表是 v4 的，只算 A 那一族；v6 探测表自己算 AAAA。
@@ -812,16 +873,17 @@ type configResp struct {
 	IPv6SourceMode  string      `json:"ipv6_source_mode"`
 	// hosts 源那一块（GitHub hosts 清单写进 AdGuard 重写）。和上面那些设置
 	// 完全独立，见 web/hosts.go 顶部。
-	HostsEnabled    bool   `json:"hosts_enabled"`
-	HostsSource     string `json:"hosts_source"`
-	HostsEntryCount int    `json:"hosts_entry_count"`
-	HostsSyncedAt   string `json:"hosts_synced_at"`
-	DDNSEnabled     bool   `json:"ddns_enabled"`
-	DDNSProvider    string `json:"ddns_provider"`
-	DDNSDomain      string `json:"ddns_domain"`
-	DDNSTTL         int    `json:"ddns_ttl"`
-	DDNSProxied     bool   `json:"ddns_proxied"`
-	DDNSIPCount     int    `json:"ddns_ip_count"`
+	HostsEnabled     bool   `json:"hosts_enabled"`
+	HostsSource      string `json:"hosts_source"`
+	HostsSyncMinutes int    `json:"hosts_sync_minutes"`
+	HostsEntryCount  int    `json:"hosts_entry_count"`
+	HostsSyncedAt    string `json:"hosts_synced_at"`
+	DDNSEnabled      bool   `json:"ddns_enabled"`
+	DDNSProvider     string `json:"ddns_provider"`
+	DDNSDomain       string `json:"ddns_domain"`
+	DDNSTTL          int    `json:"ddns_ttl"`
+	DDNSProxied      bool   `json:"ddns_proxied"`
+	DDNSIPCount      int    `json:"ddns_ip_count"`
 	// DDNSMinSpeed 是写解析的最低下载速度（Mbps），0 表示不限。
 	// 报原值而不是「实际生效值」：这里没有「0 按 1 处理」那种折算，
 	// 0 就是用户选的「不限」，界面上要照原样回填。
@@ -859,24 +921,25 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 			ExtraSources:    c.Speed.ExtraSources,
 			// 发的是实际生效的模式，不是裸字段：老配置里没有这项，前端要能拿到
 			// 下拉该显示的那一项（见 config.EffectiveSourceMode）。
-			SourceMode:      c.EffectiveSourceMode(),
-			IPv6ProbeURL:    c.IPv6ProbeURL,
-			IPv6SourceMode:  c.EffectiveIPv6SourceMode(),
-			HostsEnabled:    c.HostsEnabled,
-			HostsSource:     c.HostsSource,
-			HostsEntryCount: len(c.HostsEntries),
-			HostsSyncedAt:   c.HostsSyncedAt,
-			DDNSEnabled:     c.DDNS.Enabled,
-			DDNSProvider:    c.DDNS.Provider,
-			DDNSDomain:      c.DDNS.Domain,
-			DDNSTTL:         c.DDNS.TTL,
-			DDNSProxied:     c.DDNS.Proxied,
-			DDNSIPCount:     c.DDNS.EffectiveIPCount(),
-			DDNSMinSpeed:    c.DDNS.MinSpeedMbps,
-			DDNSRecordType:  c.DDNS.EffectiveRecordMode(),
-			EngineGroups:    engine.Groups,
-			EngineOptions:   engine.Schema,
-			EngineOverrides: c.Speed.EngineOverrides,
+			SourceMode:       c.EffectiveSourceMode(),
+			IPv6ProbeURL:     c.IPv6ProbeURL,
+			IPv6SourceMode:   c.EffectiveIPv6SourceMode(),
+			HostsEnabled:     c.HostsEnabled,
+			HostsSource:      c.HostsSource,
+			HostsSyncMinutes: c.HostsSyncMinutes,
+			HostsEntryCount:  len(c.HostsEntries),
+			HostsSyncedAt:    c.HostsSyncedAt,
+			DDNSEnabled:      c.DDNS.Enabled,
+			DDNSProvider:     c.DDNS.Provider,
+			DDNSDomain:       c.DDNS.Domain,
+			DDNSTTL:          c.DDNS.TTL,
+			DDNSProxied:      c.DDNS.Proxied,
+			DDNSIPCount:      c.DDNS.EffectiveIPCount(),
+			DDNSMinSpeed:     c.DDNS.MinSpeedMbps,
+			DDNSRecordType:   c.DDNS.EffectiveRecordMode(),
+			EngineGroups:     engine.Groups,
+			EngineOptions:    engine.Schema,
+			EngineOverrides:  c.Speed.EngineOverrides,
 		})
 	case http.MethodPost:
 		s.saveConfig(w, r)
@@ -946,14 +1009,15 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		// hosts 源那一块。开关和链接都用指针：没传 = 不动（老界面、老的导入
 		// 文件里没有这两项），传了空串 = 用户主动清空来源。用普通 bool 的话
 		// 「没传」和「关掉」都是 false，一次只改 AdGuard 地址的保存就会把它关掉。
-		HostsEnabled *bool   `json:"hosts_enabled"`
-		HostsSource  *string `json:"hosts_source"`
-		DDNSEnabled  bool    `json:"ddns_enabled"`
-		DDNSProvider string  `json:"ddns_provider"`
-		DDNSDomain   string  `json:"ddns_domain"`
-		DDNSTTL      int     `json:"ddns_ttl"`
-		DDNSProxied  bool    `json:"ddns_proxied"`
-		DDNSIPCount  int     `json:"ddns_ip_count"`
+		HostsEnabled     *bool   `json:"hosts_enabled"`
+		HostsSource      *string `json:"hosts_source"`
+		HostsSyncMinutes *int    `json:"hosts_sync_minutes"`
+		DDNSEnabled      bool    `json:"ddns_enabled"`
+		DDNSProvider     string  `json:"ddns_provider"`
+		DDNSDomain       string  `json:"ddns_domain"`
+		DDNSTTL          int     `json:"ddns_ttl"`
+		DDNSProxied      bool    `json:"ddns_proxied"`
+		DDNSIPCount      int     `json:"ddns_ip_count"`
 		// 用指针：0 = 不限，本身就是用户能选的值，不能用零值代表「没传」。
 		// 旧界面不传这个字段时保持原样，否则一次「只改域名」的保存就把门槛清了，
 		// 而它一清就会开始写低速地址，界面上又看不出门槛被改过。
@@ -1046,6 +1110,14 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		}
 		hostsLines = lines
 	}
+	if body.HostsSyncMinutes != nil {
+		if v := *body.HostsSyncMinutes; v < 0 || v > 43200 {
+			writeJSON(w, 400, map[string]string{
+				"error": "hosts 同步间隔请填 0（跟随测速）到 43200 分钟（30 天）之间的整数",
+			})
+			return
+		}
+	}
 
 	// 来源模式：只认三个值，写错当场退回。
 	var srcMode, v6Mode string
@@ -1113,7 +1185,16 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		cfg.IPv6ProbeURL = strings.Join(v6Lines, "\n")
 	}
 	if body.HostsSource != nil {
-		cfg.HostsSource = strings.Join(hostsLines, "\n")
+		newSource := strings.Join(hostsLines, "\n")
+		if cfg.HostsSource != newSource {
+			// 换了源就别再按旧源的同步时间等下去：清掉时间戳，让独立定时器
+			// 一分钟内拉一次新清单（和打开开关时的「当刻生效」是同一个预期）。
+			cfg.HostsSyncedAt = ""
+		}
+		cfg.HostsSource = newSource
+	}
+	if body.HostsSyncMinutes != nil {
+		cfg.HostsSyncMinutes = *body.HostsSyncMinutes
 	}
 	if body.HostsEnabled != nil {
 		cfg.HostsEnabled = *body.HostsEnabled
@@ -1544,6 +1625,155 @@ func (s *Server) rememberRewritten(domains []string) {
 	}
 }
 
+// runNativeV4 用内置 Go 引擎跑一轮 v4。
+//
+// 和 Python 路径的区别：候选直接以文本交给引擎，不再走 /api/candidates 的
+// HTTP 回环；上一轮的最优 IP 作为 warm 传给引擎，让它们优先进入带宽实测。
+// warm 必须按当前来源过滤（见 warmNodesForV4）：用户把「优选 IP 段」改成
+// 某个 /24 之后，上一轮段外的地址不能因为「上次选过」就偷偷混回来。
+func (s *Server) runNativeV4(ctx context.Context, cfg config.Config, extra extraSources, staged string, preTCP map[string]time.Duration) (*engine.Result, error) {
+	cands := splitCandidateLines(staged)
+	if len(cands) == 0 {
+		return nil, fmt.Errorf("候选列表是空的")
+	}
+	res, _, err := engine.RunNative(ctx, engine.NativeOptions{
+		Candidates:   cands,
+		Warm:         warmNodesForV4(cfg, extra),
+		PreTCP:       preTCP,
+		TopN:         cfg.Speed.TopN,
+		BandwidthTop: nativeBandwidthTop(cfg.Speed.TopN),
+		CachePath:    filepath.Join(s.workDir, "native-cache-v4.json"),
+		Logf:         s.appendLog,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+// appendFallbackCandidates 并发拉取本地解析器没认出的链接，再按填写顺序把内容并进候选文本。
+// 原生路径在 TCP 预筛之前调用，保证预筛、EIV 和引擎看到的是同一批候选。
+func (s *Server) appendFallbackCandidates(ctx context.Context, staged string, urls []string) string {
+	var b strings.Builder
+	b.WriteString(staged)
+	if b.Len() > 0 && !strings.HasSuffix(staged, "\n") {
+		b.WriteByte('\n')
+	}
+	fetched := fetchSourceTexts(ctx, urls)
+	for i, u := range urls {
+		text, err := fetched[i].text, fetched[i].err
+		if err != nil {
+			s.appendLog(fmt.Sprintf("原生引擎补拉来源链接失败（%s）：%v", u, err))
+			continue
+		}
+		lines := splitCandidateLines(text)
+		for _, line := range lines {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+		s.appendLog(fmt.Sprintf("原生引擎从来源链接补了 %d 条候选", len(lines)))
+	}
+	return b.String()
+}
+
+// filterCandidatesByTCP 只保留 TCP 预筛连通的候选；解析不了的行原样保留，
+// 交给引擎自己判断，避免在这一步悄悄丢用户输入。
+func filterCandidatesByTCP(text string, alive map[string]time.Duration) string {
+	var b strings.Builder
+	for _, line := range splitCandidateLines(text) {
+		ip, ok := engine.CandidateIP(line)
+		if !ok {
+			b.WriteString(line)
+			b.WriteByte('\n')
+			continue
+		}
+		if _, ok := alive[ip]; ok {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+	}
+	return b.String()
+}
+
+// nativeBandwidthTop 决定「先按 TTFB 筛几个去真实下载」。
+//
+// 每个节点下一次 8MB（见 engine.nativeDownload），6 个就是 48MB/轮。
+// 默认 TopN=5，测 5 个刚好覆盖结果表；TopN 调大时最多测 8 个，其余按
+// HTTPS 延迟排序展示——继续加只会把每轮流量推高，换不来可见收益。
+func nativeBandwidthTop(topN int) int {
+	if topN < 5 {
+		topN = 5
+	}
+	if topN > 8 {
+		topN = 8
+	}
+	return topN
+}
+
+// splitCandidateLines 把 `/api/candidates` 的正文拆成一行一个节点。
+func splitCandidateLines(text string) []string {
+	var out []string
+	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// warmNodesForV4 取上一轮的最优 IP，并按当前来源过滤。
+//
+// 内置来源不限制：它的内容本来就不由用户划定。自定义来源（段/单 IP/链接）
+// 必须命中当前范围才保留，否则「我明明把范围缩到一个段，怎么还优选到别的段」
+// 会再次出现——那正是这个功能被投诉过的点。
+func warmNodesForV4(cfg config.Config, extra extraSources) []string {
+	if len(cfg.LastIPs) == 0 {
+		return nil
+	}
+	allowAll := cfg.EffectiveSourceMode() == config.SourceBuiltin
+	out := make([]string, 0, len(cfg.LastIPs))
+	for _, ip := range cfg.LastIPs {
+		if ip == "" {
+			continue
+		}
+		if allowAll || extraContainsIP(extra, ip) {
+			out = append(out, ip+":443#US")
+		}
+	}
+	return out
+}
+
+// extraContainsIP 判断一个 IP 是否落在用户明确给出的来源范围内。
+func extraContainsIP(extra extraSources, ip string) bool {
+	for _, s := range extra.ips {
+		if s == ip {
+			return true
+		}
+	}
+	for _, node := range extra.nodes {
+		host := node
+		if i := strings.IndexByte(host, '#'); i >= 0 {
+			host = host[:i]
+		}
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		if host == ip {
+			return true
+		}
+	}
+	addr := net.ParseIP(ip)
+	if addr == nil {
+		return false
+	}
+	for _, c := range extra.cidrs {
+		if _, n, err := net.ParseCIDR(c); err == nil && n.Contains(addr) {
+			return true
+		}
+	}
+	return false
+}
+
 // runIPv4Round 跑一轮 v4：解析来源 → 引擎（失败重试一次）→ 读出口机房 → 按国家筛。
 // 调用方已确认来源模式不是 off。返回的 colos 是每个 IP 的真实机房，界面和筛选都要用。
 //
@@ -1591,7 +1821,14 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	}
 	staged := candidatesText(extra, candidateCount)
 
-	if extra.isEmpty() && len(fallbackURLs) == 0 {
+	// 原生路径先把 fallback 链接也拉进来：TCP 预筛、EIV 和引擎必须看到同一批候选，
+	// 否则预筛 map 里没有的 fallback 候选会被当成不可用。
+	if s.useNativeEngine() && len(fallbackURLs) > 0 {
+		staged = s.appendFallbackCandidates(ctx, staged, fallbackURLs)
+		fallbackURLs = nil
+	}
+
+	if strings.TrimSpace(staged) == "" && len(fallbackURLs) == 0 {
 		if mode == config.SourceBuiltin {
 			return nil, nil, fmt.Errorf("内置来源这一轮没拉到可用 IP（原因见上面那行），" +
 				"隔一轮会自动再试")
@@ -1601,7 +1838,7 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	}
 	// 本地一条候选都没有时不要把这个地址交给引擎：它会去拉一个空列表，
 	// 日志里留一行「0 节点」，而这一次纯粹是我们没东西给它。
-	hasLocalCandidates := !extra.isEmpty()
+	hasLocalCandidates := strings.TrimSpace(staged) != ""
 
 	// 第二句：解析成了什么。前半句用「候选来源：」还是「解析结果：」
 	// 取决于上一句在不在，避免出现「解析结果」却不知道解析的是什么的怪句子。
@@ -1625,6 +1862,20 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 			"其中 %d 个链接的内容本地没认出 IP，已交给引擎自己再试一次", len(fallbackURLs)))
 	}
 
+	// 原生路径先做 TCP 预筛：死 IP 不需要进 EIV，否则每个都要等满 6 秒超时。
+	// 预筛 map 会继续传给 RunNative，引擎不再重复拨一遍 TCP。
+	var preTCP map[string]time.Duration
+	if s.useNativeEngine() {
+		tcpStart := time.Now()
+		tcpRes := engine.FilterTCP(ctx, append(splitCandidateLines(staged), warmNodesForV4(cfg, extra)...), 0, 0)
+		preTCP = tcpRes.Alive
+		s.appendLog(fmt.Sprintf("TCP 预筛：%d → %d（用时 %.2fs）", tcpRes.Total, len(preTCP), time.Since(tcpStart).Seconds()))
+		staged = filterCandidatesByTCP(staged, preTCP)
+		if strings.TrimSpace(staged) == "" {
+			return nil, nil, fmt.Errorf("TCP 预筛后没有可用候选：%d 条候选都连不上 443 端口", tcpRes.Total)
+		}
+	}
+
 	// 两道筛选（官方段预筛 + 1034 实测）放在这里，也就是**引擎启动之前**。
 	//
 	// 顺序是硬要求，不是顺手：带宽测速跑一次要几十秒，而一个会返回
@@ -1632,7 +1883,9 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	// 访问用户域名时才露馅。所以必须在这之前把它剔掉，否则这一轮的
 	// 带宽测试就是白跑，最终还会把一个用户根本打不开的 IP 写进 AdGuard。
 	rawStaged := staged
+	eivStart := time.Now()
 	staged = s.screenCandidates(ctx, &cfg, staged)
+	s.appendLog(fmt.Sprintf("EIV/1034 预筛用时 %.2fs", time.Since(eivStart).Seconds()))
 	// 暂存候选，同时拿到这一轮的口令；口令随 unstage 失效。
 	token := s.stageCandidates(staged)
 	defer s.unstageCandidates()
@@ -1646,6 +1899,9 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	}
 
 	run := func() (*engine.Result, error) {
+		if s.useNativeEngine() {
+			return s.runNativeV4(ctx, cfg, extra, staged, preTCP)
+		}
 		return engine.Run(ctx, s.enginePath, s.workDir, engine.Options{
 			TopN:                cfg.Speed.TopN,
 			BandwidthCandidates: cfg.Speed.BandwidthCandidates,
@@ -1684,9 +1940,14 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	//
 	// ctx 独立于测速：沿用测速那个快用完的预算会一条都探不出去，日志就成了误导。
 	// 预算按实际条数算，10 条要跑两轮，固定 8 秒会在第二轮被打断。
+	// 原生引擎在 HTTPS 校验时已经顺手读到了 colo（同一个 IP、同一条连接），
+	// 这里直接用，不再重复发一轮 trace 请求——那一轮在旧路径上要 10~20 秒。
+	// Python 路径没有 colo，colosFromResult 返回空 map，logExitColosWithKnown
+	// 会自动退回原来的逐个探测，行为不变。
+	colos := colosFromResult(res)
 	_, exitAllowance := exitProbePlan(len(res.IPs))
 	exitCtx, exitCancel := context.WithTimeout(context.Background(), exitAllowance)
-	colos := s.logExitCountries(exitCtx, res.IPs)
+	colos = s.logExitColosWithKnown(exitCtx, res.IPs, colos, "")
 	exitCancel()
 
 	// 国家筛选在这里做，代价是被筛掉的节点也白测了一遍，一轮比以前慢，所以日志
@@ -1822,10 +2083,18 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	// ctx 单独一个：上面那个的预算在测速和 v6 上已经花得差不多了，沿用它会
 	// 一条都拉不回来（和出口探测那里同一个理由）。
 	var hostsEntries map[string]string
+	hostsFetched := false
 	if cfg.AdGuard.URL != "" {
-		hostsCtx, hostsCancel := context.WithTimeout(context.Background(), 40*time.Second)
-		hostsEntries = s.resolveHosts(hostsCtx, cfg)
-		hostsCancel()
+		if cfg.HostsSyncMinutes > 0 {
+			// 独立定时器负责拉取；这一轮只把现有账本带上，避免测速写重写表时
+			// 把 hosts 那几十条当成「不再归它管」清掉。时间戳也不在这里改。
+			hostsEntries = cfg.HostsEntries
+		} else {
+			hostsCtx, hostsCancel := context.WithTimeout(context.Background(), 40*time.Second)
+			hostsEntries = s.resolveHosts(hostsCtx, cfg)
+			hostsCancel()
+			hostsFetched = true
+		}
 	}
 
 	// 这一轮允不允许改写 hosts 账本。只有真的动过 AdGuard 重写表（写成功）才
@@ -1973,9 +2242,15 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 	// 跟着下面这一整份配置一起落盘（每轮本来就要写一次 last_ip/last_time）。
 	if hostsLedgerOK {
 		s.cfg.HostsEntries = hostsEntries
-		s.cfg.HostsSyncedAt = ""
-		if len(hostsEntries) > 0 {
-			s.cfg.HostsSyncedAt = now
+		switch {
+		case hostsFetched:
+			s.cfg.HostsSyncedAt = ""
+			if len(hostsEntries) > 0 {
+				s.cfg.HostsSyncedAt = now
+			}
+		case !cfg.HostsEnabled || len(cfg.HostsSourceURLs()) == 0:
+			// 关闭或清空来源时，旧时间戳也要一起收掉。
+			s.cfg.HostsSyncedAt = ""
 		}
 	}
 	s.lastDurSec = int(time.Since(startedAt).Seconds())
@@ -2012,6 +2287,7 @@ func (s *Server) runOnce(cfg config.Config, trigger string) error {
 // nextRunAt 在这里算并暴露给界面。算的是「真的要跑的时刻」，不是「间隔」，
 // 用户看到「下次 16:35」就是他该等的那个点，不会因为改过间隔而说一套做一套。
 func (s *Server) StartScheduler() {
+	go s.hostsSchedulerLoop()
 	go func() {
 		for {
 			s.mu.Lock()
@@ -2059,18 +2335,77 @@ func (s *Server) StartScheduler() {
 	}()
 }
 
+// hostsSchedulerLoop 是 hosts 源的独立定时器。
+//
+// 间隔为 0 时什么都不做，保持升级前的「跟着每轮测速」；大于 0 时按
+// HostsSyncedAt + 间隔 算下一次，和测速互不等待。测速正在跑就先让一让，
+// 避免两个流程同时改 AdGuard 的重写表。
+func (s *Server) hostsSchedulerLoop() {
+	for {
+		s.mu.Lock()
+		cfg := s.cfg.Clone()
+		next := hostsNextRun(cfg, time.Now())
+		s.hostsNextRunAt = next
+		s.mu.Unlock()
+
+		if next.IsZero() {
+			select {
+			case <-s.hostsWake:
+			case <-time.After(time.Minute):
+			}
+			continue
+		}
+
+		timer := time.NewTimer(time.Until(next))
+		select {
+		case <-timer.C:
+		case <-s.hostsWake:
+			timer.Stop()
+			continue
+		}
+
+		s.mu.Lock()
+		busy := s.running
+		cfg = s.cfg.Clone()
+		s.mu.Unlock()
+		if busy {
+			select {
+			case <-time.After(time.Minute):
+			case <-s.hostsWake:
+			}
+			continue
+		}
+		if !s.syncHostsNow(cfg) {
+			// 失败不要每分钟重试：外部源挂了的时候会把对方打得更惨。
+			// 状态里的「下次同步」也跟着改成重试时刻，否则会一直显示一个已经过去的点。
+			s.mu.Lock()
+			s.hostsNextRunAt = time.Now().Add(5 * time.Minute)
+			s.mu.Unlock()
+			select {
+			case <-time.After(5 * time.Minute):
+			case <-s.hostsWake:
+			}
+		}
+	}
+}
+
 // wakeScheduler 让调度循环重新算一次「下次什么时候跑」。
 //
 // 保存配置后必须叫一声：否则间隔从 60 分钟改成 10 分钟，它还要按旧的
 // 60 分钟睡足，界面上「下次测速」会一直显示一小时之后。
 // 非阻塞发送：已经有一次待处理的唤醒就够了，多余的丢掉。
 func (s *Server) wakeScheduler() {
-	if s.schedWake == nil {
-		return
+	if s.schedWake != nil {
+		select {
+		case s.schedWake <- struct{}{}:
+		default:
+		}
 	}
-	select {
-	case s.schedWake <- struct{}{}:
-	default:
+	if s.hostsWake != nil {
+		select {
+		case s.hostsWake <- struct{}{}:
+		default:
+		}
 	}
 }
 
