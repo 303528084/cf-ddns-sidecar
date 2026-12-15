@@ -1569,27 +1569,15 @@ func (s *Server) rememberRewritten(domains []string) {
 // HTTP 回环；上一轮的最优 IP 作为 warm 传给引擎，让它们优先进入带宽实测。
 // warm 必须按当前来源过滤（见 warmNodesForV4）：用户把「优选 IP 段」改成
 // 某个 /24 之后，上一轮段外的地址不能因为「上次选过」就偷偷混回来。
-func (s *Server) runNativeV4(ctx context.Context, cfg config.Config, extra extraSources, staged string, fallbackURLs []string) (*engine.Result, error) {
+func (s *Server) runNativeV4(ctx context.Context, cfg config.Config, extra extraSources, staged string, preTCP map[string]time.Duration) (*engine.Result, error) {
 	cands := splitCandidateLines(staged)
-	// 本地解析器没认出的链接，旧 Python 引擎会自己拉一遍。原生路径也补上：
-	// 这些链接里可能只是格式不规整，原生解析器（裸 IP / IP:端口 / [v6]:端口）
-	// 比本地那套宽松，能多救回几条是几条。
-	for _, u := range fallbackURLs {
-		text, err := fetchSourceText(ctx, u)
-		if err != nil {
-			s.appendLog(fmt.Sprintf("原生引擎补拉来源链接失败：%v", err))
-			continue
-		}
-		lines := splitCandidateLines(text)
-		cands = append(cands, lines...)
-		s.appendLog(fmt.Sprintf("原生引擎从来源链接补了 %d 条候选", len(lines)))
-	}
 	if len(cands) == 0 {
 		return nil, fmt.Errorf("候选列表是空的")
 	}
 	res, _, err := engine.RunNative(ctx, engine.NativeOptions{
 		Candidates:   cands,
 		Warm:         warmNodesForV4(cfg, extra),
+		PreTCP:       preTCP,
 		TopN:         cfg.Speed.TopN,
 		BandwidthTop: nativeBandwidthTop(cfg.Speed.TopN),
 		CachePath:    filepath.Join(s.workDir, "native-cache-v4.json"),
@@ -1599,6 +1587,49 @@ func (s *Server) runNativeV4(ctx context.Context, cfg config.Config, extra extra
 		return nil, err
 	}
 	return res, nil
+}
+
+// appendFallbackCandidates 把本地解析器没认出的链接内容并进候选文本。
+// 原生路径在 TCP 预筛之前调用，保证预筛、EIV 和引擎看到的是同一批候选。
+func (s *Server) appendFallbackCandidates(ctx context.Context, staged string, urls []string) string {
+	var b strings.Builder
+	b.WriteString(staged)
+	if b.Len() > 0 && !strings.HasSuffix(staged, "\n") {
+		b.WriteByte('\n')
+	}
+	for _, u := range urls {
+		text, err := fetchSourceText(ctx, u)
+		if err != nil {
+			s.appendLog(fmt.Sprintf("原生引擎补拉来源链接失败：%v", err))
+			continue
+		}
+		lines := splitCandidateLines(text)
+		for _, line := range lines {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+		s.appendLog(fmt.Sprintf("原生引擎从来源链接补了 %d 条候选", len(lines)))
+	}
+	return b.String()
+}
+
+// filterCandidatesByTCP 只保留 TCP 预筛连通的候选；解析不了的行原样保留，
+// 交给引擎自己判断，避免在这一步悄悄丢用户输入。
+func filterCandidatesByTCP(text string, alive map[string]time.Duration) string {
+	var b strings.Builder
+	for _, line := range splitCandidateLines(text) {
+		ip, ok := engine.CandidateIP(line)
+		if !ok {
+			b.WriteString(line)
+			b.WriteByte('\n')
+			continue
+		}
+		if _, ok := alive[ip]; ok {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+	}
+	return b.String()
 }
 
 // nativeBandwidthTop 决定「先按 TTFB 筛几个去真实下载」。
@@ -1727,7 +1758,14 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	}
 	staged := candidatesText(extra, candidateCount)
 
-	if extra.isEmpty() && len(fallbackURLs) == 0 {
+	// 原生路径先把 fallback 链接也拉进来：TCP 预筛、EIV 和引擎必须看到同一批候选，
+	// 否则预筛 map 里没有的 fallback 候选会被当成不可用。
+	if s.useNativeEngine() && len(fallbackURLs) > 0 {
+		staged = s.appendFallbackCandidates(ctx, staged, fallbackURLs)
+		fallbackURLs = nil
+	}
+
+	if strings.TrimSpace(staged) == "" && len(fallbackURLs) == 0 {
 		if mode == config.SourceBuiltin {
 			return nil, nil, fmt.Errorf("内置来源这一轮没拉到可用 IP（原因见上面那行），" +
 				"隔一轮会自动再试")
@@ -1737,7 +1775,7 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	}
 	// 本地一条候选都没有时不要把这个地址交给引擎：它会去拉一个空列表，
 	// 日志里留一行「0 节点」，而这一次纯粹是我们没东西给它。
-	hasLocalCandidates := !extra.isEmpty()
+	hasLocalCandidates := strings.TrimSpace(staged) != ""
 
 	// 第二句：解析成了什么。前半句用「候选来源：」还是「解析结果：」
 	// 取决于上一句在不在，避免出现「解析结果」却不知道解析的是什么的怪句子。
@@ -1761,6 +1799,20 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 			"其中 %d 个链接的内容本地没认出 IP，已交给引擎自己再试一次", len(fallbackURLs)))
 	}
 
+	// 原生路径先做 TCP 预筛：死 IP 不需要进 EIV，否则每个都要等满 6 秒超时。
+	// 预筛 map 会继续传给 RunNative，引擎不再重复拨一遍 TCP。
+	var preTCP map[string]time.Duration
+	if s.useNativeEngine() {
+		tcpStart := time.Now()
+		tcpRes := engine.FilterTCP(ctx, append(splitCandidateLines(staged), warmNodesForV4(cfg, extra)...), 0, 0)
+		preTCP = tcpRes.Alive
+		s.appendLog(fmt.Sprintf("TCP 预筛：%d → %d（用时 %.2fs）", tcpRes.Total, len(preTCP), time.Since(tcpStart).Seconds()))
+		staged = filterCandidatesByTCP(staged, preTCP)
+		if strings.TrimSpace(staged) == "" {
+			return nil, nil, fmt.Errorf("TCP 预筛后没有可用候选：%d 条候选都连不上 443 端口", tcpRes.Total)
+		}
+	}
+
 	// 两道筛选（官方段预筛 + 1034 实测）放在这里，也就是**引擎启动之前**。
 	//
 	// 顺序是硬要求，不是顺手：带宽测速跑一次要几十秒，而一个会返回
@@ -1768,7 +1820,9 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 	// 访问用户域名时才露馅。所以必须在这之前把它剔掉，否则这一轮的
 	// 带宽测试就是白跑，最终还会把一个用户根本打不开的 IP 写进 AdGuard。
 	rawStaged := staged
+	eivStart := time.Now()
 	staged = s.screenCandidates(ctx, &cfg, staged)
+	s.appendLog(fmt.Sprintf("EIV/1034 预筛用时 %.2fs", time.Since(eivStart).Seconds()))
 	// 暂存候选，同时拿到这一轮的口令；口令随 unstage 失效。
 	token := s.stageCandidates(staged)
 	defer s.unstageCandidates()
@@ -1783,7 +1837,7 @@ func (s *Server) runIPv4Round(ctx context.Context, cfg config.Config) (*engine.R
 
 	run := func() (*engine.Result, error) {
 		if s.useNativeEngine() {
-			return s.runNativeV4(ctx, cfg, extra, staged, fallbackURLs)
+			return s.runNativeV4(ctx, cfg, extra, staged, preTCP)
 		}
 		return engine.Run(ctx, s.enginePath, s.workDir, engine.Options{
 			TopN:                cfg.Speed.TopN,

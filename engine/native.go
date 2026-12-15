@@ -70,6 +70,11 @@ type NativeOptions struct {
 	// 先按用户填的段/链接过滤，引擎不猜。
 	Warm []string
 
+	// PreTCP 是调用方已经做过的 TCP 预筛结果（IP → 建连耗时）。
+	// 非 nil 时 RunNative 跳过第一段 TCP 拨号；map 里没有的候选按不可用处理。
+	// 这样 web 层可以先做 TCP 预筛、只对活着的 IP 做 EIV，再复用结果进引擎。
+	PreTCP map[string]time.Duration
+
 	TopN         int // 最终保留几条，默认 5
 	BandwidthTop int // 进入带宽实测的节点数，默认 10
 	Host         string
@@ -99,10 +104,11 @@ type NativeStats struct {
 	Verified   int
 	Measured   int
 
-	Stage1 time.Duration // TCP 连通
-	Stage2 time.Duration // TLS + HTTPS TTFB
-	Stage3 time.Duration // 带宽实测
-	Total  time.Duration
+	Stage1         time.Duration // TCP 连通
+	Stage2         time.Duration // TLS + HTTPS TTFB
+	Stage3         time.Duration // 带宽实测
+	Total          time.Duration
+	TCPPrefiltered bool // Stage1 是否复用了调用方的 TCP 预筛结果
 }
 
 type nativeCandidate struct {
@@ -207,13 +213,23 @@ func RunNative(ctx context.Context, opt NativeOptions) (*Result, NativeStats, er
 
 	// ---- 第一段：TCP 连通。只回答「443 端口通不通」，不排序。 ----
 	t := time.Now()
-	runNativePool(ctx, len(cands), opt.Concurrency, func(i int) {
-		c := &cands[i]
-		if d, err := nativeTCP(ctx, c.ip, c.port, opt.ConnectTimeout); err == nil {
-			c.tcpOK = true
-			c.connect = d
+	if opt.PreTCP != nil {
+		stats.TCPPrefiltered = true
+		for i := range cands {
+			if d, ok := opt.PreTCP[cands[i].ip]; ok {
+				cands[i].tcpOK = true
+				cands[i].connect = d
+			}
 		}
-	})
+	} else {
+		runNativePool(ctx, len(cands), opt.Concurrency, func(i int) {
+			c := &cands[i]
+			if d, err := nativeTCP(ctx, c.ip, c.port, opt.ConnectTimeout); err == nil {
+				c.tcpOK = true
+				c.connect = d
+			}
+		})
+	}
 	stats.Stage1 = time.Since(t)
 	alive := make([]int, 0, len(cands))
 	for i := range cands {
@@ -222,7 +238,11 @@ func RunNative(ctx context.Context, opt NativeOptions) (*Result, NativeStats, er
 		}
 	}
 	stats.TCPAlive = len(alive)
-	logf(fmt.Sprintf("TCP 连通筛选：%d → %d（用时 %.2fs）", len(cands), len(alive), stats.Stage1.Seconds()))
+	if stats.TCPPrefiltered {
+		logf(fmt.Sprintf("TCP 连通筛选：复用预筛结果，%d → %d（用时 %.2fs）", len(cands), len(alive), stats.Stage1.Seconds()))
+	} else {
+		logf(fmt.Sprintf("TCP 连通筛选：%d → %d（用时 %.2fs）", len(cands), len(alive), stats.Stage1.Seconds()))
+	}
 	if len(alive) == 0 {
 		return res, stats, errors.New("所有候选 IP 都连不上 443 端口")
 	}
@@ -438,6 +458,56 @@ func nativeTCP(ctx context.Context, ip string, port int, timeout time.Duration) 
 	elapsed := time.Since(t)
 	_ = conn.Close()
 	return elapsed, nil
+}
+
+// CandidateIP 返回候选行里的规范化 IP。web 层用它把 TCP 预筛结果套回原始行，
+// 解析规则与 RunNative/FilterTCP 完全一致。
+func CandidateIP(s string) (string, bool) {
+	c, ok := parseNativeCandidate(s)
+	if !ok {
+		return "", false
+	}
+	return c.ip, true
+}
+
+// TCPFilterResult 是 TCP 预筛结果。Alive 只包含连通的 IP，Total 是去重后的
+// 可解析候选数；调用方用 Alive 过滤候选，再把同一份 map 传给 RunNative.PreTCP。
+type TCPFilterResult struct {
+	Alive map[string]time.Duration
+	Total int
+}
+
+// FilterTCP 只做 443 端口连通性预筛，不排序、不测 TLS。
+// 它和 RunNative 的第一段使用同一套解析、去重和并发池，因此预筛结果可以直接复用。
+func FilterTCP(ctx context.Context, candidates []string, concurrency int, timeout time.Duration) TCPFilterResult {
+	if concurrency <= 0 {
+		concurrency = nativeDefaultConcurrency
+	}
+	if timeout <= 0 {
+		timeout = nativeDefaultConnectTimeout
+	}
+
+	seen := make(map[string]bool, len(candidates))
+	parsed := make([]nativeCandidate, 0, len(candidates))
+	for _, s := range candidates {
+		c, ok := parseNativeCandidate(s)
+		if !ok || seen[c.ip] {
+			continue
+		}
+		seen[c.ip] = true
+		parsed = append(parsed, c)
+	}
+
+	res := TCPFilterResult{Alive: make(map[string]time.Duration, len(parsed)), Total: len(parsed)}
+	var mu sync.Mutex
+	runNativePool(ctx, len(parsed), concurrency, func(i int) {
+		if d, err := nativeTCP(ctx, parsed[i].ip, parsed[i].port, timeout); err == nil {
+			mu.Lock()
+			res.Alive[parsed[i].ip] = d
+			mu.Unlock()
+		}
+	})
+	return res
 }
 
 type nativeProbe struct {
