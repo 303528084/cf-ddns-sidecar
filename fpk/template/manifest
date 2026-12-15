@@ -12,5 +12,5 @@ ctl_stop=true
 service_port=8080
 checkport=false
 os_min_version=1.2.0
-changelog=GitHub hosts 源支持单独设置同步间隔：0 跟随测速，大于 0 时独立定时同步，失败 5 分钟后重试，换源 1 分钟内生效；新增「清除运行日志」，可一次清掉界面记录和 app.log/.1；保存配置改为原子写并保留备份；AdGuard 重写改为批量写入；多个候选链接并发下载（先填的仍优先）。
+changelog=权限收紧：数据目录 2770（setgid）、config.json 0640、后台密码 0600；配置保存改为落盘成功后才生效，并发保存不再互相覆盖，测速期间改配置不会被本轮结果覆盖；主配置损坏自动回退 .bak；v6 跳过保留旧 AAAA，关闭来源/清空域名时清理旧重写；修正最低速度门槛与 hosts 同步时间。
 disable_authorization_path=true
