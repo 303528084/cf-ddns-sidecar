@@ -12,5 +12,5 @@ ctl_stop=true
 service_port=8080
 checkport=false
 os_min_version=1.2.0
-changelog=后台界面现代化改版：导航分组与页面结构统一，按钮、表格、卡片尺寸收敛，深浅色配色分开管理，键盘操作与读屏标签补齐；修复国家黑名单被误标为已修改、390 宽下 IPv6 地址折行、手机上三列数值字段只排两列、hosts 卡头下方多出空白。
+changelog=安全修复：登录限流只采信可信代理的转发头，伪造来源不再能绕过计数；数据目录与密钥文件在权限设置失败时不再回退到 0777/0644。新增 CFDDNS_TRUSTED_PROXY，默认只信回环地址，反向代理或隧道不在本机时需配置。fpk 生命周期脚本补失败兜底，出错时日志里能看到原因；CI 增加规则静态检查门禁。
 disable_authorization_path=true
