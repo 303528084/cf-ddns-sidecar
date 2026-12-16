@@ -16,10 +16,11 @@ redirects pointing at old IPs — the kind of bug unit tests reach only for the 
 thought to write.
 
 Tool: **TLA+ / TLC** (tla2tools v1.7.4, TLC 2.19). Reason: the risk is in the *sequence* of
-`list` / `delete` / `add` calls against shared state (the code lists once, then runs a delete loop
-and an add loop), which a state-space explorer covers for every initial table and every claimed
-set. The model is a line-by-line model of `ReplaceRewrites`, not a design sketch: names and
-branches come from `dns/adguard.go`.
+`list` / `delete` / `add` calls against shared state (the code lists once, then runs a delete batch
+and an add batch; since upstream commit `7c0cd84` each batch dispatches its HTTP calls through
+`runRewriteTasks` with up to 8 concurrent workers), which a state-space explorer covers for every
+initial table, every claimed set and every completion order. The model is a line-by-line model of
+`ReplaceRewrites`, not a design sketch: names and branches come from `dns/adguard.go`.
 
 Files (all under this skill's directory):
 - `model/AdGuardRewriteSync.tla` — the model; `model/AdGuardRewriteSync.cfg` checks the three
@@ -62,15 +63,16 @@ Environment note: if Node refuses to strip TypeScript types for files under `nod
 (Node 26: `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`), run the statechart skill's scripts from
 a copy placed outside `node_modules`; that is an environment limitation, not a model problem.
 
-What the current code gives (checked 2026-12-16 against commit `8962b73`):
+What the current code gives (checked 2026-12-16 against commit `7c0cd84`):
 - Promises hold: `OutsidersUntouched`, `WantedStayEnabled`, `SyncComplete` (+ `NoDeadlock`).
 - Finding F1: `NoEmptyWindow` breaks. In the operator's words: when a claimed domain's answer
   changes, the sync deletes the old answer first and only then adds the new one, so for a moment
-  the domain has no rewrite at all. In code: the delete loop (`dns/adguard.go:219-232`) always
-  finishes before the add loop (`dns/adguard.go:234-255`). Days-to-day effect: a short window
-  during an IP change where that one domain resolves normally instead of to the chosen IP (the
-  whole table is no longer cleared, so other domains are unaffected). This is a finding to
-  report, not something to hide by weakening the rule.
+  the domain has no rewrite at all. In code: the delete batch (tasks built at
+  `dns/adguard.go:322-333`, awaited at `334-338`) always finishes before the add batch
+  (`340-363`) is dispatched; concurrency inside a batch does not change that order. Day-to-day
+  effect: a short window during an IP change where that one domain resolves normally instead of
+  to the chosen IP (the whole table is no longer cleared, so other domains are unaffected). This
+  is a finding to report, not something to hide by weakening the rule.
 
 ## What is verified, and what is not
 
@@ -82,26 +84,30 @@ Bounds (package constants in `model/AdGuardRewriteSync.cfg`):
   Domains are independent in the algorithm (each delete/add step and each guard looks only at
   that entry's own domain), so one domain stands in for any number of domains; answer lists are
   walked the same way, but the model explores only up to two answers — not arbitrary length.
-- `table0` is the single `list()` call at `dns/adguard.go:195`; one sync starts from an arbitrary
+- `table0` is the single `list()` call at `dns/adguard.go:296`; one sync starts from an arbitrary
   table and ends in `done` (self-loop), so consecutive syncs compose: each sync's guarantee is
-  quantified over all starting tables.
+  quantified over all starting tables. Deleting and adding are each one batch; the batch's HTTP
+  calls run concurrently (`runRewriteTasks`, `dns/adguard.go:230-287`), and the model's
+  nondeterministic order of single-entry steps covers every completion order of a batch. The
+  batch boundary is preserved (all deletions finish before any addition is dispatched).
 
 Coverage record (model element → code):
 
 | Model | Code it describes |
 | --- | --- |
-| `table` (per (domain, answer): absent / enabled / disabled) | rewrite entries returned by `list()` (`dns/adguard.go:132-142`), entry fields `Domain`, `Answer`, `Enabled` (`agRewrite` 120-125) |
-| `table0`, `WasEnabled(d,a)` | the one snapshot taken at `ReplaceRewrites` 195, and `have` built from it (only `ent.Enabled` entries are put in `have`, 205-217) |
-| `Deletable(d,a)` / `DeleteStep` | delete loop 219-232: skip if the domain is not in `want` (207-210 in the first loop), keep if `ent.Enabled && allowed[ent.Answer]`, otherwise `removeRewrite(ent)`; phase changes to `add` when no listed entry qualifies |
-| `Addable(d,a)` / `AddStep` | add loop 234-255: for sorted domains/answers in `want`, skip when `have[d][a]`, otherwise `addRewrite(d,a)`; phase `done` when nothing is left |
+| `table` (per (domain, answer): absent / enabled / disabled) | rewrite entries returned by `list()` (`dns/adguard.go:159-169`), entry fields `Domain`, `Answer`, `Enabled` (`agRewrite`, around 147-152) |
+| `table0`, `WasEnabled(d,a)` | the one snapshot taken at `ReplaceRewrites` 296, and `have` built from it (only `ent.Enabled` entries are put in `have`, 306-318) |
+| `Deletable(d,a)` / `DeleteStep` | delete batch: task built at 322-333 (skip if the domain is not in `want`: first loop 308-311; keep if `ent.Enabled && allowed[ent.Answer]`: 328-330), executed by `runRewriteTasks(removals)` at 334-338; phase changes to `add` when no listed entry qualifies |
+| `Addable(d,a)` / `AddStep` | add batch: `additions` built at 340-360 (skip when `have[d][a]`), executed by `runRewriteTasks(additions)` at 361-363; phase `done` when nothing is left |
 | `want` | the caller's `map[string]map[string]bool` (built by `rewritePlan` + `mergeHostsWant`; not modelled here) |
-| `OutsidersUntouched` | the `stats.Kept++ / continue` branch for `!managed` at 207-210 |
-| `WantedStayEnabled`, `SyncComplete` | the diff-convergence contract described at 170-191 and realised by 219-255 |
+| `OutsidersUntouched` | the `stats.Kept++ / continue` branch for `!managed` at 308-311 |
+| `WantedStayEnabled`, `SyncComplete` | the diff-convergence contract described at 197-218 ("只动 want 里点名的域名") and realised by 306-363 |
 
 Not covered (state each time you report a pass):
-- API errors, `doWithRetry`, partial failure mid-loop (the real code returns on the first error;
-  the model has no failing action). A failed sync leaves the next sync to recompute from a fresh
-  `list()` — that re-entry is outside the model.
+- API errors, `doWithRetry`, and the partial-failure behaviour of `runRewriteTasks`
+  (`dns/adguard.go:230-287`: the first error stops new tasks, in-flight tasks still complete, and
+  `ReplaceRewrites` returns the error) — the model has no failing action. A failed sync leaves
+  the next sync to recompute from a fresh `list()` — that re-entry is outside the model.
 - Everything outside `ReplaceRewrites`: computing `want` (`rewritePlan`, `rewriteAnswers`,
   `mergeHostsWant`, hosts ledger), SyncStats counts, the record domain `*.` wildcard derivation,
   concurrent syncs / `running` guard, scheduler, config persistence.
@@ -111,20 +117,23 @@ Not covered (state each time you report a pass):
 
 ## When the code or the model changes
 
-Sync commit: **`8962b73`** (2026-11-25, "后台加固：候选接口口令 + 保存设置不再持锁校验") — the
-commit at which the model was last confirmed to describe `dns/adguard.go` and the run above was
-made.
+Sync commit: **`7c0cd84`** (2026-12-16, "fix(web): 后台可访问性批量修复（焦点/命名/对比度/地标） (#20)") —
+the commit at which the model was last confirmed to describe `dns/adguard.go` and the run above
+was made. History: first confirmed at `8962b73`; after upstream 1.8.x the `ReplaceRewrites` body
+changed (line numbers, and both loops now dispatch through `runRewriteTasks` with 8 workers) —
+re-read on 2026-12-16, the three guards/conditions and the delete-before-add batch order are
+unchanged, so the model semantics stayed the same; text references and this commit were updated.
 
 Before trusting a pass after any code change:
-1. `git diff 8962b73..HEAD -- dns/adguard.go` (or compare against the sync commit in this file).
+1. `git diff 7c0cd84..HEAD -- dns/adguard.go` (or compare against the sync commit in this file).
    Empty → the modelled code is unchanged. Non-empty → re-read the changed lines; if the change
    touched the delete condition, the keep/skip guards, the add loop, the order of the two loops,
    or the `have` snapshot, update `Deletable` / `Addable` / `DeleteStep` / `AddStep` to mirror
    the new code **before** running, keep the invariant names and meanings, then run both configs.
 2. If the new code violates a promise, that is a finding: report the TLC counterexample (state
    by state) in code terms. Do not relax the invariant to make it pass.
-3. Only after the model matches the code and the run is understood, change `8962b73` here to the
-   new commit and add one line saying what was re-confirmed.
+3. Only after the model matches the code and the run is understood, change the sync commit here
+   (currently `7c0cd84`) to the new commit and add one line saying what was re-confirmed.
 4. If you only want to know whether the last commit touched the modelled code:
    `git log -1 --format=%h -- dns/adguard.go`.
 
@@ -149,8 +158,9 @@ to bring the model and its sync commit back in line.
 
 ## A second target (close, not verified here)
 
-`rewritePlan` (`web/server.go:1503-1521`) and `mergeHostsWant` (`web/hosts.go:221-257`) decide
-what `want` contains: which domains are claimed, which answers survive turning a family off, how
-hosts entries yield to accelerated domains and how stale ledger entries become "clear" sets. They
-are pure functions of `config.Config` over small sets; an exhaustive Go test over small
-domain/hosts/ledger combinations would fit them better than TLA+. Not covered by this skill.
+`rewritePlan` (`web/server.go:1731-1749`), `rewritePlanClearing` (`web/server.go:1751-1770`) and
+`mergeHostsWant` (`web/hosts.go:222-258`) decide what `want` contains: which domains are claimed, which answers
+survive turning a family off, how hosts entries yield to accelerated domains and how stale ledger
+entries become "clear" sets. They are pure functions of `config.Config` over small sets; an
+exhaustive Go test over small domain/hosts/ledger combinations would fit them better than TLA+.
+Not covered by this skill.

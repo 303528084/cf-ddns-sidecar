@@ -29,8 +29,10 @@ python .dsh/skills/verify-cf-ddns-sidecar/scripts/launch.py
 - Starts `<binary> -listen 127.0.0.1:<port>` with `CFDDNS_CONFIG=<run>/data/config.json` and
   `CFDDNS_BACKUP_DIR=<run>/backup`, and with `DSA_PASSWORD`, `CFDDNS_PORT`,
   `CFDDNS_PASSWORD_SEED` removed from the child env, so the app generates its own password into
-  `data/dashboard-password` and the data dir is isolated. `CFDDNS_ENGINE` is left at its default
-  (`/app/cfnb/main.py`), which does not exist locally — see Gotchas for 立即测速.
+  `data/dashboard-password` and the data dir is isolated. Since 1.8 the binary uses its built-in
+  Go speed engine (`engine/native.go`, selected in `main.go`): 立即测速 / IPv6 探测 need no Python.
+  Only `CFDDNS_SPEED_ENGINE=python` falls back to the old cfnb script, which then needs `python3`
+  plus `aiohttp`/`requests`/`brotli` and `CFDDNS_ENGINE` (see Gotchas).
 - Ready when `/api/health` returns `{"status":"ok","version":"verify"}` **and**
   `data/dashboard-password` is non-empty (the script waits for both).
 - `run.json` holds `pid`, `port`, `url`, `version`, `password`, `config_path`, `data_dir`,
@@ -57,7 +59,7 @@ Read-only checks, one PASS/FAIL line each; exit 0 only when all pass:
 6. `GET /api/status` with the token is 200 with the same version;
 7. `data/config.json` exists in the run's data dir.
 
-Prints `DOCTOR: OK — safe to drive` or `DOCTOR: FAILED — do not drive this instance; stop.py then relaunch`.
+Prints `DOCTOR: OK - safe to drive` or `DOCTOR: FAILED - do not drive this instance; stop.py then relaunch`.
 Run it before driving whenever anything looks off (port already taken, wrong build, stale run dir).
 
 ## Drive
@@ -98,8 +100,10 @@ Stable handles (ids/classes in `web/static/index.html`):
 
 - Login: `#pw`, `#login-go`, `#login-err`; dashboard container `#app`, version badge `#ver`, page title `#page-title`.
 - Nav: `nav.nav a[data-page="page-overview|domains|adguard|ddns|speed|history|backup|password"]`; page sections `#page-*`.
-- Header: `button[onclick="saveAll()"]` (保存全部设置), `button[onclick="logout()"]` (退出登录).
-- Toast `#toast` (gets class `show` for ~2.2 s); global error box `#s-err`; log drawer `#drawer` / `#logs`.
+- Header: `button[onclick="saveAll()"]` (id `#btn-save-all`, 保存全部设置; the button may be hidden
+  until a setting is dirty), `button[onclick="logout()"]` (退出登录).
+- Toast `#toast` (gets class `show` for ~2.2 s); global error box `#s-err`; log drawer `#drawer`,
+  toggle `#drawer-toggle`, body `#logs`, buttons `#btn-copy-log` / `#btn-clear-log` (清除).
 - Per-page control ids and exact selectors are in the feature files; they are the user-visible labels plus these ids.
 - HTTP API (same origin): `GET /api/health` and `POST /api/login {"password":"…"}` are open; every other `/api/*` needs `Authorization: Bearer <token>` (token from login, also stored at `localStorage.cfddns_token`, and a cookie is set). Use the API for read-back, drive the page for proof.
 
@@ -124,8 +128,9 @@ Feature recipes: start at `features/README.md`.
   `POST /api/config` is not UI proof.
 - "Dry-run"/"read-only" names are not evidence: 测试密钥 still calls the provider API; verify the
   actual network/store effect, not the label.
-- Report missing preconditions honestly (e.g. local `立即测速` has no engine): state the blocked
-  journey, do not substitute a different path and call it verified.
+- Report missing preconditions honestly (e.g. DDNS provider checks hit the real provider API, or
+  立即测速 without outbound network): state the blocked journey, do not substitute a different
+  path and call it verified.
 
 ## Cleanup
 
@@ -158,8 +163,9 @@ Trouble-shooting:
 
 - **A journey fails mid-way.** `stop.py`, relaunch, rerun; never reuse a half-driven run for a
   clean result. Evidence of the failed attempt stays in the evidence dir as history.
-- **Login says `未登录` / 401.** The token is derived from the current password; if you changed it,
-  use the new one. A run whose data dir was reused across passwords will reject the old token.
+- **Login says `未登录` / 401.** Since 1.8 sessions live in a server-side in-memory table: a process
+  restart (relaunch) drops the row, 退出登录 drops the current row, and a password change clears
+  all rows. Log in again with `run.json`'s password; never carry a token across a relaunch.
 - **Port or pid mismatch.** Run `doctor.py`; if the recorded pid is gone the run is dead, stop and relaunch.
 - **Go not found.** Set `CFDDNS_GO=D:\tools\go\bin\go.exe`.
 - **`verify` skill tests run against a shared machine.** Defaults keep the instance on
@@ -170,9 +176,11 @@ Trouble-shooting:
 - Default `interval_minutes` is 60: a run living longer than that will start a real speed test
   (which also writes AdGuard/DDNS if configured). Keep runs short, or set interval `0` through
   the UI early.
-- 立即测速 / IPv6 探测 spawn `python3 third_party/cfnb/main.py` and need `aiohttp`, `requests`,
-  `brotli` plus outbound network. This Windows box has neither, and `CFDDNS_ENGINE` defaults to
-  the container path `/app/cfnb/main.py`; those two journeys report the unmet precondition.
+- 立即测速 / IPv6 探测 use the built-in Go engine by default and need outbound network only. A
+  round takes ~3–5 s but really downloads ~40–64 MB (README: 5–8 finalists × 8 MB), so start one
+  deliberately. `CFDDNS_SPEED_ENGINE=python` falls back to `python3 third_party/cfnb/main.py`
+  (needs `aiohttp`, `requests`, `brotli`; `CFDDNS_ENGINE` points at the script) — this box has
+  neither, so that fallback path reports an unmet precondition.
 - `DSA_PASSWORD` in the environment overrides the password file and disables password changes
   (`登录密码由环境变量 DSA_PASSWORD 指定，这里改不了`). `launch.py` removes it from the child env;
   unset it yourself if you run the binary by hand.

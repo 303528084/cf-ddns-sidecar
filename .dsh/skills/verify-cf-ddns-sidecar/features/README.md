@@ -18,7 +18,7 @@ The app is a single Go binary that serves one web dashboard (embedded `web/stati
 - The login password is the one in `run.json` (read from the run's `data/dashboard-password`).
 - Defaults of a fresh run: no AdGuard address, no domains, no DDNS credentials, no last speed
   result, `interval_minutes=60`, `top_n=5`, `bandwidth_candidates=100`, IPv4 source mode
-  `builtin`, IPv6 source mode `off`.
+  `builtin`, IPv6 source mode `off`, hosts source empty, `hosts_sync_minutes=0`.
 
 ## Driving conventions
 
@@ -69,6 +69,7 @@ commands, and observable proof.
 - [Login and password](./login-and-password.md) covers signing in, the wrong-password error, signing out, and changing the dashboard password.
 - [Speed settings, runs and history](./speedtest.md) covers saving 测速设置, 立即测速, IPv6 探测, and the 历史测速 page. The reference journey proves `speed-settings-save`.
 - [Domains to accelerate](./domains.md) covers 检测 / 添加 / 包含子域 / 删除 / 全部删除 on 要加速的域名.
-- [AdGuard Home rewrites](./adguard.md) covers the connection info, the rewrite preview (看看现在写了哪几条), and the GitHub hosts source.
+- [AdGuard Home rewrites](./adguard.md) covers the connection info, the rewrite preview (读取重写), and the GitHub hosts source (including its own 同步间隔).
 - [DDNS record updates](./ddns.md) covers 域名解析 settings, saving credentials, 测试密钥, and 立即更新一次.
 - [Backup and restore](./backup.md) covers 导出配置文件 and 从文件恢复.
+- [Run logs drawer](./logs.md) covers the 运行日志 drawer: view, 复制全部, 清除.

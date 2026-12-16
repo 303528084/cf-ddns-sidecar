@@ -27,12 +27,14 @@ Preconditions:
 - **Validation guard.** Set `#dd-ttl` to `30` and save: the toast shows `保存失败：TTL 请填 0（用各服务商默认）或 60 到 86400 之间的秒数…`; the stored value is unchanged. Same for `#dd-count` above 20 and `#dd-min-speed` above 1000.
 - **Credentials save.** With provider `cloudflare` select, `#cred-fields` renders inputs with `data-cred` attributes (`CF_API_TOKEN`, `CF_ZONE_ID`). Fill them with dummy values, save, reload: the inputs are empty again and placeholders indicate a stored secret (`renderProvider` shows stored state); `ddns.env` contains the dummy values. (Clean up by deleting the run's data dir; never put real keys there.)
 - **测试密钥 without config.** Click `button[onclick="checkDDNS()"]`: `#dd-result` shows the missing-configuration error from the backend (no network call), and no credential is sent anywhere.
+- **立即更新一次 asks first (1.8).** Clicking `button[onclick="pushDDNS()"]` opens a browser `confirm()` (`现在就把当前最优 IP 写进域名解析？…这会在服务商那边真的改动记录，不是只读。`); register `page.on("dialog", lambda d: d.accept())` (or `d.dismiss()` for the cancel path) before clicking, otherwise the click hangs. After accepting without credentials, `#dd-result` shows the missing-configuration error instead of a write result.
 - **测试密钥 / 更新 with keys (not locally provable).** With credentials saved they call the live provider API. This repo has no endpoint override for providers; without a sandboxed zone or injected fake, record the journey as blocked on the provider boundary rather than claiming success.
 - **Proof.** Screenshot the saved settings and the `#dd-result` message; record the toast, the `/api/config` ddns fields, `config.json` `ddns` block, and the presence (not value) of each credential in `ddns.env`.
 
 ## Gotchas
 
 - `测试密钥` and `立即更新一次` use the **saved** settings; unsaved form edits are ignored until 保存全部设置.
+- `立即更新一次` opens a confirm dialog in 1.8; without an accepted dialog the request never runs. The cancel path changes nothing.
 - `立即更新一次` uses the last successful speed result; a fresh run has none, so even with credentials it would report nothing to write.
 - `ddns.env` is rewritten by 保存全部设置 with provider/domain/interval keys; keys you put in `ddns.env` for providers other than the selected one are preserved by the file updater.
 - `ddns_enabled` / `ddns_provider` etc. are only honoured for the scheduler when 启用 is ticked (`#dd-enabled`), but saving credentials/values does not need it.
