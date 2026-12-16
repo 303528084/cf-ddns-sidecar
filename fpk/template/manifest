@@ -12,5 +12,5 @@ ctl_stop=true
 service_port=8080
 checkport=false
 os_min_version=1.2.0
-changelog=hosts 关闭时清账本改走配置锁；escapeHtml 补单引号转义；外部响应加大小上限，DNS 1 MB、AdGuard 4 MB、IP 段与 hosts 源 8 MB；复制按钮和历史行改事件委托。1.8.2 的升级注意仍适用：需重新登录、GET 导出返回 405、桌面与后台不同主机时配 CFDDNS_FRAME_ANCESTORS；本版无新增破坏性变化。
+changelog=config_callback 写后台密码改为 0640/0600；upgrade_init 的备份副本去掉 o+r；Python 子进程只传白名单环境。1.8.3 的升级注意仍适用，本版无新增破坏性变化；真机保存应用设置后建议核对密码文件属组。
 disable_authorization_path=true
