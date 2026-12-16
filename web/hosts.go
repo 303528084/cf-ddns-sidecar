@@ -408,14 +408,50 @@ func (s *Server) syncHostsNow(cfg config.Config) bool {
 		return false
 	}
 
-	s.mu.Lock()
-	s.cfg.HostsEntries = entries
-	s.cfg.HostsSyncedAt = time.Now().Format("2006-01-02 15:04:05")
-	toSave := s.cfg.Clone()
-	s.mu.Unlock()
-	if err := toSave.Save(); err != nil {
-		log.Printf("保存配置失败: %v", err)
+	// 落盘这一段必须跟用户保存设置走同一套（见 rememberHosts）。
+	if !s.rememberHosts(entries) {
+		return true
 	}
+
 	s.appendLog("hosts 定时同步：" + note)
+	return true
+}
+
+// rememberHosts 把这一轮 hosts 账本记进配置并落盘。
+//
+// 和 rememberRewritten 是同一套协议：cfgMu → 克隆 → 保存 → 只在指针没换过时
+// 回写。以前是只持 s.mu 就地改 cfg 再 Save，用户点「保存全部设置」的同一时刻
+// 同步落盘，磁盘上会留下「hosts 新账本 + 用户旧设置」，重启后刚改的设置就没了。
+//
+// 落盘失败只打日志，不往回抛：账本没记上不影响这一轮已经写进 AdGuard 的结果，
+// 下一轮同步会再记一次。
+func (s *Server) rememberHosts(entries map[string]string) bool {
+	s.cfgMu.Lock()
+	s.mu.Lock()
+	cur := s.cfg
+	next := cur.Clone()
+	next.HostsEntries = entries
+	next.HostsSyncedAt = time.Now().Format("2006-01-02 15:04:05")
+	gen := s.cfgGen
+	s.mu.Unlock()
+
+	// 拿快照期间用户改了设置：这份已经过期，不能拿它覆盖磁盘。
+	if s.configGeneration() != gen {
+		s.cfgMu.Unlock()
+		return false
+	}
+	if err := next.Save(); err != nil {
+		s.cfgMu.Unlock()
+		log.Printf("保存配置失败: %v", err)
+		return false
+	}
+	s.mu.Lock()
+	// 保存期间配置可能已被替换；只在当前指针还是同一份时回写，
+	// 否则会把用户刚保存的设置盖掉。
+	if s.cfg == cur {
+		s.cfg = &next
+	}
+	s.mu.Unlock()
+	s.cfgMu.Unlock()
 	return true
 }

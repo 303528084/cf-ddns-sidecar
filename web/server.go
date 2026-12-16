@@ -92,6 +92,11 @@ type Server struct {
 	throttle    *loginThrottle
 	logFile     *applog.Log // 落盘的运行日志（可为 nil，表示只在内存里记）
 
+	// sessions 是服务端会话表：令牌里的随机 id → 过期时间。登出即删，
+	// 改密码即清空。只在内存里，重启后为空（此时所有旧令牌都会失效）。
+	sessMu   sync.Mutex
+	sessions map[string]time.Time
+
 	// cfgMu 串行化「克隆 → 落盘 → 替换内存」这一段。没有它，两个并发保存
 	// 都从旧快照出发，后写的那个会把前一个的改动整段丢掉。
 	// 锁顺序固定为 cfgMu → mu。
@@ -493,9 +498,13 @@ func sourcePlanText(src extraSources) string {
 
 // ---------- 认证 ----------
 //
-// 令牌用 HMAC 签名，服务端不存会话表：容器重启后登录状态不丢，签名密钥由密码派生，
-// 改密码即等于吊销全部旧令牌。令牌两种携带方式，按顺序取：Authorization: Bearer
-// （前端首选）、Cookie: cfddns_session（直连浏览器兜底）。必须支持第一种：飞牛把后台
+// 令牌用 HMAC 签名，另外在服务端留一张会话表（token 里的随机 id → 过期时间）：
+// 签名对只说明「这是我们发的」，表里还有这条才说明「这个会话没被登出过」。
+// 以前只有签名、不存表，退出登录只清浏览器那一边，令牌本身 30 天内照样能用。
+// 代价是重启（含升级容器）后表空了，需要重新登录一次。
+// 签名密钥仍然由密码派生，所以改密码本身也会让旧令牌全部失效。
+// 令牌两种携带方式，按顺序取：Authorization: Bearer（前端首选）、
+// Cookie: cfddns_session（直连浏览器兜底）。必须支持第一种：飞牛把后台
 // 嵌在 iframe 里，跨站上下文下浏览器可能根本不保存 Cookie，于是「登录成功 → 下一个
 // 请求又 401」，表现为输什么密码都提示未登录。
 
@@ -527,20 +536,40 @@ func (s *Server) hasValidSession(r *http.Request) bool {
 	return tok != "" && s.validToken(tok)
 }
 
-// signToken 生成 <过期时间戳>.<签名> 形式的令牌。
+// signToken 生成 <过期时间戳>.<会话 id>.<签名> 形式的令牌，并把它记进会话表。
 func (s *Server) signToken() string {
+	id := newSessionID()
+	if id == "" {
+		return ""
+	}
 	exp := strconv.FormatInt(time.Now().Add(sessionTTL).Unix(), 10)
-	return exp + "." + s.tokenSig(exp)
+	s.rememberSession(id, time.Now().Add(sessionTTL))
+	return exp + "." + id + "." + s.tokenSig(exp+"."+id)
 }
 
+// tokenSig 对「过期时间 + 会话 id」签名。id 也要进签名范围，
+// 否则改一下 id 就能拿另一个会话的签名去试。
 func (s *Server) tokenSig(payload string) string {
 	mac := hmac.New(sha256.New, s.signingKey())
 	mac.Write([]byte(payload))
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
+// parseToken 把令牌拆成三段，不做任何校验。
+func parseToken(tok string) (exp, id, sig string, ok bool) {
+	exp, rest, ok := strings.Cut(tok, ".")
+	if !ok {
+		return "", "", "", false
+	}
+	id, sig, ok = strings.Cut(rest, ".")
+	if !ok || id == "" {
+		return "", "", "", false
+	}
+	return exp, id, sig, true
+}
+
 func (s *Server) validToken(tok string) bool {
-	exp, sig, ok := strings.Cut(tok, ".")
+	exp, id, sig, ok := parseToken(tok)
 	if !ok {
 		return false
 	}
@@ -548,7 +577,80 @@ func (s *Server) validToken(tok string) bool {
 	if err != nil || time.Now().Unix() > n {
 		return false
 	}
-	return subtle.ConstantTimeCompare([]byte(s.tokenSig(exp)), []byte(sig)) == 1
+	if subtle.ConstantTimeCompare([]byte(s.tokenSig(exp+"."+id)), []byte(sig)) != 1 {
+		return false
+	}
+	// 签名对还不够：会话表里没有这条就说明已经登出（或程序重启过）。
+	// 登出、改密码能立刻生效靠的就是这一句。
+	return s.sessionAlive(id)
+}
+
+// ---------- 会话表 ----------
+
+// maxSessions 是会话表的上限。每登录一次加一条，正常用户撞不到；
+// 不封顶的话，拿着密码反复登录就能让这张表一直长。
+const maxSessions = 512
+
+func newSessionID() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+// rememberSession 记一条会话，顺手清掉已经过期的。
+func (s *Server) rememberSession(id string, exp time.Time) {
+	now := time.Now()
+	s.sessMu.Lock()
+	defer s.sessMu.Unlock()
+	if s.sessions == nil {
+		s.sessions = make(map[string]time.Time)
+	}
+	for k, v := range s.sessions {
+		if now.After(v) {
+			delete(s.sessions, k)
+		}
+	}
+	if len(s.sessions) >= maxSessions {
+		var oldest string
+		var oldestExp time.Time
+		for k, v := range s.sessions {
+			if oldest == "" || v.Before(oldestExp) {
+				oldest, oldestExp = k, v
+			}
+		}
+		delete(s.sessions, oldest)
+	}
+	s.sessions[id] = exp
+}
+
+// sessionAlive 查会话表。表里没有就是已登出，签名对也不算数。
+func (s *Server) sessionAlive(id string) bool {
+	s.sessMu.Lock()
+	defer s.sessMu.Unlock()
+	exp, ok := s.sessions[id]
+	if !ok {
+		return false
+	}
+	if time.Now().After(exp) {
+		delete(s.sessions, id)
+		return false
+	}
+	return true
+}
+
+// forgetSession 在登出时删掉一条会话，同一个令牌再拿来就是 401。
+func (s *Server) forgetSession(id string) {
+	s.sessMu.Lock()
+	delete(s.sessions, id)
+	s.sessMu.Unlock()
+}
+
+// clearSessions 在改密码后清空整张表。旧令牌的签名本来就因为换密钥失效了，
+// 这里再清一遍是为了堵住「把密码改回原来那串、旧令牌又活了」这条路。
+func (s *Server) clearSessions() {
+	s.sessMu.Lock()
+	s.sessions = nil
+	s.sessMu.Unlock()
 }
 
 // requestToken 先看 Authorization 头，再退回 Cookie。
@@ -595,6 +697,10 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	s.throttle.reset(key)
 	token := s.signToken()
+	if token == "" {
+		writeJSON(w, 500, map[string]string{"error": "生成登录会话失败，请重试"})
+		return
+	}
 	s.setSessionCookie(w, r, token)
 	writeJSON(w, 200, map[string]any{"ok": true, "token": token})
 }
@@ -617,7 +723,11 @@ func (s *Server) setSessionCookie(w http.ResponseWriter, r *http.Request, token 
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
-	// 令牌是无状态的，服务端没法单独吊销；清掉 Cookie 由前端清本地令牌即可。
+	// 先把这个令牌对应的会话删掉，再清 Cookie。只清浏览器那一边的话，
+	// 令牌本身（比如从 localStorage 复制出去的那份）还能一直用到过期。
+	if _, id, _, ok := parseToken(requestToken(r)); ok {
+		s.forgetSession(id)
+	}
 	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1})
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
@@ -679,10 +789,14 @@ func (s *Server) handlePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 令牌签名密钥由密码派生，改完密码旧令牌全部失效。这里直接换发一个新的，
+	// 改完密码旧令牌全部失效：签名密钥换了，这里连会话表一起清掉，
+	// 免得把密码又改回原来那串时旧令牌重新生效。之后换发一个新的，
 	// 免得用户改完密码把自己踢下线、还要再登一次。
+	s.clearSessions()
 	token := s.signToken()
-	s.setSessionCookie(w, r, token)
+	if token != "" {
+		s.setSessionCookie(w, r, token)
+	}
 	log.Printf("[信息] 后台登录密码已修改")
 	writeJSON(w, 200, map[string]any{"ok": true, "token": token})
 }

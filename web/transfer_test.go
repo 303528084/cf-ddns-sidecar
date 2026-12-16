@@ -507,7 +507,16 @@ func TestExportImportEndToEnd(t *testing.T) {
 	token := s.signToken()
 
 	// ---- 导出 ----
-	req := httptest.NewRequest(http.MethodGet, "/api/config/export", nil)
+	// GET 必须被拒：那个地址能被别的站点直接导航打开，白送一份带密钥的文件。
+	getReq := httptest.NewRequest(http.MethodGet, "/api/config/export", nil)
+	getReq.Header.Set("Authorization", "Bearer "+token)
+	getRec := httptest.NewRecorder()
+	s.Handler().ServeHTTP(getRec, getReq)
+	if getRec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("导出只收 POST，GET 应 405，实际 %d", getRec.Code)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/config/export", nil)
 	req.Header.Set("Authorization", "Bearer "+token)
 	rec := httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, req)

@@ -449,8 +449,11 @@ func parseBundle(raw []byte) (bundle, []string, error) {
 }
 
 // handleExport 把当前设置（含密钥）打包成一个文件返回。
+//
+// 只收 POST：GET 的话，别的站点一句 window.location 就能让已登录用户的浏览器
+// 直接下载一份带全部密钥的文件（SameSite=Lax 不拦顶级导航），属于白送泄露机会。
 func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
+	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}

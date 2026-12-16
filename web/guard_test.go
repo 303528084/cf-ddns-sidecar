@@ -249,8 +249,11 @@ func TestSecurityHeaders(t *testing.T) {
 	if csp == "" {
 		t.Fatal("缺少 Content-Security-Policy")
 	}
-	if !strings.Contains(csp, "frame-ancestors *") {
-		t.Errorf("CSP 应允许被 iframe 嵌入，实际=%q", csp)
+	if strings.Contains(csp, "frame-ancestors *") {
+		t.Errorf("不能让任意站点嵌入（点击劫持），实际=%q", csp)
+	}
+	if !strings.Contains(csp, "frame-ancestors 'self'") {
+		t.Errorf("至少要允许同源嵌入，实际=%q", csp)
 	}
 	if !strings.Contains(csp, "default-src 'self'") {
 		t.Errorf("CSP 应限制默认来源为同源，实际=%q", csp)
@@ -260,6 +263,43 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 	if rec.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Error("缺少 X-Content-Type-Options: nosniff")
+	}
+}
+
+// TestFrameAncestors 验证嵌入限制：同源 + 同主机任意端口。
+//
+// 飞牛桌面是 iframe（fpk/template/app/ui/config），父页面和本后台同主机、
+// 不同端口，所以只写 'self' 会把桌面入口挡成白屏；而 * 又等于谁都能套一层
+// 透明 iframe 骗点击。这条用例把两边都钉住。
+func TestFrameAncestors(t *testing.T) {
+	cspFor := func(host string, headers map[string]string) string {
+		req := mkReq("GET", "/", "192.168.1.10:5000", headers)
+		req.Host = host
+		rec := httptest.NewRecorder()
+		securityHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})).ServeHTTP(rec, req)
+		return rec.Header().Get("Content-Security-Policy")
+	}
+
+	got := cspFor("nas.local:8080", nil)
+	if !strings.Contains(got, "frame-ancestors 'self' http://nas.local:*") {
+		t.Errorf("应允许同主机的桌面 iframe 嵌入，实际=%q", got)
+	}
+
+	got = cspFor("nas.local:8080", map[string]string{"X-Forwarded-Proto": "https"})
+	if !strings.Contains(got, "frame-ancestors 'self' https://nas.local:*") {
+		t.Errorf("HTTPS 下应写成 https 来源，实际=%q", got)
+	}
+
+	// Host 头里有非法字符时只留 'self'，不把字符串原样拼进响应头。
+	got = cspFor("evil;script-src *", nil)
+	if strings.Contains(got, "evil") {
+		t.Errorf("奇怪的 Host 不该进 CSP，实际=%q", got)
+	}
+
+	t.Setenv("CFDDNS_FRAME_ANCESTORS", "'self' https://desk.example.com")
+	got = cspFor("nas.local:8080", nil)
+	if !strings.Contains(got, "frame-ancestors 'self' https://desk.example.com") {
+		t.Errorf("显式配置应替换默认值，实际=%q", got)
 	}
 }
 

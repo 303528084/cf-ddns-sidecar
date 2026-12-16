@@ -320,10 +320,14 @@ func (t *loginThrottle) evictLocked(n int) {
 
 // securityHeaders 给所有响应加安全头。
 //
-// 特别注意：这里**绝对不能**加 X-Frame-Options，CSP 里也不能写
-// frame-ancestors 'none' / 'self'。飞牛桌面是用 iframe 嵌入本后台的，
-// 一旦禁止被嵌入，用户点桌面图标就是一片白（v1.0.0 刚因为「图标指错端口」
-// 白过一次，不能再自己制造一次）。
+// 关于嵌入：飞牛桌面是用 iframe 嵌本后台的（fpk/template/app/ui/config 里
+// type=iframe），父页面是桌面自己、子和父同主机不同端口。所以不能写
+// frame-ancestors 'self'（桌面图标点开变成白屏），也不能继续用 *（任何站点
+// 都能套一层透明 iframe 骗点击）。默认放行「同源 + 同主机任意端口」，
+// 父页面跟本后台不同主机时用 CFDDNS_FRAME_ANCESTORS 精确指定。
+//
+// 仍然不加 X-Frame-Options：它只认 SAMEORIGIN/DENY 这种粗粒度值，
+// 挡不住桌面入口，约束统一交给 CSP 的 frame-ancestors。
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -339,9 +343,46 @@ func securityHeaders(next http.Handler) http.Handler {
 				"connect-src 'self'; "+
 				"base-uri 'self'; "+
 				"form-action 'self'; "+
-				"frame-ancestors *")
+				"frame-ancestors "+frameAncestors(r))
 		next.ServeHTTP(w, r)
 	})
+}
+
+// frameAncestors 生成 CSP 的 frame-ancestors。
+//
+// 默认值 = 'self' + 当前请求的主机名（端口不限）。端口只能这么写：桌面和
+// 本后台不是同一个端口，CSP 里没有「同主机任意端口」的语法。主机名来自
+// Host 头，它是客户端给的，但浏览器算来源用的是自己地址栏里的地址，
+// 这里回显什么改不了别人的来源；只是不能把奇怪字符原样拼进响应头。
+func frameAncestors(r *http.Request) string {
+	if v := strings.TrimSpace(os.Getenv("CFDDNS_FRAME_ANCESTORS")); v != "" {
+		return v
+	}
+	host := hostOnly(r.Host)
+	if host == "" || !plainHost(host) {
+		return "'self'"
+	}
+	scheme := "http"
+	if isHTTPS(r) {
+		scheme = "https"
+	}
+	if strings.Contains(host, ":") {
+		host = "[" + host + "]" // IPv6 字面量在 CSP 里要带方括号
+	}
+	return "'self' " + scheme + "://" + host + ":*"
+}
+
+// plainHost 只放行像主机名的值，挡掉空格、分号这类能拼出别的 CSP 指令的字符。
+func plainHost(h string) bool {
+	for _, c := range h {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
+		case c == '.' || c == '-' || c == ':' || c == '_':
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // ---------- 登录限流用到的响应辅助 ----------
