@@ -25,3 +25,7 @@ __pycache__/
 
 # 可访问性复查的截图与 axe 结果：只作本地留档，不进仓库
 evidence/
+
+# 验证技能（.dsh/skills/verify-cf-ddns-sidecar）产生的本机运行目录与证据，连同密钥，不提交
+.dsh/verify-runs/
+.dsh/verify-evidence/
