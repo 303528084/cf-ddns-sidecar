@@ -35,6 +35,29 @@ func IsClientError(err error) bool {
 	return errors.As(err, &apiErr) && apiErr.StatusCode >= 400 && apiErr.StatusCode < 500
 }
 
+// maxResponseBytes 是一次 AdGuard 响应最多读多少。
+//
+// /control/rewrite/list 是整张表全量返回，几千条也就几百 KB；4MB 留足余量。
+// 上限只为防对端返回一个无限长的响应把内存吃光。
+const maxResponseBytes = 4 << 20
+
+// errResponseTooLarge 表示响应超过 maxResponseBytes。单独一个值是为了让
+// doWithRetry 不重试：对端每条都超长时，重试只会白等几秒。
+var errResponseTooLarge = fmt.Errorf("AdGuard 响应超过 %d MB，已停止读取", maxResponseBytes>>20)
+
+// readBody 读响应体，超限返回 errResponseTooLarge。
+// 用 max+1 判断而不是直接截断：截断后 JSON 报的错和真实原因没关系。
+func readBody(r io.Reader) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(r, maxResponseBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > maxResponseBytes {
+		return nil, errResponseTooLarge
+	}
+	return data, nil
+}
+
 // adguardClient AdGuard Home 的 Provider 实现（在线管理型，HTTP API CRUD）。
 type adguardClient struct {
 	url      string
@@ -89,7 +112,10 @@ func (c *adguardClient) do(method, path string, body any) ([]byte, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	data, _ := io.ReadAll(resp.Body)
+	data, err := readBody(resp.Body)
+	if err != nil {
+		return nil, err
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return data, &APIError{Method: method, Path: path, StatusCode: resp.StatusCode, Body: string(data)}
 	}
@@ -111,7 +137,7 @@ func (c *adguardClient) doWithRetry(method, path string, body any, attempts int)
 			return data, nil
 		}
 		lastErr = err
-		if IsClientError(err) {
+		if IsClientError(err) || errors.Is(err, errResponseTooLarge) {
 			return nil, err
 		}
 	}

@@ -3,9 +3,31 @@ package ddns
 
 import (
 	"fmt"
+	"io"
 	"net/netip"
 	"strings"
 )
+
+// maxResponseBytes 是一次服务商响应最多读多少。
+//
+// 四家的写接口和记录查询都是几 KB 的 JSON，1MB 已经远超正常值。上限只为防对端
+// （或链路上的中间人）拿一个无限长的响应把内存吃光，不是业务限制。
+const maxResponseBytes = 1 << 20
+
+// readBody 读响应体，超过上限直接报错。
+//
+// 用 LimitReader(max+1) 而不是 LimitReader(max)：后者会把超长响应悄悄截断，
+// 后面 JSON 解析报的「unexpected end of JSON input」跟真实原因没关系。
+func readBody(r io.Reader) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(r, maxResponseBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > maxResponseBytes {
+		return nil, fmt.Errorf("服务商响应超过 %d KB，已停止读取", maxResponseBytes>>10)
+	}
+	return data, nil
+}
 
 // 记录类型。用常量而不是到处写 "A"/"AAAA"：写错了服务商不会报错，只会把记录
 // 写到另一个类型上去（或找不到记录）。

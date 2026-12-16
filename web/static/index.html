@@ -3095,7 +3095,7 @@ function setStat(id, text, color) {
 }
 
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 // skeletonRows 画首屏骨架：n 行，每行一条灰条，行高和真实行一致（44），

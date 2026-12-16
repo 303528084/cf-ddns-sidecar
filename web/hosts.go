@@ -409,7 +409,7 @@ func (s *Server) syncHostsNow(cfg config.Config) bool {
 	}
 
 	// 落盘这一段必须跟用户保存设置走同一套（见 rememberHosts）。
-	if !s.rememberHosts(entries) {
+	if !s.rememberHosts(entries, time.Now().Format("2006-01-02 15:04:05")) {
 		return true
 	}
 
@@ -423,15 +423,18 @@ func (s *Server) syncHostsNow(cfg config.Config) bool {
 // 回写。以前是只持 s.mu 就地改 cfg 再 Save，用户点「保存全部设置」的同一时刻
 // 同步落盘，磁盘上会留下「hosts 新账本 + 用户旧设置」，重启后刚改的设置就没了。
 //
+// entries 为 nil、syncedAt 为空就是「收回」：关掉 hosts 源、记录已经从 AdGuard
+// 删掉之后把账本清空。两条路都从这个入口走，省得再各写一份落盘代码。
+//
 // 落盘失败只打日志，不往回抛：账本没记上不影响这一轮已经写进 AdGuard 的结果，
 // 下一轮同步会再记一次。
-func (s *Server) rememberHosts(entries map[string]string) bool {
+func (s *Server) rememberHosts(entries map[string]string, syncedAt string) bool {
 	s.cfgMu.Lock()
 	s.mu.Lock()
 	cur := s.cfg
 	next := cur.Clone()
 	next.HostsEntries = entries
-	next.HostsSyncedAt = time.Now().Format("2006-01-02 15:04:05")
+	next.HostsSyncedAt = syncedAt
 	gen := s.cfgGen
 	s.mu.Unlock()
 

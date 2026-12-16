@@ -1,11 +1,13 @@
 package dns
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -273,5 +275,25 @@ func TestReplaceRewritesWritesConcurrently(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&maxInFlight); got < 2 {
 		t.Fatalf("写入应并行发生，服务端观测到的最大并发是 %d", got)
+	}
+}
+
+// TestAdGuardResponseTooLarge 响应超限要直接报错，而且不重试。
+//
+// 以前是 io.ReadAll 无限读：AdGuard 地址填错、指向一个会吐大文件的服务，
+// 就能把这台 NAS 的内存吃光。/control/rewrite/list 是整表返回，所以上限给到 4MB。
+func TestAdGuardResponseTooLarge(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		_, _ = w.Write(bytes.Repeat([]byte("x"), maxResponseBytes+1))
+	}))
+	defer srv.Close()
+
+	if _, err := clientFor(srv).ListRewrites(); err == nil || !strings.Contains(err.Error(), "超过") {
+		t.Fatalf("超限响应应报「超过」，实际 %v", err)
+	}
+	if n := atomic.LoadInt32(&hits); n != 1 {
+		t.Errorf("超限不该重试，实际请求了 %d 次", n)
 	}
 }

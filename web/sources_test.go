@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"net/http"
@@ -293,5 +294,27 @@ func TestFetchSourceTextsKeepsInputOrderAndRunsConcurrently(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&maxInFlight); got < 2 {
 		t.Fatalf("链接应并发下载，服务端观测到的最大并发是 %d", got)
+	}
+}
+
+// TestFetchSourceTextTooLarge 来源文件超过 8MB 要报错，不能静默截断。
+//
+// 截断的话，一份被截掉后半段的 hosts 清单看起来像「源里就这么多」：
+// 几个域名悄悄消失，日志里还写着同步成功。优选 IP 段那边也走同一个函数。
+func TestFetchSourceTextTooLarge(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write(bytes.Repeat([]byte("x"), maxSourceBytes+1))
+	}))
+	defer srv.Close()
+
+	text, err := fetchSourceText(context.Background(), srv.URL)
+	if err == nil {
+		t.Fatalf("超限来源应报错，实际拿到 %d 字节", len(text))
+	}
+	if text != "" {
+		t.Errorf("报错时不该返回半截内容，实际 %d 字节", len(text))
+	}
+	if !strings.Contains(err.Error(), "超过") {
+		t.Errorf("错误信息应说明是内容太大，实际 %q", err)
 	}
 }
