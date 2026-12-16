@@ -3213,10 +3213,14 @@ function copyIP(ip) {
 
 // ipCell 画一个地址单元格：地址 + 鼠标移上去才出现的复制按钮。
 // 三处（v4 结果表、v6 结果表、历史明细）都走这里，免得图标大小、
-// 点击行为在各处长歪；stopPropagation 是为了点复制时别把历史那行也点开。
+// 点击行为在各处长歪。
+//
+// 地址放在 data-ip 里，点击交给顶层那份委托监听（见文件末尾），
+// 不拼进 onclick：这个值来自引擎输出和历史记录，以前是把它拼成
+// copyIP('…') 塞进 onclick，值里带一个单引号就能截断那个字符串。
 function ipCell(ip, cls) {
   const v = ip || "";
-  const btn = v ? `<button class="cpbtn" title="复制这个地址" onclick="event.stopPropagation();copyIP('${escapeHtml(v)}')">
+  const btn = v ? `<button class="cpbtn" data-ip="${escapeHtml(v)}" title="复制这个地址">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
     </button>` : "";
   return `<td class="${cls}"><span class="ipx">${escapeHtml(v)}${btn}</span></td>`;
@@ -3832,9 +3836,8 @@ function renderHistory() {
     const dur = r.dur > 0 ? r.dur + " 秒" : dash;
     const pill = ok ? `<span class="pill ok">成功</span>` : `<span class="pill bad">失败</span>`;
     // tabindex + role=button：这一行是能点开的，键盘也得能走到。
-    // Enter / Space 与点一下等价（见 histKey）。
-    return `<tr onclick="openRoundDetail(${i})" tabindex="0" role="button"
-      onkeydown="histKey(event,${i})" title="点开看这一轮的节点"
+    // 打开哪一轮放在 data-idx 里，点击/按键由文件末尾的委托监听接住。
+    return `<tr data-idx="${i}" tabindex="0" role="button" title="点开看这一轮的节点"
       aria-label="${escapeHtml(shortTime(r.at))} ${ok ? "成功" : "失败"}，打开这一轮的节点">
       <td class="h-time">${escapeHtml(shortTime(r.at))}</td>
       <td class="h-trg">${escapeHtml(r.trigger || "")}</td>
@@ -3877,13 +3880,6 @@ function detTable(name, nodes) {
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
-}
-
-// 历史表里那一行是 role=button：Enter / Space 要能打开，Space 得拦掉默认的翻页滚动。
-function histKey(e, idx) {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  e.preventDefault();
-  openRoundDetail(idx);
 }
 
 function openRoundDetail(idx) {
@@ -4049,6 +4045,28 @@ window.addEventListener("hashchange", goPageByHash);
 // 冒泡阶段接会漏掉那些自己 stopPropagation 的，捕获阶段都能看到。
 document.addEventListener("input", refreshDirty, true);
 document.addEventListener("change", refreshDirty, true);
+
+// 复制按钮和历史行用事件委托接，不在 HTML 属性里拼 JS 字符串：
+// 地址来自引擎输出和历史记录，拼进 onclick 的单引号串里，一个单引号就能截断它；
+// 行号也一样，data-idx 读出来是纯数字，再交给 openRoundDetail。
+document.addEventListener("click", e => {
+  const copy = e.target.closest(".cpbtn");
+  if (copy) {
+    // 历史明细那张表就在弹窗里，点复制别顺带把弹窗又开一次。
+    e.stopPropagation();
+    copyIP(copy.dataset.ip);
+    return;
+  }
+  const row = e.target.closest("#hist-list tr[data-idx]");
+  if (row) openRoundDetail(Number(row.dataset.idx));
+});
+// 历史行是 role=button：Enter / Space 要能打开，Space 得拦掉默认的翻页滚动。
+document.addEventListener("keydown", e => {
+  const row = e.target.closest("#hist-list tr[data-idx]");
+  if (!row || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  openRoundDetail(Number(row.dataset.idx));
+});
 
 boot();
 </script>
