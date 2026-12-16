@@ -1,0 +1,1300 @@
+{
+  "generatedAt": "2026-12-16T02:44:38.666Z",
+  "chrome": "Chrome/157.0.8103.38",
+  "tool": "puppeteer-core 26.2.0 + CDP PerformanceObserver",
+  "profiles": {
+    "none": {
+      "latency": 0,
+      "down": -1,
+      "up": -1,
+      "cpu": 1,
+      "label": "无节流"
+    },
+    "fast3g": {
+      "latency": 562.5,
+      "down": 209715.2,
+      "up": 96000,
+      "cpu": 4,
+      "label": "Fast 3G（DevTools 预设：1.6Mbps/750kbps/562.5ms，CPU 4x）"
+    },
+    "fast4g": {
+      "latency": 40,
+      "down": 1179648,
+      "up": 196608,
+      "cpu": 1,
+      "label": "Fast 4G（Lighthouse desktopDense4G：9Mbps/1.5Mbps/40ms，CPU 1x）"
+    }
+  },
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  },
+  "runs": {
+    "login-desktop-none": {
+      "fcp": 108,
+      "lcp": {
+        "ms": 108,
+        "size": 9300,
+        "element": "DIV.foot"
+      },
+      "cls": 0,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 2,
+      "transferBytes": 215207,
+      "decodedBytes": 214340,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 401,
+          "enc": 454,
+          "dec": 28,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "overview-desktop-none": {
+      "fcp": 44,
+      "lcp": {
+        "ms": 44,
+        "size": 5070,
+        "element": "DIV#v6probe-note.v6-sec-note"
+      },
+      "cls": 0.0001,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ],
+      "clickInp": {
+        "ms": 16,
+        "count": 3
+      }
+    },
+    "login-desktop-fast3g": {
+      "fcp": 944,
+      "lcp": {
+        "ms": 976,
+        "size": 9300,
+        "element": "DIV.foot"
+      },
+      "cls": 0.0075,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 2,
+      "transferBytes": 215207,
+      "decodedBytes": 214340,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 401,
+          "enc": 454,
+          "dec": 28,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "overview-desktop-fast3g": {
+      "fcp": 928,
+      "lcp": {
+        "ms": 928,
+        "size": 9300,
+        "element": "DIV.foot"
+      },
+      "cls": 0.0001,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ],
+      "clickInp": {
+        "ms": 56,
+        "count": 3
+      }
+    },
+    "login-desktop-fast4g": {
+      "fcp": 108,
+      "lcp": {
+        "ms": 136,
+        "size": 9300,
+        "element": "DIV.foot"
+      },
+      "cls": 0.0073,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 2,
+      "transferBytes": 215207,
+      "decodedBytes": 214340,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 401,
+          "enc": 454,
+          "dec": 28,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "overview-desktop-fast4g": {
+      "fcp": 112,
+      "lcp": {
+        "ms": 112,
+        "size": 9300,
+        "element": "DIV.foot"
+      },
+      "cls": 0.0001,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ],
+      "clickInp": {
+        "ms": 16,
+        "count": 3
+      }
+    },
+    "login-mobile-none": {
+      "fcp": 68,
+      "lcp": {
+        "ms": 68,
+        "size": 8928,
+        "element": "DIV.foot"
+      },
+      "cls": 0,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 2,
+      "transferBytes": 215207,
+      "decodedBytes": 214340,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 401,
+          "enc": 454,
+          "dec": 28,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "overview-mobile-none": {
+      "fcp": 56,
+      "lcp": {
+        "ms": 56,
+        "size": 4740,
+        "element": "P#page-sub"
+      },
+      "cls": 0,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ],
+      "clickInp": {
+        "ms": 16,
+        "count": 3
+      }
+    },
+    "login-mobile-fast3g": {
+      "fcp": 912,
+      "lcp": {
+        "ms": 980,
+        "size": 8928,
+        "element": "DIV.foot"
+      },
+      "cls": 0,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 2,
+      "transferBytes": 215207,
+      "decodedBytes": 214340,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 401,
+          "enc": 454,
+          "dec": 28,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "overview-mobile-fast3g": {
+      "fcp": 920,
+      "lcp": {
+        "ms": 936,
+        "size": 8928,
+        "element": "DIV.foot"
+      },
+      "cls": 0.004,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ],
+      "clickInp": {
+        "ms": 48,
+        "count": 3
+      }
+    },
+    "login-mobile-fast4g": {
+      "fcp": 124,
+      "lcp": {
+        "ms": 148,
+        "size": 8928,
+        "element": "DIV.foot"
+      },
+      "cls": 0,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 2,
+      "transferBytes": 215207,
+      "decodedBytes": 214340,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 401,
+          "enc": 454,
+          "dec": 28,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "overview-mobile-fast4g": {
+      "fcp": 112,
+      "lcp": {
+        "ms": 112,
+        "size": 8928,
+        "element": "DIV.foot"
+      },
+      "cls": 0,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ],
+      "clickInp": {
+        "ms": 16,
+        "count": 3
+      }
+    }
+  },
+  "cache": {
+    "first": {
+      "fcp": 44,
+      "lcp": {
+        "ms": 44,
+        "size": 5070,
+        "element": "DIV#v6probe-note.v6-sec-note"
+      },
+      "cls": 0.0001,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    "second": {
+      "fcp": 32,
+      "lcp": {
+        "ms": 32,
+        "size": 5070,
+        "element": "DIV#v6probe-note.v6-sec-note"
+      },
+      "cls": 0.0001,
+      "tbtApprox": 0,
+      "longTasks": 0,
+      "longTaskMax": 0,
+      "inpApprox": null,
+      "interactions": 0,
+      "requestCount": 6,
+      "transferBytes": 234202,
+      "decodedBytes": 214738,
+      "document": {
+        "url": "http://127.0.0.1:18931/",
+        "method": "GET",
+        "type": "Document",
+        "status": 200,
+        "enc": 214753,
+        "dec": 214312,
+        "fromCache": false,
+        "cacheControl": "",
+        "etag": "",
+        "lm": "",
+        "mime": "text/html; charset=utf-8"
+      },
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18931/",
+          "method": "GET",
+          "type": "Document",
+          "status": 200,
+          "enc": 214753,
+          "dec": 214312,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/credentials",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 693,
+          "dec": 270,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/config",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 14595,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/status",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 3160,
+          "dec": 0,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/ipv6/probe/result",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 545,
+          "dec": 122,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        },
+        {
+          "url": "http://127.0.0.1:18931/api/history",
+          "method": "GET",
+          "type": "Fetch",
+          "status": 200,
+          "enc": 456,
+          "dec": 34,
+          "fromCache": false,
+          "cacheControl": "",
+          "etag": "",
+          "lm": "",
+          "mime": "application/json; charset=utf-8"
+        }
+      ]
+    }
+  }
+}

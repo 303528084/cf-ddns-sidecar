@@ -1,0 +1,248 @@
+{
+ "headings": [
+  {
+   "level": 1,
+   "text": "备份与恢复"
+  },
+  {
+   "level": 2,
+   "text": "导出配置"
+  },
+  {
+   "level": 2,
+   "text": "从文件恢复"
+  }
+ ],
+ "missingLabels": [],
+ "aria": {
+  "navCurrent": "备份与恢复",
+  "drawerExpanded": "false",
+  "drawerLabel": "运行日志，点开或按回车展开",
+  "toastRole": "status",
+  "toastLive": "polite",
+  "modalRole": "dialog",
+  "modalAriaModal": "true",
+  "modalLabelledBy": "rm-title"
+ },
+ "overflow": {
+  "scrollWidth": 1425,
+  "clientWidth": 1440
+ },
+ "contrast": {
+  "violations": [],
+  "worst": [
+   {
+    "selector": "span",
+    "text": "Cloudflare 加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "运行",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "解析",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "设置",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#ver",
+    "text": "开发版",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.sub",
+    "text": "存一份带密钥的 JSON",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "导出文件带着 AdGuard 密码和各家的 DNS 密钥，当密码保管。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.sub",
+    "text": "会覆盖当前全部设置",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "恢复会用文件里的内容盖掉当前全部设置，后台登录密码不动。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#page-sub",
+    "text": "重装、换机器、数据目录被清空时用得上。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(15, 19, 25)",
+    "ratio": 5.89,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "a.on",
+    "text": "备份与恢复",
+    "color": "rgb(125, 155, 255)",
+    "bg": "rgb(27, 36, 56)",
+    "ratio": 5.9,
+    "size": 13.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "button.btn.sm",
+    "text": "选择文件并恢复…",
+    "color": "rgb(248, 113, 113)",
+    "bg": "rgb(43, 23, 23)",
+    "ratio": 6.13,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-copy-log",
+    "text": "复制全部",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 7.36,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-clear-log",
+    "text": "清除",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 7.36,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   }
+  ],
+  "placeholders": []
+ },
+ "textSizes": {}
+}

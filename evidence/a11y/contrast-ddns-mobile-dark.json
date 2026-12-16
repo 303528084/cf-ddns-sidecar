@@ -1,0 +1,287 @@
+{
+ "headings": [
+  {
+   "level": 1,
+   "text": "域名解析（DDNS）"
+  },
+  {
+   "level": 2,
+   "text": "解析设置"
+  }
+ ],
+ "missingLabels": [],
+ "aria": {
+  "navCurrent": "域名解析（DDNS）",
+  "drawerExpanded": "false",
+  "drawerLabel": "运行日志，点开或按回车展开",
+  "toastRole": "status",
+  "toastLive": "polite",
+  "modalRole": "dialog",
+  "modalAriaModal": "true",
+  "modalLabelledBy": "rm-title"
+ },
+ "overflow": {
+  "scrollWidth": 390,
+  "clientWidth": 390
+ },
+ "contrast": {
+  "violations": [],
+  "worst": [
+   {
+    "selector": "span",
+    "text": "Cloudflare 加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.sub",
+    "text": "测速后把最优 IP 写到你的域名上",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "Cloudflare 后台 → 我的个人资料 → API 令牌 → 创建令牌，权限选「编辑区域 DNS」",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "域名概览页右侧那一串",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#dd-type-hint",
+    "text": "A 用的是普通测速测出来的 IPv4 地址。A 和 AAAA 是两套独立的记录，能同时存在，但这一档只管 A。 ——以前",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "最多只能写「测速设置」里「保留候选 IP 数」那么多条（默认 5）。填多了不会有第 6 条冒出来，因为测速那一步只留那么",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "低于这个速度的节点不写进解析。要 5 条、其中 1 条不到门槛，就只写 4 条，不会拿更慢的来凑数。没测出速度的节点也算",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "改 IP 之后别人要等这么久才拿到新的；填太小有些免费版会直接拒（阿里云要求 ≥600）。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "用的是 设置，刚改完密钥要先点右上「保存全部设置」。\n              「测试密钥」只读，「立即更新一次」才真",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.risk-t",
+    "text": "会发生什么",
+    "color": "rgb(248, 113, 113)",
+    "bg": "rgb(27, 33, 43)",
+    "ratio": 5.84,
+    "size": 13,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#page-sub",
+    "text": "把最优 IP 写到你的域名上。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(15, 19, 25)",
+    "ratio": 5.89,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "a.on",
+    "text": "域名解析（DDNS）",
+    "color": "rgb(125, 155, 255)",
+    "bg": "rgb(27, 36, 56)",
+    "ratio": 5.9,
+    "size": 13,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "button.btn.sm",
+    "text": "立即更新一次",
+    "color": "rgb(248, 113, 113)",
+    "bg": "rgb(43, 23, 23)",
+    "ratio": 6.13,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "summary",
+    "text": "展开删除规则",
+    "color": "rgb(125, 155, 255)",
+    "bg": "rgb(27, 33, 43)",
+    "ratio": 6.16,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-save-all",
+    "text": "保存全部设置",
+    "color": "rgb(15, 19, 25)",
+    "bg": "rgb(125, 155, 255)",
+    "ratio": 7.1,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   }
+  ],
+  "placeholders": [
+   {
+    "selector": "#dd-domain",
+    "placeholder": "cf.example.com",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#cred-CF_API_TOKEN",
+    "placeholder": "必填",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#cred-CF_ZONE_ID",
+    "placeholder": "必填",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#dd-count",
+    "placeholder": "1",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#dd-min-speed",
+    "placeholder": "0",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#dd-ttl",
+    "placeholder": "0",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   }
+  ]
+ },
+ "textSizes": {}
+}

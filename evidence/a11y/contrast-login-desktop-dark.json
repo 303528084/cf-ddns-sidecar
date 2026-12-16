@@ -1,0 +1,164 @@
+{
+ "headings": [
+  {
+   "level": 1,
+   "text": "优选 IP · DDNS"
+  }
+ ],
+ "missingLabels": [],
+ "aria": {
+  "navCurrent": "概览",
+  "drawerExpanded": "false",
+  "drawerLabel": "运行日志，点开或按回车展开",
+  "toastRole": "status",
+  "toastLive": "polite",
+  "modalRole": "dialog",
+  "modalAriaModal": "true",
+  "modalLabelledBy": "rm-title"
+ },
+ "overflow": {
+  "scrollWidth": 1425,
+  "clientWidth": 1440
+ },
+ "contrast": {
+  "violations": [],
+  "worst": [
+   {
+    "selector": "div.who",
+    "text": "管理后台",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.foot",
+    "text": "密码在飞牛的「应用设置」里修改。忘记密码不影响已配置的域名解析和定时测速。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#login-go",
+    "text": "登录",
+    "color": "rgb(15, 19, 25)",
+    "bg": "rgb(125, 155, 255)",
+    "ratio": 7.1,
+    "size": 14,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-copy-log",
+    "text": "复制全部",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 7.36,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-clear-log",
+    "text": "清除",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 7.36,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "label",
+    "text": "管理密码",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 8.16,
+    "size": 13,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.live",
+    "text": "实时",
+    "color": "rgb(74, 222, 128)",
+    "bg": "rgb(20, 38, 28)",
+    "ratio": 9.1,
+    "size": 11,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "b",
+    "text": "运行日志",
+    "color": "rgb(230, 236, 243)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 12.97,
+    "size": 13,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "h1",
+    "text": "优选 IP · DDNS",
+    "color": "rgb(230, 236, 243)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 14.38,
+    "size": 16,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   }
+  ],
+  "placeholders": [
+   {
+    "selector": "#pw",
+    "placeholder": "输入安装时设置的密码",
+    "color": "rgb(133, 146, 163)",
+    "ratio": 5.41,
+    "pass": true
+   }
+  ]
+ },
+ "textSizes": {}
+}

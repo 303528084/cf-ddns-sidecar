@@ -1,0 +1,476 @@
+{
+ "missingLabels": [
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "text",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "SELECT",
+   "id": "",
+   "type": "select-one",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "number",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "checkbox",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "text",
+   "placeholder": "",
+   "outer": "adv-row"
+  },
+  {
+   "tag": "INPUT",
+   "id": "",
+   "type": "text",
+   "placeholder": "",
+   "outer": "adv-row"
+  }
+ ],
+ "contrastViolations": [],
+ "worst": [
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  },
+  {
+   "selector": "span.q",
+   "text": "?",
+   "color": "rgb(133, 146, 163)",
+   "bg": "rgb(30, 37, 47)",
+   "ratio": 4.88,
+   "size": 10,
+   "weight": 600,
+   "need": 4.5,
+   "pass": true,
+   "disabled": false
+  }
+ ],
+ "placeholders": [
+  {
+   "selector": "#sp-interval",
+   "placeholder": "60",
+   "color": "rgb(117, 117, 117)",
+   "ratio": 3.71,
+   "pass": false
+  },
+  {
+   "selector": "#sp-topn",
+   "placeholder": "5",
+   "color": "rgb(117, 117, 117)",
+   "ratio": 3.71,
+   "pass": false
+  },
+  {
+   "selector": "#sp-bw",
+   "placeholder": "100",
+   "color": "rgb(117, 117, 117)",
+   "ratio": 3.71,
+   "pass": false
+  }
+ ]
+}

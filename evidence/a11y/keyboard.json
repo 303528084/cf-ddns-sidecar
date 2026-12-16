@@ -1,0 +1,960 @@
+{
+ "generatedAt": "2026-12-16T02:41:37.219Z",
+ "chrome": "Chrome/157.0.8103.38",
+ "login": {
+  "tabOrder": [
+   {
+    "tag": "INPUT",
+    "id": "pw",
+    "cls": "",
+    "text": "",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.098) 0px 0px 0px 1.32862px",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 560,
+     "y": 415,
+     "w": 306,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "pw-eye",
+    "cls": "eye",
+    "text": "显示密码",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(102, 112, 133) none 3px",
+    "rect": {
+     "x": 832,
+     "y": 418,
+     "w": 30,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "login-go",
+    "cls": "go",
+    "text": "登录",
+    "role": "",
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "outline": "rgb(255, 255, 255) none 3px",
+    "rect": {
+     "x": 560,
+     "y": 490,
+     "w": 306,
+     "h": 40
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "DIV",
+    "id": "drawer-h",
+    "cls": "drawer-h",
+    "text": "运行日志 实时 复制全部 清除",
+    "role": "button",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px inset",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 1106,
+     "y": 829,
+     "w": 298,
+     "h": 50
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-copy-log",
+    "cls": "btn sm flat",
+    "text": "复制全部",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1241,
+     "y": 839,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-clear-log",
+    "cls": "btn sm flat",
+    "text": "清除",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1321,
+     "y": 839,
+     "w": 47,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BODY",
+    "id": "",
+    "cls": "",
+    "text": "优选 IP · DDNS 管理后台 管理密码 登录 密码在飞牛的「应用设置」里修改。忘记密码不影响已",
+    "role": "",
+    "boxShadow": "none",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1425,
+     "h": 0
+    },
+    "inViewport": false
+   },
+   {
+    "tag": "INPUT",
+    "id": "pw",
+    "cls": "",
+    "text": "",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.098) 0px 0px 0px 1.32862px",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 560,
+     "y": 415,
+     "w": 306,
+     "h": 36
+    },
+    "inViewport": true
+   }
+  ],
+  "emptyError": {
+   "text": "请输入管理密码",
+   "role": null,
+   "live": null,
+   "ariaInvalid": null,
+   "describedBy": null,
+   "active": "pw"
+  }
+ },
+ "app": {
+  "tabOrder": [
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "on",
+    "text": "概览",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(59, 91, 219) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 92,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "历史测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 129,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "要加速的域名",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 203,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "AdGuard",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 240,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "域名解析（DDNS）",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 314,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "测速设置",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 388,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "备份与恢复",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 425,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "登录密码",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 462,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "btn sm flat",
+    "text": "退出登录",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1321,
+     "y": 22,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "copy-mini",
+    "text": "复制 IPv4 地址",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(102, 112, 133) none 3px",
+    "rect": {
+     "x": 380,
+     "y": 115,
+     "w": 17,
+     "h": 17
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-run",
+    "cls": "btn primary sm",
+    "text": "立即测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(255, 255, 255) none 3px",
+    "rect": {
+     "x": 1281,
+     "y": 212,
+     "w": 91,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "btn sm flat",
+    "text": "立即测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 828,
+     "y": 314,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-v6probe",
+    "cls": "btn sm",
+    "text": "开始探测",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 1300,
+     "y": 390,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "DIV",
+    "id": "drawer-h",
+    "cls": "drawer-h",
+    "text": "运行日志 实时 复制全部 清除",
+    "role": "button",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px inset",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 1106,
+     "y": 829,
+     "w": 298,
+     "h": 50
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-copy-log",
+    "cls": "btn sm flat",
+    "text": "复制全部",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1241,
+     "y": 839,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-clear-log",
+    "cls": "btn sm flat",
+    "text": "清除",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1321,
+     "y": 839,
+     "w": 47,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BODY",
+    "id": "",
+    "cls": "",
+    "text": "优选 IP · DDNS Cloudflare 加速 运行 概览 历史测速 加速 要加速的域名 Ad",
+    "role": "",
+    "boxShadow": "none",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1425,
+     "h": 900
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "on",
+    "text": "概览",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(59, 91, 219) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 92,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "历史测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 129,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "要加速的域名",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 203,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "AdGuard",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 240,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "域名解析（DDNS）",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 314,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "测速设置",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 388,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "备份与恢复",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 425,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "登录密码",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 462,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "btn sm flat",
+    "text": "退出登录",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1321,
+     "y": 22,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "copy-mini",
+    "text": "复制 IPv4 地址",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(102, 112, 133) none 3px",
+    "rect": {
+     "x": 380,
+     "y": 115,
+     "w": 17,
+     "h": 17
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-run",
+    "cls": "btn primary sm",
+    "text": "立即测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(255, 255, 255) none 3px",
+    "rect": {
+     "x": 1281,
+     "y": 212,
+     "w": 91,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "btn sm flat",
+    "text": "立即测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 828,
+     "y": 314,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-v6probe",
+    "cls": "btn sm",
+    "text": "开始探测",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 1300,
+     "y": 390,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "DIV",
+    "id": "drawer-h",
+    "cls": "drawer-h",
+    "text": "运行日志 实时 复制全部 清除",
+    "role": "button",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px inset",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 1106,
+     "y": 829,
+     "w": 298,
+     "h": 50
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-copy-log",
+    "cls": "btn sm flat",
+    "text": "复制全部",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1241,
+     "y": 839,
+     "w": 72,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BUTTON",
+    "id": "btn-clear-log",
+    "cls": "btn sm flat",
+    "text": "清除",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1321,
+     "y": 839,
+     "w": 47,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "BODY",
+    "id": "",
+    "cls": "",
+    "text": "优选 IP · DDNS Cloudflare 加速 运行 概览 历史测速 加速 要加速的域名 Ad",
+    "role": "",
+    "boxShadow": "none",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1425,
+     "h": 900
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "on",
+    "text": "概览",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(59, 91, 219) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 92,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "历史测速",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 129,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "要加速的域名",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 203,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "AdGuard",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 240,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "域名解析（DDNS）",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 314,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   },
+   {
+    "tag": "A",
+    "id": "",
+    "cls": "",
+    "text": "测速设置",
+    "role": "",
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 10,
+     "y": 388,
+     "w": 195,
+     "h": 36
+    },
+    "inViewport": true
+   }
+  ],
+  "focusRing": [
+   {
+    "sel": "#page-overview .btn.primary",
+    "active": true,
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(255, 255, 255) none 3px",
+    "bg": "rgb(255,255,255)",
+    "ringRatio": 1.38
+   },
+   {
+    "sel": "a[data-page=\"page-history\"]",
+    "active": true,
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "bg": "rgb(247,248,250)",
+    "ringRatio": 1.37
+   },
+   {
+    "sel": "#btn-save-all",
+    "active": false,
+    "boxShadow": "none",
+    "outline": "rgb(255, 255, 255) none 3px",
+    "bg": "rgb(247,248,250)",
+    "ringRatio": null
+   },
+   {
+    "sel": "input",
+    "active": false,
+    "boxShadow": "none",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "bg": "rgb(247,248,250)",
+    "ringRatio": null
+   },
+   {
+    "sel": "select",
+    "active": false,
+    "boxShadow": "none",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "bg": "rgb(255,255,255)",
+    "ringRatio": null
+   },
+   {
+    "sel": "summary",
+    "active": false,
+    "boxShadow": "none",
+    "outline": "rgb(59, 91, 219) none 3px",
+    "bg": "rgb(255,255,255)",
+    "ringRatio": null
+   },
+   {
+    "sel": ".drawer-h",
+    "active": true,
+    "boxShadow": "rgba(59, 91, 219, 0.22) 0px 0px 0px 3px inset",
+    "outline": "rgb(16, 24, 40) none 3px",
+    "bg": "rgb(247,248,250)",
+    "ringRatio": 1.37
+   }
+  ],
+  "modal": {
+   "openedFocus": {
+    "tag": "BUTTON",
+    "id": "rm-close",
+    "cls": "btn sm flat",
+    "text": "关闭",
+    "role": "",
+    "boxShadow": "none",
+    "outline": "rgb(71, 84, 103) none 3px",
+    "rect": {
+     "x": 1034,
+     "y": 317,
+     "w": 47,
+     "h": 30
+    },
+    "inViewport": true
+   },
+   "tabs": [
+    {
+     "tag": "BUTTON",
+     "id": "",
+     "cls": "cpbtn",
+     "inModal": true
+    },
+    {
+     "tag": "DIV",
+     "id": "drawer-h",
+     "cls": "drawer-h",
+     "inModal": false
+    },
+    {
+     "tag": "BUTTON",
+     "id": "btn-copy-log",
+     "cls": "btn sm flat",
+     "inModal": false
+    },
+    {
+     "tag": "BUTTON",
+     "id": "btn-clear-log",
+     "cls": "btn sm flat",
+     "inModal": false
+    },
+    {
+     "tag": "BODY",
+     "id": "",
+     "cls": "",
+     "inModal": false
+    },
+    {
+     "tag": "A",
+     "id": "",
+     "cls": "",
+     "inModal": false
+    },
+    {
+     "tag": "A",
+     "id": "",
+     "cls": "on",
+     "inModal": false
+    },
+    {
+     "tag": "A",
+     "id": "",
+     "cls": "",
+     "inModal": false
+    }
+   ],
+   "shiftTabFromFirst": true,
+   "shiftTab": {
+    "tag": "BUTTON",
+    "id": "",
+    "cls": "btn sm flat",
+    "inModal": false
+   },
+   "afterEsc": {
+    "modalOn": false,
+    "activeIsTrigger": true,
+    "activeTag": "A",
+    "activeId": ""
+   }
+  },
+  "drawer": {
+   "expanded": "true",
+   "collapsed": false,
+   "activeId": "drawer-h",
+   "afterEsc": {
+    "expanded": "false",
+    "collapsed": true,
+    "activeId": "drawer-h"
+   }
+  },
+  "countryPicker": {
+   "ariaExpanded": null,
+   "ariaHasPopup": null,
+   "role": null,
+   "panelVisible": true,
+   "searchLabel": {
+    "id": "",
+    "ariaLabel": null,
+    "hasLabel": false
+   },
+   "afterEsc": {
+    "panelVisible": true
+   }
+  },
+  "reducedMotion": {
+   "skAnimation": "1e-05s",
+   "skIter": "1",
+   "dotAnimation": "1e-05s",
+   "spinnerAnimation": "1e-05s",
+   "spinnerIter": "1",
+   "btnTransition": "1e-05s",
+   "matches": true
+  }
+ }
+}

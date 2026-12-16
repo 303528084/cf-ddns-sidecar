@@ -1,0 +1,40 @@
+{
+  "source": "web/static/index.html",
+  "commit": "29228f84204332e22d3f5d72278b1442e040f448",
+  "method": {
+    "js": "UTF-8 bytes inside the single inline <script> element, excluding the script tags themselves",
+    "html": "file size of web/static/index.html",
+    "css": "UTF-8 bytes inside the single inline <style> element, excluding the style tags themselves",
+    "gzip": "gzip -9",
+    "brotli": "brotli quality 11 (Node zlib)",
+    "minify": "terser 5.51.4, compress + mangle defaults; reference only, not shipped"
+  },
+  "bytes": {
+    "js_raw": 111847,
+    "js_gzip9": 41783,
+    "js_brotli_q11": 34840,
+    "js_minified": 56488,
+    "js_minified_gzip9": 20045,
+    "html_raw": 214312,
+    "html_gzip9": 72195,
+    "html_brotli_q11": 59157,
+    "css_raw": 66421,
+    "css_gzip9": 21074,
+    "css_brotli_q11": 18172,
+    "js_plus_css_raw": 178268
+  },
+  "limits": {
+    "120000_bytes": {
+      "js_raw_percent": 93.21,
+      "js_raw_headroom": 8153,
+      "js_gzip_percent": 34.82,
+      "js_brotli_percent": 29.03,
+      "html_raw_percent": 178.59,
+      "js_plus_css_raw_percent": 148.56
+    },
+    "122880_bytes_120KiB": {
+      "js_raw_percent": 91.02,
+      "js_raw_headroom": 11033
+    }
+  }
+}

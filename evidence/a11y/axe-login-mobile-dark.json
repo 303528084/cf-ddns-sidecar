@@ -1,0 +1,4836 @@
+{
+ "testEngine": {
+  "name": "axe-core",
+  "version": "4.14.1"
+ },
+ "testRunner": {
+  "name": "axe"
+ },
+ "testEnvironment": {
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "windowWidth": 390,
+  "windowHeight": 844,
+  "orientationAngle": 0,
+  "orientationType": "portrait-primary"
+ },
+ "timestamp": "2026-12-16T02:42:26.467Z",
+ "url": "http://127.0.0.1:18931/#overview",
+ "toolOptions": {
+  "runOnly": {
+   "type": "tag",
+   "values": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+   ]
+  },
+  "resultTypes": [
+   "violations",
+   "incomplete",
+   "passes"
+  ],
+  "reporter": "v1"
+ },
+ "inapplicable": [
+  {
+   "id": "accesskeys",
+   "impact": null,
+   "tags": [
+    "cat.keyboard",
+    "best-practice"
+   ],
+   "description": "Ensure every accesskey attribute value is unique",
+   "help": "accesskey attribute value should be unique",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/accesskeys?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "area-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag244",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.2.4.4",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.2"
+   ],
+   "description": "Ensure <area> elements of image maps have alternative text",
+   "help": "Active <area> elements must have alternative text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/area-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-braille-equivalent",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2"
+   ],
+   "description": "Ensure aria-braillelabel and aria-brailleroledescription have a non-braille equivalent",
+   "help": "aria-braille attributes must have a non-braille equivalent",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-braille-equivalent?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-dialog-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ],
+   "description": "Ensure every ARIA dialog and alertdialog node has an accessible name",
+   "help": "ARIA dialog and alertdialog nodes should have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-dialog-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-hidden-focus",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-10.8.1"
+   ],
+   "description": "Ensure aria-hidden elements are not focusable nor contain focusable elements",
+   "help": "ARIA hidden element must not be focusable or contain focusable elements",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-hidden-focus?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-input-field-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "description": "Ensure every ARIA input field has an accessible name",
+   "help": "ARIA input fields must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-input-field-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-meter-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag111",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "description": "Ensure every ARIA meter node has an accessible name",
+   "help": "ARIA meter nodes must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-meter-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-progressbar-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag111",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "description": "Ensure every ARIA progressbar node has an accessible name",
+   "help": "ARIA progressbar nodes must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-progressbar-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-required-children",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ],
+   "description": "Ensure elements with an ARIA role that require child roles contain them",
+   "help": "Certain ARIA roles must contain particular children",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-required-parent",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ],
+   "description": "Ensure elements with an ARIA role that require parent roles are contained by them",
+   "help": "Certain ARIA roles must be contained by particular parents",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-required-parent?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-tab-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure every ARIA tab node has an accessible name",
+   "help": "ARIA tab nodes must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-tab-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-text",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ],
+   "description": "Ensure role=\"text\" is used on elements with no focusable descendants",
+   "help": "\"role=text\" should have no focusable descendants",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-text?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-toggle-field-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure every ARIA toggle field has an accessible name",
+   "help": "ARIA toggle fields must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-toggle-field-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-tooltip-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2"
+   ],
+   "description": "Ensure every ARIA tooltip node has an accessible name",
+   "help": "ARIA tooltip nodes must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-tooltip-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "aria-treeitem-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ],
+   "description": "Ensure every ARIA treeitem node has an accessible name",
+   "help": "ARIA treeitem nodes should have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-treeitem-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "avoid-inline-spacing",
+   "impact": null,
+   "tags": [
+    "cat.structure",
+    "wcag21aa",
+    "wcag1412",
+    "EN-301-549",
+    "EN-9.1.4.12",
+    "ACT"
+   ],
+   "description": "Ensure that text spacing set through style attributes can be adjusted with custom stylesheets",
+   "help": "Inline text spacing must be adjustable with custom stylesheets",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/avoid-inline-spacing?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "blink",
+   "impact": null,
+   "tags": [
+    "cat.time-and-media",
+    "wcag2a",
+    "wcag222",
+    "section508",
+    "section508.22.j",
+    "TTv5",
+    "TT2.b",
+    "EN-301-549",
+    "EN-9.2.2.2",
+    "RGAAv4",
+    "RGAA-13.8.1"
+   ],
+   "description": "Ensure <blink> elements are not used",
+   "help": "<blink> elements are deprecated and must not be used",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/blink?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "definition-list",
+   "impact": null,
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.3"
+   ],
+   "description": "Ensure <dl> elements are structured correctly",
+   "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/definition-list?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "dlitem",
+   "impact": null,
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.3"
+   ],
+   "description": "Ensure <dt> and <dd> elements are contained by a <dl>",
+   "help": "<dt> and <dd> elements must be contained by a <dl>",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/dlitem?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "empty-table-header",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "best-practice"
+   ],
+   "description": "Ensure table headers have discernible text",
+   "help": "Table header text should not be empty",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/empty-table-header?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "frame-focusable-content",
+   "impact": null,
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag211",
+    "TTv5",
+    "TT4.a",
+    "EN-301-549",
+    "EN-9.2.1.1",
+    "RGAAv4",
+    "RGAA-7.3.2"
+   ],
+   "description": "Ensure <frame> and <iframe> elements with focusable content do not have tabindex=-1",
+   "help": "Frames with focusable content must not have tabindex=-1",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-focusable-content?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "frame-tested",
+   "impact": null,
+   "tags": [
+    "cat.structure",
+    "best-practice",
+    "review-item"
+   ],
+   "description": "Ensure <iframe> and <frame> elements contain the axe-core script",
+   "help": "Frames should be tested with axe-core",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-tested?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "frame-title-unique",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT12.d",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-2.2.1"
+   ],
+   "description": "Ensure <iframe> and <frame> elements contain a unique title attribute",
+   "help": "Frames must have a unique title attribute",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-title-unique?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "frame-title",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.i",
+    "TTv5",
+    "TT12.d",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-2.1.1"
+   ],
+   "description": "Ensure <iframe> and <frame> elements have an accessible name",
+   "help": "Frames must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-title?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "html-xml-lang-mismatch",
+   "impact": null,
+   "tags": [
+    "cat.language",
+    "wcag2a",
+    "wcag311",
+    "EN-301-549",
+    "EN-9.3.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.3.1"
+   ],
+   "description": "Ensure that HTML elements with both valid lang and xml:lang attributes agree on the base language of the page",
+   "help": "HTML elements with lang and xml:lang must have the same base language",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-xml-lang-mismatch?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "image-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "TT7.b",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.1"
+   ],
+   "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+   "help": "Images must have alternative text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "image-redundant-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "best-practice"
+   ],
+   "description": "Ensure image alternative is not repeated as text",
+   "help": "Alternative text of images should not be repeated as text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-redundant-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "input-button-name",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.9.1"
+   ],
+   "description": "Ensure input buttons have discernible text",
+   "help": "Input buttons must have discernible text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/input-button-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "input-image-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.3"
+   ],
+   "description": "Ensure <input type=\"image\"> elements have alternative text",
+   "help": "Image buttons must have alternative text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/input-image-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-banner-is-top-level",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the banner landmark is at top level",
+   "help": "Banner landmark should not be contained in another landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-banner-is-top-level?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-contentinfo-is-top-level",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the contentinfo landmark is at top level",
+   "help": "Contentinfo landmark should not be contained in another landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-contentinfo-is-top-level?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-main-is-top-level",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the main landmark is at top level",
+   "help": "Main landmark should not be contained in another landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-main-is-top-level?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-no-duplicate-banner",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the document has at most one banner landmark",
+   "help": "Document should not have more than one banner landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-no-duplicate-banner?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-no-duplicate-contentinfo",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the document has at most one contentinfo landmark",
+   "help": "Document should not have more than one contentinfo landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-no-duplicate-contentinfo?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-no-duplicate-main",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the document has at most one main landmark",
+   "help": "Document should not have more than one main landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-no-duplicate-main?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "landmark-unique",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure landmarks are unique",
+   "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-unique?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "link-in-text-block",
+   "impact": null,
+   "tags": [
+    "cat.color",
+    "wcag2a",
+    "wcag141",
+    "TTv5",
+    "TT13.a",
+    "EN-301-549",
+    "EN-9.1.4.1",
+    "RGAAv4",
+    "RGAA-10.6.1"
+   ],
+   "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+   "help": "Links must be distinguishable without relying on color",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "link-name",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag244",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.2.4.4",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-6.2.1"
+   ],
+   "description": "Ensure links have discernible text",
+   "help": "Links must have discernible text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "list",
+   "impact": null,
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ],
+   "description": "Ensure that lists are structured correctly",
+   "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/list?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "listitem",
+   "impact": null,
+   "tags": [
+    "cat.structure",
+    "wcag2a",
+    "wcag131",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-9.3.1"
+   ],
+   "description": "Ensure <li> elements are used semantically",
+   "help": "<li> elements must be contained in a <ul> or <ol>",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "marquee",
+   "impact": null,
+   "tags": [
+    "cat.parsing",
+    "wcag2a",
+    "wcag222",
+    "TTv5",
+    "TT2.b",
+    "EN-301-549",
+    "EN-9.2.2.2",
+    "RGAAv4",
+    "RGAA-13.8.1"
+   ],
+   "description": "Ensure <marquee> elements are not used",
+   "help": "<marquee> elements are deprecated and must not be used",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/marquee?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "meta-refresh",
+   "impact": null,
+   "tags": [
+    "cat.time-and-media",
+    "wcag2a",
+    "wcag221",
+    "TTv5",
+    "TT8.a",
+    "EN-301-549",
+    "EN-9.2.2.1",
+    "RGAAv4",
+    "RGAA-13.1.2"
+   ],
+   "description": "Ensure <meta http-equiv=\"refresh\"> is not used for delayed refresh",
+   "help": "Delayed refresh under 20 hours must not be used",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/meta-refresh?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "object-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "RGAAv4",
+    "RGAA-1.1.6"
+   ],
+   "description": "Ensure <object> elements have alternative text",
+   "help": "<object> elements must have alternative text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/object-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "presentation-role-conflict",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "best-practice",
+    "ACT"
+   ],
+   "description": "Ensure elements marked as presentational do not have global ARIA or tabindex so that all screen readers ignore them",
+   "help": "Elements marked as presentational should be consistently ignored",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/presentation-role-conflict?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "role-img-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.1"
+   ],
+   "description": "Ensure [role=\"img\"] and [role=\"image\"] elements have alternative text",
+   "help": "[role=\"img\"] and [role=\"image\"] elements must have alternative text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/role-img-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "scope-attr-valid",
+   "impact": null,
+   "tags": [
+    "cat.tables",
+    "best-practice"
+   ],
+   "description": "Ensure the scope attribute is used correctly on tables",
+   "help": "scope attribute should be used correctly",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scope-attr-valid?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "impact": null,
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag211",
+    "wcag213",
+    "TTv5",
+    "TT4.a",
+    "EN-301-549",
+    "EN-9.2.1.1",
+    "EN-9.2.1.3",
+    "RGAAv4",
+    "RGAA-7.3.2"
+   ],
+   "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+   "help": "Scrollable region must have keyboard access",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "select-name",
+   "impact": null,
+   "tags": [
+    "cat.forms",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.n",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "description": "Ensure select element has an accessible name",
+   "help": "Select element must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/select-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "server-side-image-map",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag211",
+    "section508",
+    "section508.22.f",
+    "TTv5",
+    "TT4.a",
+    "EN-301-549",
+    "EN-9.2.1.1",
+    "RGAAv4",
+    "RGAA-1.1.4"
+   ],
+   "description": "Ensure that server-side image maps are not used",
+   "help": "Server-side image maps must not be used",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/server-side-image-map?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "skip-link",
+   "impact": null,
+   "tags": [
+    "cat.keyboard",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-12.7.1"
+   ],
+   "description": "Ensure all skip links have a focusable target",
+   "help": "The skip-link target should exist and be focusable",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/skip-link?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "summary-name",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2"
+   ],
+   "description": "Ensure summary elements have discernible text",
+   "help": "Summary elements must have discernible text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/summary-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "svg-img-alt",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag111",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT7.a",
+    "EN-301-549",
+    "EN-9.1.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-1.1.5"
+   ],
+   "description": "Ensure <svg> elements with an img, image, graphics-document or graphics-symbol role have accessible text",
+   "help": "<svg> elements with an img or image role must have alternative text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/svg-img-alt?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "table-duplicate-name",
+   "impact": null,
+   "tags": [
+    "cat.tables",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-5.2.1"
+   ],
+   "description": "Ensure the <caption> element does not contain the same text as the summary attribute",
+   "help": "Tables should not have the same summary and caption",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/table-duplicate-name?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "td-headers-attr",
+   "impact": null,
+   "tags": [
+    "cat.tables",
+    "wcag2a",
+    "wcag131",
+    "section508",
+    "section508.22.g",
+    "TTv5",
+    "TT14.b",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-5.7.4"
+   ],
+   "description": "Ensure that each cell in a table that uses the headers attribute refers only to other <th> elements in that table",
+   "help": "Table cell headers attributes must refer to other <th> elements in the same table",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/td-headers-attr?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "th-has-data-cells",
+   "impact": null,
+   "tags": [
+    "cat.tables",
+    "wcag2a",
+    "wcag131",
+    "section508",
+    "section508.22.g",
+    "TTv5",
+    "TT14.b",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "RGAAv4",
+    "RGAA-5.7.1"
+   ],
+   "description": "Ensure that <th> elements and elements with role=columnheader/rowheader have data cells they describe",
+   "help": "Table headers in a data table must refer to data cells",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/th-has-data-cells?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "valid-lang",
+   "impact": null,
+   "tags": [
+    "cat.language",
+    "wcag2aa",
+    "wcag312",
+    "TTv5",
+    "TT11.b",
+    "EN-301-549",
+    "EN-9.3.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.8.1"
+   ],
+   "description": "Ensure lang attributes have valid values",
+   "help": "lang attribute must have a valid value",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/valid-lang?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "video-caption",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag122",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT17.a",
+    "EN-301-549",
+    "EN-9.1.2.2",
+    "RGAAv4",
+    "RGAA-4.3.1"
+   ],
+   "description": "Ensure <video> elements have captions",
+   "help": "<video> elements must have captions",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/video-caption?application=axeAPI",
+   "nodes": []
+  },
+  {
+   "id": "no-autoplay-audio",
+   "impact": null,
+   "tags": [
+    "cat.time-and-media",
+    "wcag2a",
+    "wcag142",
+    "TTv5",
+    "TT2.a",
+    "EN-301-549",
+    "EN-9.1.4.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-4.10.1"
+   ],
+   "description": "Ensure <video> or <audio> elements do not autoplay audio for more than 3 seconds without a control mechanism to stop or mute the audio",
+   "help": "<video> or <audio> elements must not play automatically",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/no-autoplay-audio?application=axeAPI",
+   "nodes": []
+  }
+ ],
+ "passes": [
+  {
+   "id": "aria-allowed-attr",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure an element's role supports its ARIA attributes",
+   "help": "Elements must only use supported ARIA attributes",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-allowed-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attributes are used correctly for the defined role"
+      },
+      {
+       "id": "aria-allowed-attr-elm",
+       "data": null,
+       "relatedNodes": [],
+       "message": "ARIA attributes are allowed for this element",
+       "impact": "critical"
+      },
+      {
+       "id": "aria-no-deprecated-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "No deprecated ARIA attributes are used"
+      }
+     ],
+     "none": [
+      {
+       "id": "aria-unsupported-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute is supported"
+      }
+     ],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-allowed-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attributes are used correctly for the defined role"
+      },
+      {
+       "id": "aria-allowed-attr-elm",
+       "data": null,
+       "relatedNodes": [],
+       "message": "ARIA attributes are allowed for this element",
+       "impact": "critical"
+      },
+      {
+       "id": "aria-no-deprecated-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "No deprecated ARIA attributes are used"
+      }
+     ],
+     "none": [
+      {
+       "id": "aria-unsupported-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute is supported"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-allowed-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attributes are used correctly for the defined role"
+      },
+      {
+       "id": "aria-allowed-attr-elm",
+       "data": null,
+       "relatedNodes": [],
+       "message": "ARIA attributes are allowed for this element",
+       "impact": "critical"
+      },
+      {
+       "id": "aria-no-deprecated-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "No deprecated ARIA attributes are used"
+      }
+     ],
+     "none": [
+      {
+       "id": "aria-unsupported-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute is supported"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-allowed-role",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "best-practice"
+   ],
+   "description": "Ensure role attribute has an appropriate value for the element",
+   "help": "ARIA role should be appropriate for the element",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-role?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "aria-allowed-role",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "ARIA role is allowed for given element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"banner err hidden\" id=\"offline\" role=\"status\">\n      <span id=\"offline-msg\"></span>\n      <button class=\"btn sm flat\" onclick=\"poll()\">重试</button>\n    </div>",
+     "target": [
+      "#offline"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "aria-allowed-role",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "ARIA role is allowed for given element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"modal\" id=\"round-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"rm-title\" onclick=\"if (event.target === this) closeRoundModal()\">",
+     "target": [
+      "#round-modal"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "aria-allowed-role",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "ARIA role is allowed for given element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "aria-allowed-role",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "ARIA role is allowed for given element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-command-name",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.9.1"
+   ],
+   "description": "Ensure every ARIA button, link and menuitem has an accessible name",
+   "help": "ARIA commands must have an accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-command-name?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "has-visible-text",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has text that is visible to screen readers"
+      },
+      {
+       "id": "aria-label",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "aria-label attribute exists and is not empty"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-conditional-attr",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure ARIA attributes are used as described in the specification of the element's role",
+   "help": "ARIA attributes must be used as specified for the element's role",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-conditional-attr?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-conditional-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "ARIA attribute is allowed"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-conditional-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "ARIA attribute is allowed"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-conditional-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "ARIA attribute is allowed"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-deprecated-role",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure elements do not use deprecated roles",
+   "help": "Deprecated ARIA roles must not be used",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-deprecated-role?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "deprecatedrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "ARIA role is not deprecated"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "deprecatedrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "ARIA role is not deprecated"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-hidden-body",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag131",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.1.3.1",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-10.8.1"
+   ],
+   "description": "Ensure aria-hidden=\"true\" is not present on the document body.",
+   "help": "aria-hidden=\"true\" must not be present on the document body",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-hidden-body?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "aria-hidden-body",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "No aria-hidden attribute is present on document body"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<body>",
+     "target": [
+      "body"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-prohibited-attr",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure ARIA attributes are not prohibited for an element's role",
+   "help": "Elements must only use permitted ARIA attributes",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "aria-prohibited-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "ARIA attribute is allowed"
+      }
+     ],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "aria-prohibited-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "ARIA attribute is allowed"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "aria-prohibited-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "ARIA attribute is allowed"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-required-attr",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure elements with ARIA roles have all required ARIA attributes",
+   "help": "Required ARIA attributes must be provided",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-required-attr?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "aria-required-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "All required ARIA attributes are present"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "aria-required-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "All required ARIA attributes are present"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-roles",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure all elements with a role attribute use a valid value",
+   "help": "ARIA roles used must conform to valid values",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-roles?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "invalidrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA role is valid"
+      },
+      {
+       "id": "abstractrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Abstract roles are not used"
+      },
+      {
+       "id": "unsupportedrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA role is supported"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "invalidrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA role is valid"
+      },
+      {
+       "id": "abstractrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Abstract roles are not used"
+      },
+      {
+       "id": "unsupportedrole",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA role is supported"
+      }
+     ],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-valid-attr-value",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure all ARIA attributes have valid values",
+   "help": "ARIA attributes must conform to valid values",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-valid-attr-value",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute values are valid"
+      },
+      {
+       "id": "aria-errormessage",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-errormessage exists and references elements visible to screen readers that use a supported aria-errormessage technique"
+      },
+      {
+       "id": "aria-level",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-level values are valid"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-valid-attr-value",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute values are valid"
+      },
+      {
+       "id": "aria-errormessage",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-errormessage exists and references elements visible to screen readers that use a supported aria-errormessage technique"
+      },
+      {
+       "id": "aria-level",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-level values are valid"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "aria-valid-attr-value",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute values are valid"
+      },
+      {
+       "id": "aria-errormessage",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-errormessage exists and references elements visible to screen readers that use a supported aria-errormessage technique"
+      },
+      {
+       "id": "aria-level",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-level values are valid"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aria-valid-attr",
+   "impact": null,
+   "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure attributes that begin with aria- are valid ARIA attributes",
+   "help": "ARIA attributes must conform to valid names",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "aria-valid-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute name is valid"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "aria-valid-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute name is valid"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "aria-valid-attr",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "ARIA attribute name is valid"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "autocomplete-valid",
+   "impact": null,
+   "tags": [
+    "cat.forms",
+    "wcag21aa",
+    "wcag135",
+    "EN-301-549",
+    "EN-9.1.3.5",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.13.1"
+   ],
+   "description": "Ensure the autocomplete attribute is correct and suitable for the form field",
+   "help": "autocomplete attribute must be used correctly",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/autocomplete-valid?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "autocomplete-valid",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "the autocomplete attribute is correctly formatted"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "button-name",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.a",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.9.1"
+   ],
+   "description": "Ensure buttons have discernible text",
+   "help": "Buttons must have discernible text",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "aria-label",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "aria-label attribute exists and is not empty"
+      },
+      {
+       "id": "non-empty-title",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Element has a title attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "button-has-visible-text",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Element has inner text that is visible to screen readers"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"go\" id=\"login-go\" onclick=\"doLogin()\">登录</button>",
+     "target": [
+      "#login-go"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "button-has-visible-text",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Element has inner text that is visible to screen readers"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-copy-log\" onclick=\"event.stopPropagation();copyLogs()\">复制全部</button>",
+     "target": [
+      "#btn-copy-log"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "button-has-visible-text",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Element has inner text that is visible to screen readers"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-clear-log\" onclick=\"event.stopPropagation();clearLogs()\">清除</button>",
+     "target": [
+      "#btn-clear-log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bypass",
+   "impact": null,
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag241",
+    "section508",
+    "section508.22.o",
+    "TTv5",
+    "TT9.a",
+    "EN-301-549",
+    "EN-9.2.4.1",
+    "RGAAv4",
+    "RGAA-12.7.1"
+   ],
+   "description": "Ensure each page has at least one mechanism for a user to bypass navigation and jump straight to the content",
+   "help": "Page must have means to bypass repeated blocks",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/bypass?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "internal-link-present",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Valid skip link found"
+      },
+      {
+       "id": "header-present",
+       "data": null,
+       "relatedNodes": [
+        {
+         "html": "<h1>优选 IP · DDNS</h1>",
+         "target": [
+          "div:nth-child(2) > h1"
+         ]
+        }
+       ],
+       "impact": "serious",
+       "message": "Page has a heading"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<html lang=\"zh-CN\">",
+     "target": [
+      "html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "tags": [
+    "cat.color",
+    "wcag2aa",
+    "wcag143",
+    "TTv5",
+    "TT13.c",
+    "EN-301-549",
+    "EN-9.1.4.3",
+    "ACT",
+    "RGAAv4",
+    "RGAA-3.2.1"
+   ],
+   "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "fgColor": "#e6ecf3",
+        "bgColor": "#171c24",
+        "contrastRatio": 14.37,
+        "fontSize": "12.0pt (16px)",
+        "fontWeight": "normal",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has sufficient color contrast of 14.37"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<h1>优选 IP · DDNS</h1>",
+     "target": [
+      "div:nth-child(2) > h1"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "fgColor": "#8592a3",
+        "bgColor": "#171c24",
+        "contrastRatio": 5.4,
+        "fontSize": "9.0pt (12px)",
+        "fontWeight": "normal",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has sufficient color contrast of 5.4"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"who\">管理后台</div>",
+     "target": [
+      ".who"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "fgColor": "#aab4c2",
+        "bgColor": "#171c24",
+        "contrastRatio": 8.15,
+        "fontSize": "9.8pt (13px)",
+        "fontWeight": "normal",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has sufficient color contrast of 8.15"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<label for=\"pw\">管理密码</label>",
+     "target": [
+      "label[for=\"pw\"]"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "fgColor": "#e6ecf3",
+        "bgColor": "#171c24",
+        "contrastRatio": 14.37,
+        "fontSize": "10.5pt (14px)",
+        "fontWeight": "normal",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has sufficient color contrast of 14.37"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "fgColor": "#0f1319",
+        "bgColor": "#7d9bff",
+        "contrastRatio": 7.09,
+        "fontSize": "10.5pt (14px)",
+        "fontWeight": "normal",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has sufficient color contrast of 7.09"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"go\" id=\"login-go\" onclick=\"doLogin()\">登录</button>",
+     "target": [
+      "#login-go"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "fgColor": "#8592a3",
+        "bgColor": "#171c24",
+        "contrastRatio": 5.4,
+        "fontSize": "8.6pt (11.5px)",
+        "fontWeight": "normal",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element has sufficient color contrast of 5.4"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"foot\">\n      密码在飞牛的「应用设置」里修改。忘记密码不影响已配置的域名解析和定时测速。\n    </div>",
+     "target": [
+      ".foot"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"dom-input\" placeholder=\"例如 openai.com\" autocomplete=\"off\" spellcheck=\"false\" autocapitalize=\"off\" oninput=\"domChanged()\" onkeydown=\"domKey(event)\">",
+     "target": [
+      "#dom-input"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"ag-url\" placeholder=\"http://192.168.1.2:3000\">",
+     "target": [
+      "#ag-url"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"ag-user\" placeholder=\"admin\">",
+     "target": [
+      "#ag-user"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"ag-pass\" placeholder=\"留空表示不修改\">",
+     "target": [
+      "#ag-pass"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<textarea id=\"hs-src\" rows=\"2\" placeholder=\"https://hosts.gitcdn.top/hosts.txt\"></textarea>",
+     "target": [
+      "#hs-src"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"hs-interval\" min=\"0\" max=\"43200\" step=\"1\" placeholder=\"0\">",
+     "target": [
+      "#hs-interval"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"dd-provider\" onchange=\"renderProvider()\">",
+     "target": [
+      "#dd-provider"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"dd-domain\" placeholder=\"cf.example.com\">",
+     "target": [
+      "#dd-domain"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"dd-record-type\" onchange=\"renderRecordType()\">\n                  <option value=\"A\">A（只写 IPv4）</option>\n                  <option value=\"AAAA\">AAAA（只写 IPv6）</option>\n                  <option value=\"A+AAAA\">A + AAAA（两个都写）</option>\n                </select>",
+     "target": [
+      "#dd-record-type"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"dd-count\" min=\"1\" max=\"20\" step=\"1\" placeholder=\"1\">",
+     "target": [
+      "#dd-count"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"dd-min-speed\" min=\"0\" max=\"1000\" step=\"0.1\" placeholder=\"0\">",
+     "target": [
+      "#dd-min-speed"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"dd-ttl\" min=\"0\" max=\"86400\" step=\"60\" placeholder=\"0\">",
+     "target": [
+      "#dd-ttl"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"sp-interval\" min=\"0\" step=\"10\" placeholder=\"60\">",
+     "target": [
+      "#sp-interval"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"sp-topn\" min=\"1\" placeholder=\"5\">",
+     "target": [
+      "#sp-topn"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"sp-bw\" min=\"1\" placeholder=\"100\">",
+     "target": [
+      "#sp-bw"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"sp-src-mode\" onchange=\"renderSourceMode()\">\n              <option value=\"builtin\">内置</option>\n              <option value=\"custom\">自定义</option>\n              <option value=\"off\">关闭</option>\n            </select>",
+     "target": [
+      "#sp-src-mode"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<textarea id=\"sp-sources\" rows=\"4\" placeholder=\"104.16.0.0/13\n172.64.0.0/13\n1.2.3.4\nhttps://example.com/ips.txt\"></textarea>",
+     "target": [
+      "#sp-sources"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"sp-v6-mode\" onchange=\"renderSourceMode()\">\n              <option value=\"builtin\">内置</option>\n              <option value=\"custom\">自定义</option>\n              <option value=\"off\">关闭</option>\n            </select>",
+     "target": [
+      "#sp-v6-mode"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<textarea id=\"sp-v6-src\" rows=\"3\" placeholder=\"https://example.com/ipv6-cidr.txt\nhttps://example.com/another.txt\"></textarea>",
+     "target": [
+      "#sp-v6-src"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<textarea id=\"export-text\" readonly=\"\" rows=\"8\" onclick=\"this.select()\"></textarea>",
+     "target": [
+      "#export-text"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"file\" id=\"import-file\" accept=\".json,application/json\" class=\"hidden\" onchange=\"importConfig(this)\">",
+     "target": [
+      "#import-file"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw-old\" autocomplete=\"current-password\" placeholder=\"先验证现在的密码\">",
+     "target": [
+      "#pw-old"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw-new\" autocomplete=\"new-password\">",
+     "target": [
+      "#pw-new"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "messageKey": "hidden"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element is hidden"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw-new2\" autocomplete=\"new-password\">",
+     "target": [
+      "#pw-new2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "document-title",
+   "impact": null,
+   "tags": [
+    "cat.text-alternatives",
+    "wcag2a",
+    "wcag242",
+    "TTv5",
+    "TT12.a",
+    "EN-301-549",
+    "EN-9.2.4.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.5.1"
+   ],
+   "description": "Ensure each HTML document contains a non-empty <title> element",
+   "help": "Documents must have <title> element to aid in navigation",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "doc-has-title",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Document has a non-empty <title> element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<html lang=\"zh-CN\">",
+     "target": [
+      "html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "duplicate-id-aria",
+   "impact": null,
+   "tags": [
+    "cat.parsing",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-8.2.1"
+   ],
+   "description": "Ensure every id attribute value used in ARIA and in labels is unique",
+   "help": "IDs used in ARIA and labels must be unique",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/duplicate-id-aria?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "pw",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "ag-url",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"ag-url\" placeholder=\"http://192.168.1.2:3000\">",
+     "target": [
+      "#ag-url"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "ag-user",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"ag-user\" placeholder=\"admin\">",
+     "target": [
+      "#ag-user"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "ag-pass",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"ag-pass\" placeholder=\"留空表示不修改\">",
+     "target": [
+      "#ag-pass"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "hs-enabled",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"checkbox\" class=\"tgl\" id=\"hs-enabled\" onchange=\"onToggle('hosts_enabled',this.checked,this)\">",
+     "target": [
+      "#hs-enabled"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "hs-src",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<textarea id=\"hs-src\" rows=\"2\" placeholder=\"https://hosts.gitcdn.top/hosts.txt\"></textarea>",
+     "target": [
+      "#hs-src"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "hs-interval",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"hs-interval\" min=\"0\" max=\"43200\" step=\"1\" placeholder=\"0\">",
+     "target": [
+      "#hs-interval"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-enabled",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"checkbox\" class=\"tgl\" id=\"dd-enabled\" onchange=\"renderProvider();onToggle('ddns_enabled',this.checked,this)\">",
+     "target": [
+      "#dd-enabled"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-provider",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"dd-provider\" onchange=\"renderProvider()\">",
+     "target": [
+      "#dd-provider"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-domain",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"text\" id=\"dd-domain\" placeholder=\"cf.example.com\">",
+     "target": [
+      "#dd-domain"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-record-type",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"dd-record-type\" onchange=\"renderRecordType()\">\n                  <option value=\"A\">A（只写 IPv4）</option>\n                  <option value=\"AAAA\">AAAA（只写 IPv6）</option>\n                  <option value=\"A+AAAA\">A + AAAA（两个都写）</option>\n                </select>",
+     "target": [
+      "#dd-record-type"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-count",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"dd-count\" min=\"1\" max=\"20\" step=\"1\" placeholder=\"1\">",
+     "target": [
+      "#dd-count"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-min-speed",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"dd-min-speed\" min=\"0\" max=\"1000\" step=\"0.1\" placeholder=\"0\">",
+     "target": [
+      "#dd-min-speed"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "dd-ttl",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"dd-ttl\" min=\"0\" max=\"86400\" step=\"60\" placeholder=\"0\">",
+     "target": [
+      "#dd-ttl"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "sp-interval",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"sp-interval\" min=\"0\" step=\"10\" placeholder=\"60\">",
+     "target": [
+      "#sp-interval"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "sp-topn",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"sp-topn\" min=\"1\" placeholder=\"5\">",
+     "target": [
+      "#sp-topn"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "sp-bw",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"number\" id=\"sp-bw\" min=\"1\" placeholder=\"100\">",
+     "target": [
+      "#sp-bw"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "sp-src-mode",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"sp-src-mode\" onchange=\"renderSourceMode()\">\n              <option value=\"builtin\">内置</option>\n              <option value=\"custom\">自定义</option>\n              <option value=\"off\">关闭</option>\n            </select>",
+     "target": [
+      "#sp-src-mode"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "sp-v6-mode",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<select id=\"sp-v6-mode\" onchange=\"renderSourceMode()\">\n              <option value=\"builtin\">内置</option>\n              <option value=\"custom\">自定义</option>\n              <option value=\"off\">关闭</option>\n            </select>",
+     "target": [
+      "#sp-v6-mode"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "pw-old",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw-old\" autocomplete=\"current-password\" placeholder=\"先验证现在的密码\">",
+     "target": [
+      "#pw-old"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "pw-new",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw-new\" autocomplete=\"new-password\">",
+     "target": [
+      "#pw-new"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "pw-new2",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw-new2\" autocomplete=\"new-password\">",
+     "target": [
+      "#pw-new2"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "rm-title",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<b id=\"rm-title\">这一轮的节点</b>",
+     "target": [
+      "#rm-title"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "duplicate-id-aria",
+       "data": "logs",
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Document has no elements referenced with ARIA or labels that share the same id attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"logs\" id=\"logs\">暂无日志</div>",
+     "target": [
+      "#logs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "empty-heading",
+   "impact": null,
+   "tags": [
+    "cat.name-role-value",
+    "best-practice"
+   ],
+   "description": "Ensure headings have discernible text",
+   "help": "Headings should not be empty",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/empty-heading?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "has-visible-text",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "Element has text that is visible to screen readers"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<h1>优选 IP · DDNS</h1>",
+     "target": [
+      "div:nth-child(2) > h1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "form-field-multiple-labels",
+   "impact": null,
+   "tags": [
+    "cat.forms",
+    "wcag2a",
+    "wcag332",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.3.3.2",
+    "RGAAv4",
+    "RGAA-11.2.1"
+   ],
+   "description": "Ensure form field does not have multiple label elements",
+   "help": "Form field must not have multiple label elements",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/form-field-multiple-labels?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "multiple-label",
+       "data": null,
+       "relatedNodes": [
+        {
+         "html": "<label for=\"pw\">管理密码</label>",
+         "target": [
+          "label[for=\"pw\"]"
+         ]
+        }
+       ],
+       "impact": "moderate",
+       "message": "Form field does not have multiple label elements"
+      }
+     ],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heading-order",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the order of headings is semantically correct",
+   "help": "Heading levels should only increase by one",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "heading-order",
+       "data": {
+        "headingOrder": [
+         {
+          "ancestry": [
+           "html > body > div:nth-child(1) > div > div:nth-child(1) > div:nth-child(2) > h1:nth-child(1)"
+          ],
+          "level": 1
+         }
+        ]
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Heading order valid"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<h1>优选 IP · DDNS</h1>",
+     "target": [
+      "div:nth-child(2) > h1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "html-has-lang",
+   "impact": null,
+   "tags": [
+    "cat.language",
+    "wcag2a",
+    "wcag311",
+    "TTv5",
+    "TT11.a",
+    "EN-301-549",
+    "EN-9.3.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.3.1"
+   ],
+   "description": "Ensure every HTML document has a lang attribute",
+   "help": "<html> element must have a lang attribute",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "has-lang",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "The <html> element has a lang attribute"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<html lang=\"zh-CN\">",
+     "target": [
+      "html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "html-lang-valid",
+   "impact": null,
+   "tags": [
+    "cat.language",
+    "wcag2a",
+    "wcag311",
+    "TTv5",
+    "TT11.a",
+    "EN-301-549",
+    "EN-9.3.1.1",
+    "ACT",
+    "RGAAv4",
+    "RGAA-8.4.1"
+   ],
+   "description": "Ensure the lang attribute of the <html> element has a valid value",
+   "help": "<html> element must have a valid value for the lang attribute",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-lang-valid?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "valid-lang",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Value of lang attribute is included in the list of valid languages"
+      }
+     ],
+     "impact": null,
+     "html": "<html lang=\"zh-CN\">",
+     "target": [
+      "html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "label-title-only",
+   "impact": null,
+   "tags": [
+    "cat.forms",
+    "best-practice"
+   ],
+   "description": "Ensure that every form element has a visible label and is not solely labeled using hidden labels, or the title or aria-describedby attributes",
+   "help": "Form elements should have a visible label",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-title-only?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [],
+     "none": [
+      {
+       "id": "title-only",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Form element does not solely use title attribute for its label"
+      }
+     ],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "impact": null,
+   "tags": [
+    "cat.forms",
+    "wcag2a",
+    "wcag412",
+    "section508",
+    "section508.22.n",
+    "TTv5",
+    "TT5.c",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "ACT",
+    "RGAAv4",
+    "RGAA-11.1.1"
+   ],
+   "description": "Ensure every form element has a label",
+   "help": "Form elements must have labels",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "explicit-label",
+       "data": {
+        "explicitLabel": "管理密码"
+       },
+       "relatedNodes": [
+        {
+         "html": "<label for=\"pw\">管理密码</label>",
+         "target": [
+          "label[for=\"pw\"]"
+         ]
+        }
+       ],
+       "impact": "critical",
+       "message": "Element has an explicit <label>"
+      },
+      {
+       "id": "non-empty-placeholder",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Element has a placeholder attribute"
+      }
+     ],
+     "all": [],
+     "none": [
+      {
+       "id": "hidden-explicit-label",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "critical",
+       "message": "Form element has a visible explicit <label>"
+      }
+     ],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure the document has a main landmark",
+   "help": "Document should have one main landmark",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "page-has-main",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Document has at least one main landmark"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<html lang=\"zh-CN\">",
+     "target": [
+      "html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "meta-viewport-large",
+   "impact": null,
+   "tags": [
+    "cat.sensory-and-visual-cues",
+    "best-practice"
+   ],
+   "description": "Ensure <meta name=\"viewport\"> can scale a significant amount",
+   "help": "Users should be able to zoom and scale the text up to 500%",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/meta-viewport-large?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "meta-viewport-large",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "minor",
+       "message": "<meta> tag does not prevent significant zooming on mobile devices"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+     "target": [
+      "meta[name=\"viewport\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "meta-viewport",
+   "impact": null,
+   "tags": [
+    "cat.sensory-and-visual-cues",
+    "wcag2aa",
+    "wcag144",
+    "EN-301-549",
+    "EN-9.1.4.4",
+    "ACT",
+    "RGAAv4",
+    "RGAA-10.4.2"
+   ],
+   "description": "Ensure <meta name=\"viewport\"> does not disable text scaling and zooming",
+   "help": "Zooming and scaling must not be disabled",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/meta-viewport?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "meta-viewport",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "<meta> tag does not disable zooming on mobile devices"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+     "target": [
+      "meta[name=\"viewport\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nested-interactive",
+   "impact": "serious",
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+   "help": "Interactive controls must not be nested",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "no-focusable-content",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element does not have focusable descendants"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "no-focusable-content",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element does not have focusable descendants"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"go\" id=\"login-go\" onclick=\"doLogin()\">登录</button>",
+     "target": [
+      "#login-go"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "no-focusable-content",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element does not have focusable descendants"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-copy-log\" onclick=\"event.stopPropagation();copyLogs()\">复制全部</button>",
+     "target": [
+      "#btn-copy-log"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "no-focusable-content",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element does not have focusable descendants"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-clear-log\" onclick=\"event.stopPropagation();clearLogs()\">清除</button>",
+     "target": [
+      "#btn-clear-log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "page-has-heading-one",
+   "impact": null,
+   "tags": [
+    "cat.semantics",
+    "best-practice"
+   ],
+   "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+   "help": "Page should contain a level-one heading",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI",
+   "nodes": [
+    {
+     "any": [],
+     "all": [
+      {
+       "id": "page-has-heading-one",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Page has at least one level-one heading"
+      }
+     ],
+     "none": [],
+     "impact": null,
+     "html": "<html lang=\"zh-CN\">",
+     "target": [
+      "html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "tags": [
+    "cat.keyboard",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-9.2.1"
+   ],
+   "description": "Ensure all page content is contained by landmarks",
+   "help": "All page content should be contained by landmarks",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"login\" id=\"login\">",
+     "target": [
+      "#login"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"box\">",
+     "target": [
+      ".box"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"brand\">",
+     "target": [
+      ".box > .brand"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"mark\"><svg viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"5.2\" fill=\"#3b5bdb\"></rect><path d=\"M13.3 4.6 6.7 13.5h4.2l-1.2 5.9 7.6-9.3h-4.4z\" fill=\"#fff\"></path></svg></div>",
+     "target": [
+      ".box > .brand > .mark"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<svg viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"5.2\" fill=\"#3b5bdb\"></rect><path d=\"M13.3 4.6 6.7 13.5h4.2l-1.2 5.9 7.6-9.3h-4.4z\" fill=\"#fff\"></path></svg>",
+     "target": [
+      ".box > .brand > .mark > svg"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<rect width=\"24\" height=\"24\" rx=\"5.2\" fill=\"#3b5bdb\"></rect>",
+     "target": [
+      ".box > .brand > .mark > svg > rect[width=\"24\"][height=\"24\"][rx=\"5.2\"]"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<path d=\"M13.3 4.6 6.7 13.5h4.2l-1.2 5.9 7.6-9.3h-4.4z\" fill=\"#fff\"></path>",
+     "target": [
+      ".box > .brand > .mark > svg > path[fill=\"#fff\"]"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<h1>优选 IP · DDNS</h1>",
+     "target": [
+      "div:nth-child(2) > h1"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"who\">管理后台</div>",
+     "target": [
+      ".who"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"field\">",
+     "target": [
+      ".box > .field"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle></svg>",
+     "target": [
+      "#pw-eye > svg[stroke-width=\"1.8\"][width=\"16\"][height=\"16\"]"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z\"></path>",
+     "target": [
+      "#pw-eye > svg[stroke-width=\"1.8\"][width=\"16\"][height=\"16\"] > path"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<circle cx=\"12\" cy=\"12\" r=\"3\"></circle>",
+     "target": [
+      "#pw-eye > svg[stroke-width=\"1.8\"][width=\"16\"][height=\"16\"] > circle[r=\"3\"][cx=\"12\"][cy=\"12\"]"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"err\" id=\"login-err\"></div>",
+     "target": [
+      "#login-err"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"go\" id=\"login-go\" onclick=\"doLogin()\">登录</button>",
+     "target": [
+      "#login-go"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer collapsed\" id=\"drawer\">",
+     "target": [
+      "#drawer"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<b>运行日志</b>",
+     "target": [
+      "#drawer-h > b"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<span class=\"live\"><i></i>实时</span>",
+     "target": [
+      ".live"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<i></i>",
+     "target": [
+      ".live > i"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"grow\"></div>",
+     "target": [
+      ".grow"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-copy-log\" onclick=\"event.stopPropagation();copyLogs()\">复制全部</button>",
+     "target": [
+      "#btn-copy-log"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-clear-log\" onclick=\"event.stopPropagation();clearLogs()\">清除</button>",
+     "target": [
+      "#btn-clear-log"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<svg class=\"chev\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 15l6-6 6 6\"></path></svg>",
+     "target": [
+      ".chev"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<path d=\"M6 15l6-6 6 6\"></path>",
+     "target": [
+      "path[d=\"M6 15l6-6 6 6\"]"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "All page content is contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>",
+     "target": [
+      "#toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tabindex",
+   "impact": null,
+   "tags": [
+    "cat.keyboard",
+    "best-practice"
+   ],
+   "description": "Ensure tabindex attribute values are not greater than 0",
+   "help": "Elements should not have tabindex greater than zero",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/tabindex?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "tabindex",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element does not have a tabindex greater than 0"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "target-size",
+   "impact": null,
+   "tags": [
+    "cat.sensory-and-visual-cues",
+    "wcag22aa",
+    "wcag258",
+    "EN-301-549v4",
+    "EN-9.2.5.8"
+   ],
+   "description": "Ensure touch targets have sufficient size and space",
+   "help": "All touch targets must be 24px large, or leave sufficient space",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "target-size",
+       "data": {
+        "minSize": 24,
+        "width": 254,
+        "height": 36
+       },
+       "relatedNodes": [
+        {
+         "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+         "target": [
+          "#pw-eye"
+         ]
+        }
+       ],
+       "impact": "serious",
+       "message": "Control has sufficient size (254px by 36px, should be at least 24px by 24px)"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "target-size",
+       "data": {
+        "minSize": 24,
+        "width": 30,
+        "height": 30
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Control has sufficient size (30px by 30px, should be at least 24px by 24px)"
+      },
+      {
+       "id": "target-offset",
+       "data": {
+        "closestOffset": 24,
+        "minOffset": 24
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Target has sufficient space from its closest neighbors. Safe clickable space has a diameter of 24px which is at least 24px."
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"eye\" type=\"button\" id=\"pw-eye\" onclick=\"togglePw()\" title=\"显示密码\" aria-label=\"显示密码\">",
+     "target": [
+      "#pw-eye"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "target-size",
+       "data": {
+        "minSize": 24,
+        "width": 288,
+        "height": 40
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Control has sufficient size (288px by 40px, should be at least 24px by 24px)"
+      },
+      {
+       "id": "target-offset",
+       "data": {
+        "closestOffset": 24,
+        "minOffset": 24
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Target has sufficient space from its closest neighbors. Safe clickable space has a diameter of 24px which is at least 24px."
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"go\" id=\"login-go\" onclick=\"doLogin()\">登录</button>",
+     "target": [
+      "#login-go"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "target-size",
+       "data": {
+        "messageKey": "obscured"
+       },
+       "relatedNodes": [
+        {
+         "html": "<div class=\"login\" id=\"login\">",
+         "target": [
+          "#login"
+         ]
+        }
+       ],
+       "impact": "serious",
+       "message": "Control is ignored because it is fully obscured and thus not clickable"
+      },
+      {
+       "id": "target-offset",
+       "data": {
+        "closestOffset": 24,
+        "minOffset": 24
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Target has sufficient space from its closest neighbors. Safe clickable space has a diameter of 24px which is at least 24px."
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "target-size",
+       "data": {
+        "messageKey": "obscured"
+       },
+       "relatedNodes": [
+        {
+         "html": "<div class=\"login\" id=\"login\">",
+         "target": [
+          "#login"
+         ]
+        }
+       ],
+       "impact": "serious",
+       "message": "Control is ignored because it is fully obscured and thus not clickable"
+      },
+      {
+       "id": "target-offset",
+       "data": {
+        "closestOffset": 24,
+        "minOffset": 24
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Target has sufficient space from its closest neighbors. Safe clickable space has a diameter of 24px which is at least 24px."
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-copy-log\" onclick=\"event.stopPropagation();copyLogs()\">复制全部</button>",
+     "target": [
+      "#btn-copy-log"
+     ]
+    },
+    {
+     "any": [
+      {
+       "id": "target-size",
+       "data": {
+        "messageKey": "obscured"
+       },
+       "relatedNodes": [
+        {
+         "html": "<div class=\"login\" id=\"login\">",
+         "target": [
+          "#login"
+         ]
+        }
+       ],
+       "impact": "serious",
+       "message": "Control is ignored because it is fully obscured and thus not clickable"
+      },
+      {
+       "id": "target-offset",
+       "data": {
+        "closestOffset": 24,
+        "minOffset": 24
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Target has sufficient space from its closest neighbors. Safe clickable space has a diameter of 24px which is at least 24px."
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": null,
+     "html": "<button class=\"btn sm flat\" id=\"btn-clear-log\" onclick=\"event.stopPropagation();clearLogs()\">清除</button>",
+     "target": [
+      "#btn-clear-log"
+     ]
+    }
+   ]
+  }
+ ],
+ "incomplete": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "tags": [
+    "cat.color",
+    "wcag2aa",
+    "wcag143",
+    "TTv5",
+    "TT13.c",
+    "EN-301-549",
+    "EN-9.1.4.3",
+    "ACT",
+    "RGAAv4",
+    "RGAA-3.2.1"
+   ],
+   "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "contrastRatio": 0,
+        "fontSize": "9.8pt (13px)",
+        "fontWeight": "normal",
+        "messageKey": "bgOverlap",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "serious",
+     "html": "<b>运行日志</b>",
+     "target": [
+      "#drawer-h > b"
+     ],
+     "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "contrastRatio": 0,
+        "fontSize": "8.3pt (11px)",
+        "fontWeight": "normal",
+        "messageKey": "bgOverlap",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "serious",
+     "html": "<span class=\"live\"><i></i>实时</span>",
+     "target": [
+      ".live"
+     ],
+     "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "contrastRatio": 0,
+        "fontSize": "9.4pt (12.5px)",
+        "fontWeight": "normal",
+        "messageKey": "bgOverlap",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "serious",
+     "html": "<button class=\"btn sm flat\" id=\"btn-copy-log\" onclick=\"event.stopPropagation();copyLogs()\">复制全部</button>",
+     "target": [
+      "#btn-copy-log"
+     ],
+     "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+    },
+    {
+     "any": [
+      {
+       "id": "color-contrast",
+       "data": {
+        "contrastRatio": 0,
+        "fontSize": "9.4pt (12.5px)",
+        "fontWeight": "normal",
+        "messageKey": "bgOverlap",
+        "expectedContrastRatio": "4.5:1"
+       },
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "serious",
+     "html": "<button class=\"btn sm flat\" id=\"btn-clear-log\" onclick=\"event.stopPropagation();clearLogs()\">清除</button>",
+     "target": [
+      "#btn-clear-log"
+     ],
+     "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+    }
+   ]
+  }
+ ],
+ "violations": [
+  {
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "tags": [
+    "cat.semantics",
+    "wcag21a",
+    "wcag253",
+    "EN-301-549",
+    "EN-9.2.5.3",
+    "RGAAv4",
+    "RGAA-6.1.5"
+   ],
+   "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "label-content-name-mismatch",
+       "data": null,
+       "relatedNodes": [],
+       "impact": "serious",
+       "message": "Text inside the element is not included in the accessible name"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "serious",
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ],
+     "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+    }
+   ]
+  },
+  {
+   "id": "nested-interactive",
+   "impact": "serious",
+   "tags": [
+    "cat.keyboard",
+    "wcag2a",
+    "wcag412",
+    "TTv5",
+    "TT6.a",
+    "EN-301-549",
+    "EN-9.4.1.2",
+    "RGAAv4",
+    "RGAA-7.1.1"
+   ],
+   "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+   "help": "Interactive controls must not be nested",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "no-focusable-content",
+       "data": null,
+       "relatedNodes": [
+        {
+         "html": "<button class=\"btn sm flat\" id=\"btn-copy-log\" onclick=\"event.stopPropagation();copyLogs()\">复制全部</button>",
+         "target": [
+          "#btn-copy-log"
+         ]
+        },
+        {
+         "html": "<button class=\"btn sm flat\" id=\"btn-clear-log\" onclick=\"event.stopPropagation();clearLogs()\">清除</button>",
+         "target": [
+          "#btn-clear-log"
+         ]
+        }
+       ],
+       "impact": "serious",
+       "message": "Element has focusable descendants. Move them outside of the element, or remove them."
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "serious",
+     "html": "<div class=\"drawer-h\" id=\"drawer-h\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" aria-controls=\"logs\" aria-label=\"运行日志，点开或按回车展开\" onclick=\"toggleDrawer()\" onkeydown=\"drawerKey(event)\">",
+     "target": [
+      "#drawer-h"
+     ],
+     "failureSummary": "Fix any of the following:\n  Element has focusable descendants. Move them outside of the element, or remove them."
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "tags": [
+    "cat.keyboard",
+    "best-practice",
+    "RGAAv4",
+    "RGAA-9.2.1"
+   ],
+   "description": "Ensure all page content is contained by landmarks",
+   "help": "All page content should be contained by landmarks",
+   "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+   "nodes": [
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Some page content is not contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "moderate",
+     "html": "<div>\n        <h1>优选 IP · DDNS</h1>\n        <div class=\"who\">管理后台</div>\n      </div>",
+     "target": [
+      ".box > .brand > div:nth-child(2)"
+     ],
+     "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Some page content is not contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "moderate",
+     "html": "<label for=\"pw\">管理密码</label>",
+     "target": [
+      "label[for=\"pw\"]"
+     ],
+     "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Some page content is not contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "moderate",
+     "html": "<input type=\"password\" id=\"pw\" placeholder=\"输入安装时设置的密码\" autocomplete=\"current-password\">",
+     "target": [
+      "#pw"
+     ],
+     "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+     "any": [
+      {
+       "id": "region",
+       "data": {
+        "isIframe": false
+       },
+       "relatedNodes": [],
+       "impact": "moderate",
+       "message": "Some page content is not contained by landmarks"
+      }
+     ],
+     "all": [],
+     "none": [],
+     "impact": "moderate",
+     "html": "<div class=\"foot\">\n      密码在飞牛的「应用设置」里修改。忘记密码不影响已配置的域名解析和定时测速。\n    </div>",
+     "target": [
+      ".foot"
+     ],
+     "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+   ]
+  }
+ ]
+}

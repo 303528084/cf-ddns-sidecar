@@ -1,0 +1,270 @@
+{
+ "headings": [
+  {
+   "level": 1,
+   "text": "测速设置"
+  },
+  {
+   "level": 2,
+   "text": "基本设置"
+  },
+  {
+   "level": 2,
+   "text": "高级设置"
+  }
+ ],
+ "missingLabels": [],
+ "aria": {
+  "navCurrent": "测速设置",
+  "drawerExpanded": "false",
+  "drawerLabel": "运行日志，点开或按回车展开",
+  "toastRole": "status",
+  "toastLive": "polite",
+  "modalRole": "dialog",
+  "modalAriaModal": "true",
+  "modalLabelledBy": "rm-title"
+ },
+ "overflow": {
+  "scrollWidth": 390,
+  "clientWidth": 390
+ },
+ "contrast": {
+  "violations": [],
+  "worst": [
+   {
+    "selector": "span",
+    "text": "Cloudflare 加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.sub",
+    "text": "多久跑一次、跑多少候选",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#sp-src-hint",
+    "text": "用程序内置的来源，地址不显示。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#sp-v6-hint",
+    "text": "不跑 IPv6 测速。已经写进 AdGuard 的 IPv6 记录会收回，域名的 AAAA 记录保持原样。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-s",
+    "text": "决定「哪些 IP 算合格」。改动会直接影响结果，也会影响耗时",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-n",
+    "text": "19 项",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-s",
+    "text": "决定「合格的那些怎么排」。不影响能不能用，只影响先后",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-n",
+    "text": "9 项",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-s",
+    "text": "并发数、超时、重试。调错只会变慢或失败，没有「更对」的方向",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-n",
+    "text": "8 项",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-s",
+    "text": "结果文件里写什么、拿哪个地址去验证节点",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.adv-n",
+    "text": "6 项",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#page-sub",
+    "text": "多久跑一次、跑多少候选、从哪些来源取 IP。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(15, 19, 25)",
+    "ratio": 5.89,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "a.on",
+    "text": "测速设置",
+    "color": "rgb(125, 155, 255)",
+    "bg": "rgb(27, 36, 56)",
+    "ratio": 5.9,
+    "size": 13,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-save-all",
+    "text": "保存全部设置",
+    "color": "rgb(15, 19, 25)",
+    "bg": "rgb(125, 155, 255)",
+    "ratio": 7.1,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   }
+  ],
+  "placeholders": [
+   {
+    "selector": "#sp-interval",
+    "placeholder": "60",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#sp-topn",
+    "placeholder": "5",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#sp-bw",
+    "placeholder": "100",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   }
+  ]
+ },
+ "textSizes": {}
+}

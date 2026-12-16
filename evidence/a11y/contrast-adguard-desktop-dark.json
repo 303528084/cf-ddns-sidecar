@@ -1,0 +1,288 @@
+{
+ "headings": [
+  {
+   "level": 1,
+   "text": "AdGuard Home"
+  },
+  {
+   "level": 2,
+   "text": "连接信息"
+  },
+  {
+   "level": 2,
+   "text": "重写预览"
+  },
+  {
+   "level": 2,
+   "text": "GitHub hosts 源"
+  }
+ ],
+ "missingLabels": [],
+ "aria": {
+  "navCurrent": "AdGuard",
+  "drawerExpanded": "false",
+  "drawerLabel": "运行日志，点开或按回车展开",
+  "toastRole": "status",
+  "toastLive": "polite",
+  "modalRole": "dialog",
+  "modalAriaModal": "true",
+  "modalLabelledBy": "rm-title"
+ },
+ "overflow": {
+  "scrollWidth": 1425,
+  "clientWidth": 1440
+ },
+ "contrast": {
+  "violations": [],
+  "worst": [
+   {
+    "selector": "span",
+    "text": "Cloudflare 加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "运行",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "解析",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "设置",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#ver",
+    "text": "开发版",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.sub",
+    "text": "AdGuard Home 的地址与账号",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.lg",
+    "text": "保留",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.lg",
+    "text": "会被改掉",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.lg",
+    "text": "不归这个程序管，永远不动",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.rw-empty",
+    "text": "还没读取。点右上「读取重写」看看现在写了哪几条。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "span.sub",
+    "text": "可单独定时同步",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "一行一个链接，要填 hosts.txt 本身（填项目首页会提示「返回的是网页」）。\n              和「要加",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "0 = 跟着每轮测速；填 360 就是每 6 小时单独同步一次，不再跟测速重复拉取。\n              最多 ",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#page-sub",
+    "text": "这台机器上的 DNS 重写表，交给它来写。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(15, 19, 25)",
+    "ratio": 5.89,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   }
+  ],
+  "placeholders": [
+   {
+    "selector": "#ag-url",
+    "placeholder": "http://192.168.1.2:3000",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#ag-user",
+    "placeholder": "admin",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#ag-pass",
+    "placeholder": "未设置",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#hs-src",
+    "placeholder": "https://hosts.gitcdn.top/hosts.txt",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   },
+   {
+    "selector": "#hs-interval",
+    "placeholder": "0",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   }
+  ]
+ },
+ "textSizes": {}
+}

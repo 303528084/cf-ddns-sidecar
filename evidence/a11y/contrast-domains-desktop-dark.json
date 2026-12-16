@@ -1,0 +1,259 @@
+{
+ "headings": [
+  {
+   "level": 1,
+   "text": "要加速的域名"
+  },
+  {
+   "level": 2,
+   "text": "域名列表"
+  }
+ ],
+ "missingLabels": [
+  {
+   "tag": "INPUT",
+   "id": "dom-input",
+   "type": "text",
+   "placeholder": "例如 openai.com"
+  }
+ ],
+ "aria": {
+  "navCurrent": "要加速的域名",
+  "drawerExpanded": "false",
+  "drawerLabel": "运行日志，点开或按回车展开",
+  "toastRole": "status",
+  "toastLive": "polite",
+  "modalRole": "dialog",
+  "modalAriaModal": "true",
+  "modalLabelledBy": "rm-title"
+ },
+ "overflow": {
+  "scrollWidth": 1425,
+  "clientWidth": 1440
+ },
+ "contrast": {
+  "violations": [],
+  "worst": [
+   {
+    "selector": "#dom-add",
+    "text": "添加",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 4.88,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": true,
+    "bgImage": false
+   },
+   {
+    "selector": "span",
+    "text": "Cloudflare 加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "运行",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "加速",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "解析",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.nav-t",
+    "text": "设置",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 600,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#ver",
+    "text": "开发版",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.hint",
+    "text": "填套了 Cloudflare 的网站域名。 。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#dom-wild-tag",
+    "text": "*.你的域名",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 11,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "div.dom-empty",
+    "text": "还没有域名。在上面输入框里检测并添加。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 5.41,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#page-sub",
+    "text": "这些域名会被指向测速选出来的那个 IP。",
+    "color": "rgb(133, 146, 163)",
+    "bg": "rgb(15, 19, 25)",
+    "ratio": 5.89,
+    "size": 13,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "a.on",
+    "text": "要加速的域名",
+    "color": "rgb(125, 155, 255)",
+    "bg": "rgb(27, 36, 56)",
+    "ratio": 5.9,
+    "size": 13.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "summary",
+    "text": "为什么要先检测？加进来之后会发生什么？",
+    "color": "rgb(125, 155, 255)",
+    "bg": "rgb(23, 28, 36)",
+    "ratio": 6.52,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "label.wild",
+    "text": "同时匹配所有子域名",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 7.36,
+    "size": 12.5,
+    "weight": 500,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   },
+   {
+    "selector": "#btn-copy-log",
+    "text": "复制全部",
+    "color": "rgb(170, 180, 194)",
+    "bg": "rgb(30, 37, 47)",
+    "ratio": 7.36,
+    "size": 12.5,
+    "weight": 400,
+    "large": false,
+    "need": 4.5,
+    "pass": true,
+    "disabled": false,
+    "bgImage": false
+   }
+  ],
+  "placeholders": [
+   {
+    "selector": "#dom-input",
+    "placeholder": "例如 openai.com",
+    "color": "rgb(117, 117, 117)",
+    "ratio": 3.71,
+    "pass": false
+   }
+  ]
+ },
+ "textSizes": {}
+}
