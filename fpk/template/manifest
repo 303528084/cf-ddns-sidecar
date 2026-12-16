@@ -12,5 +12,5 @@ ctl_stop=true
 service_port=8080
 checkport=false
 os_min_version=1.2.0
-changelog=四条 Medium 修复：会话可吊销，登出或改密后旧令牌立即失效；CSP frame-ancestors 收紧到同源与同主机任意端口；hosts 落盘走 cfgMu，不再与后台保存互相覆盖；配置导出改为 POST，GET 返回 405。升级后需重新登录；脚本若用 GET 导出备份需改成 POST；飞牛桌面与后台不同主机时配置 CFDDNS_FRAME_ANCESTORS。
+changelog=hosts 关闭时清账本改走配置锁；escapeHtml 补单引号转义；外部响应加大小上限，DNS 1 MB、AdGuard 4 MB、IP 段与 hosts 源 8 MB；复制按钮和历史行改事件委托。1.8.2 的升级注意仍适用：需重新登录、GET 导出返回 405、桌面与后台不同主机时配 CFDDNS_FRAME_ANCESTORS；本版无新增破坏性变化。
 disable_authorization_path=true
