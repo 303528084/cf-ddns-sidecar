@@ -1999,8 +1999,10 @@ async function doLogin() {
 }
 
 async function logout() {
-  setToken("");
+  // 先让服务端作废这个令牌，再清本地。顺序反过来的话请求里不带令牌，
+  // 服务端不知道该删哪条会话，这个令牌在过期前仍然能用。
   await api("/api/logout", { method: "POST" }).catch(() => {});
+  setToken("");
   showLogin();
 }
 
@@ -3280,11 +3282,13 @@ function stamp() {
 }
 
 // 导出要拿原始文本（不能走 api()，那个会 JSON.parse），所以这里自己发一次请求。
+// 用 POST：GET 的导出地址能被别的站点直接导航打开，等于帮人把密钥下载下来。
 async function exportConfig() {
   const tok = getToken();
   let text;
   try {
     const res = await fetch("/api/config/export", {
+      method: "POST",
       headers: tok ? { Authorization: "Bearer " + tok } : {},
       credentials: "same-origin"
     });

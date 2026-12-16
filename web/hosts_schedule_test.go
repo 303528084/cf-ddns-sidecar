@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -163,5 +164,93 @@ func TestSyncHostsNowWritesAndUpdatesLedger(t *testing.T) {
 	next := hostsNextRun(*s.cfg, time.Now())
 	if d := time.Until(next); d < 59*time.Minute || d > 61*time.Minute {
 		t.Fatalf("同步成功后下一次应在一个间隔之后，实际 %v", d)
+	}
+}
+
+// TestRememberHostsGoesThroughConfigLock 账本落盘必须走 cfgMu。
+//
+// 只持 s.mu 就地改 cfg 再 Save 的写法，用户点「保存全部设置」的同一时刻
+// 同步落盘，磁盘上会留下「hosts 新账本 + 用户旧设置」，重启后刚改的设置就没了。
+// 这里先占住 cfgMu：走统一锁的实现会卡在落盘前等着，没走的会直接跑完。
+func TestRememberHostsGoesThroughConfigLock(t *testing.T) {
+	s := newToolsTestServer(t, nil)
+	entries := map[string]string{"a.example.com": "1.1.1.1"}
+
+	s.cfgMu.Lock()
+	done := make(chan bool, 1)
+	go func() { done <- s.rememberHosts(entries) }()
+	select {
+	case <-done:
+		s.cfgMu.Unlock()
+		t.Fatal("cfgMu 被占用时账本就落盘了：没走统一锁")
+	case <-time.After(300 * time.Millisecond):
+	}
+	s.cfgMu.Unlock()
+
+	select {
+	case ok := <-done:
+		if !ok {
+			t.Fatal("放开锁后应落盘成功")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("放开锁后落盘没完成")
+	}
+
+	s.mu.Lock()
+	memEntries := len(s.cfg.HostsEntries)
+	syncedAt := s.cfg.HostsSyncedAt
+	s.mu.Unlock()
+	if memEntries != 1 || syncedAt == "" {
+		t.Fatalf("账本应写回内存: entries=%d at=%q", memEntries, syncedAt)
+	}
+
+	raw, err := os.ReadFile(os.Getenv("CFDDNS_CONFIG"))
+	if err != nil {
+		t.Fatalf("读配置文件失败: %v", err)
+	}
+	var onDisk config.Config
+	if err := json.Unmarshal(raw, &onDisk); err != nil {
+		t.Fatalf("配置文件解析失败: %v", err)
+	}
+	if len(onDisk.HostsEntries) != 1 || onDisk.HostsSyncedAt != syncedAt {
+		t.Fatalf("账本没落盘: entries=%v at=%q", onDisk.HostsEntries, onDisk.HostsSyncedAt)
+	}
+}
+
+// TestRememberHostsKeepsUserSettings 账本落盘不能把用户刚保存的设置写丢。
+//
+// 两边同时落盘，最终磁盘上必须两个改动都在：账本有 hosts 条目，
+// 用户的测速间隔是刚设的 37。串行化没做好时，后写的那个会把前面整段覆盖掉。
+func TestRememberHostsKeepsUserSettings(t *testing.T) {
+	s := newToolsTestServer(t, nil)
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		s.rememberHosts(map[string]string{"a.example.com": "1.1.1.1"})
+	}()
+	go func() {
+		defer wg.Done()
+		body := `{"adguard_url":"","interval_minutes":37}`
+		req := httptest.NewRequest(http.MethodPost, "/api/config", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+s.signToken())
+		s.Handler().ServeHTTP(httptest.NewRecorder(), req)
+	}()
+	wg.Wait()
+
+	raw, err := os.ReadFile(os.Getenv("CFDDNS_CONFIG"))
+	if err != nil {
+		t.Fatalf("读配置文件失败: %v", err)
+	}
+	var onDisk config.Config
+	if err := json.Unmarshal(raw, &onDisk); err != nil {
+		t.Fatalf("配置文件解析失败: %v", err)
+	}
+	if len(onDisk.HostsEntries) != 1 {
+		t.Fatalf("用户保存把 hosts 账本整段丢了: %v", onDisk.HostsEntries)
+	}
+	if onDisk.Speed.IntervalMinutes != 37 {
+		t.Fatalf("账本落盘把用户刚设的间隔写丢了: %d", onDisk.Speed.IntervalMinutes)
 	}
 }
