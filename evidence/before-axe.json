@@ -1,0 +1,997 @@
+{
+  "tag": "before",
+  "base": "http://127.0.0.1:18099/",
+  "runs": {
+    "login-light-1440": [
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 5,
+        "targets": [
+          ".box > .brand > div:nth-child(2)",
+          "label[for=\"pw\"]",
+          "#pw",
+          "#login-err",
+          ".foot"
+        ]
+      }
+    ],
+    "speed-light-1440": [
+      {
+        "id": "label",
+        "impact": "critical",
+        "help": "Form elements must have labels",
+        "nodes": 37,
+        "targets": [
+          "input[data-opt=\"TEST_AVAILABILITY\"]",
+          "input[data-opt=\"AVAILABILITY_TEST_ROUNDS\"]",
+          "input[data-opt=\"AVAILABILITY_RETRY_MAX\"]",
+          ".adv-group[open=\"\"]:nth-child(1) > div > .adv-row:nth-child(4) > .tgl[type=\"checkbox\"]",
+          "input[data-opt=\"PRE_FILTER_PORT_ENABLED\"]",
+          "input[data-opt=\"PRE_FILTER_PORTS\"]"
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 33,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-speed > .card:nth-child(1) > .card-h",
+          ".cols-3",
+          "label[for=\"sp-src-mode\"]",
+          "#sp-src-mode",
+          "#sp-src-hint"
+        ]
+      },
+      {
+        "id": "select-name",
+        "impact": "critical",
+        "help": "Select element must have an accessible name",
+        "nodes": 1,
+        "targets": [
+          "select[data-opt=\"DNS_IP_RISK_MAX_LEVEL\"]"
+        ]
+      }
+    ],
+    "modal-light-1440": [
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 4,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead",
+          ".hist-foot"
+        ]
+      }
+    ],
+    "drawer-light-1440": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 5,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead",
+          ".hist-foot",
+          ".drawer-b"
+        ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "help": "Scrollable region must have keyboard access",
+        "nodes": 1,
+        "targets": [
+          "#logs"
+        ]
+      }
+    ],
+    "login-light-390": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 12,
+        "targets": [
+          ".head > div:nth-child(1)",
+          ".hl > .k",
+          "#s-place",
+          "#s-ip",
+          ".kpi:nth-child(2)",
+          ".kpi:nth-child(3)"
+        ]
+      }
+    ],
+    "speed-light-390": [
+      {
+        "id": "label",
+        "impact": "critical",
+        "help": "Form elements must have labels",
+        "nodes": 37,
+        "targets": [
+          "input[data-opt=\"TEST_AVAILABILITY\"]",
+          "input[data-opt=\"AVAILABILITY_TEST_ROUNDS\"]",
+          "input[data-opt=\"AVAILABILITY_RETRY_MAX\"]",
+          ".adv-group[open=\"\"]:nth-child(1) > div > .adv-row:nth-child(4) > .tgl[type=\"checkbox\"]",
+          "input[data-opt=\"PRE_FILTER_PORT_ENABLED\"]",
+          "input[data-opt=\"PRE_FILTER_PORTS\"]"
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 33,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-speed > .card:nth-child(1) > .card-h",
+          ".cols-3",
+          "label[for=\"sp-src-mode\"]",
+          "#sp-src-mode",
+          "#sp-src-hint"
+        ]
+      },
+      {
+        "id": "select-name",
+        "impact": "critical",
+        "help": "Select element must have an accessible name",
+        "nodes": 1,
+        "targets": [
+          "select[data-opt=\"DNS_IP_RISK_MAX_LEVEL\"]"
+        ]
+      }
+    ],
+    "modal-light-390": [
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 6,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead > tr > th:nth-child(1)",
+          ".hist > thead > tr > th:nth-child(3)",
+          "th:nth-child(8)",
+          ".hist-foot"
+        ]
+      }
+    ],
+    "drawer-light-390": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 7,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead > tr > th:nth-child(1)",
+          ".hist > thead > tr > th:nth-child(3)",
+          "th:nth-child(8)",
+          ".hist-foot"
+        ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "help": "Scrollable region must have keyboard access",
+        "nodes": 1,
+        "targets": [
+          "#logs"
+        ]
+      }
+    ],
+    "login-dark-1440": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 13,
+        "targets": [
+          ".head > div:nth-child(1)",
+          ".hl > .k",
+          ".hl > .irow > .tag",
+          "#s-place",
+          "#s-ip",
+          ".kpi:nth-child(2)"
+        ]
+      }
+    ],
+    "speed-dark-1440": [
+      {
+        "id": "label",
+        "impact": "critical",
+        "help": "Form elements must have labels",
+        "nodes": 37,
+        "targets": [
+          "input[data-opt=\"TEST_AVAILABILITY\"]",
+          "input[data-opt=\"AVAILABILITY_TEST_ROUNDS\"]",
+          "input[data-opt=\"AVAILABILITY_RETRY_MAX\"]",
+          ".adv-group[open=\"\"]:nth-child(1) > div > .adv-row:nth-child(4) > .tgl[type=\"checkbox\"]",
+          "input[data-opt=\"PRE_FILTER_PORT_ENABLED\"]",
+          "input[data-opt=\"PRE_FILTER_PORTS\"]"
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 33,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-speed > .card:nth-child(1) > .card-h",
+          ".cols-3",
+          "label[for=\"sp-src-mode\"]",
+          "#sp-src-mode",
+          "#sp-src-hint"
+        ]
+      },
+      {
+        "id": "select-name",
+        "impact": "critical",
+        "help": "Select element must have an accessible name",
+        "nodes": 1,
+        "targets": [
+          "select[data-opt=\"DNS_IP_RISK_MAX_LEVEL\"]"
+        ]
+      }
+    ],
+    "modal-dark-1440": [
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 4,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead",
+          ".hist-foot"
+        ]
+      }
+    ],
+    "drawer-dark-1440": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 5,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead",
+          ".hist-foot",
+          ".drawer-b"
+        ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "help": "Scrollable region must have keyboard access",
+        "nodes": 1,
+        "targets": [
+          "#logs"
+        ]
+      }
+    ],
+    "login-dark-390": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 12,
+        "targets": [
+          ".head > div:nth-child(1)",
+          ".hl > .k",
+          "#s-place",
+          "#s-ip",
+          ".kpi:nth-child(2)",
+          ".kpi:nth-child(3)"
+        ]
+      }
+    ],
+    "speed-dark-390": [
+      {
+        "id": "label",
+        "impact": "critical",
+        "help": "Form elements must have labels",
+        "nodes": 37,
+        "targets": [
+          "input[data-opt=\"TEST_AVAILABILITY\"]",
+          "input[data-opt=\"AVAILABILITY_TEST_ROUNDS\"]",
+          "input[data-opt=\"AVAILABILITY_RETRY_MAX\"]",
+          ".adv-group[open=\"\"]:nth-child(1) > div > .adv-row:nth-child(4) > .tgl[type=\"checkbox\"]",
+          "input[data-opt=\"PRE_FILTER_PORT_ENABLED\"]",
+          "input[data-opt=\"PRE_FILTER_PORTS\"]"
+        ]
+      },
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 33,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-speed > .card:nth-child(1) > .card-h",
+          ".cols-3",
+          "label[for=\"sp-src-mode\"]",
+          "#sp-src-mode",
+          "#sp-src-hint"
+        ]
+      },
+      {
+        "id": "select-name",
+        "impact": "critical",
+        "help": "Select element must have an accessible name",
+        "nodes": 1,
+        "targets": [
+          "select[data-opt=\"DNS_IP_RISK_MAX_LEVEL\"]"
+        ]
+      }
+    ],
+    "modal-dark-390": [
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 6,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead > tr > th:nth-child(1)",
+          ".hist > thead > tr > th:nth-child(3)",
+          "th:nth-child(8)",
+          ".hist-foot"
+        ]
+      }
+    ],
+    "drawer-dark-390": [
+      {
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "help": "Document should have one main landmark",
+        "nodes": 1,
+        "targets": [
+          "html"
+        ]
+      },
+      {
+        "id": "nested-interactive",
+        "impact": "serious",
+        "help": "Interactive controls must not be nested",
+        "nodes": 1,
+        "targets": [
+          "#drawer-h"
+        ]
+      },
+      {
+        "id": "region",
+        "impact": "moderate",
+        "help": "All page content should be contained by landmarks",
+        "nodes": 7,
+        "targets": [
+          ".head > div:nth-child(1)",
+          "#page-history > .card > .card-h > h2",
+          ".hist > thead > tr > th:nth-child(1)",
+          ".hist > thead > tr > th:nth-child(3)",
+          "th:nth-child(8)",
+          ".hist-foot"
+        ]
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "help": "Scrollable region must have keyboard access",
+        "nodes": 1,
+        "targets": [
+          "#logs"
+        ]
+      }
+    ]
+  },
+  "keyboard": {
+    "loginTabOrder": [
+      {
+        "id": "pw-eye",
+        "tag": "BUTTON",
+        "cls": "eye",
+        "txt": ""
+      },
+      {
+        "id": "login-go",
+        "tag": "BUTTON",
+        "cls": "go",
+        "txt": "登录"
+      },
+      {
+        "id": "drawer-h",
+        "tag": "DIV",
+        "cls": "drawer-h",
+        "txt": "运行日志\n    实时\n    "
+      },
+      {
+        "id": "btn-copy-log",
+        "tag": "BUTTON",
+        "cls": "btn sm flat",
+        "txt": "复制全部"
+      },
+      {
+        "id": "btn-clear-log",
+        "tag": "BUTTON",
+        "cls": "btn sm flat",
+        "txt": "清除"
+      },
+      {
+        "id": null,
+        "tag": "BODY",
+        "cls": null,
+        "txt": "优选 IP · DDNS\n   "
+      },
+      {
+        "id": "pw",
+        "tag": "INPUT",
+        "cls": null,
+        "txt": ""
+      },
+      {
+        "id": "pw-eye",
+        "tag": "BUTTON",
+        "cls": "eye",
+        "txt": ""
+      },
+      {
+        "id": "login-go",
+        "tag": "BUTTON",
+        "cls": "go",
+        "txt": "登录"
+      },
+      {
+        "id": "drawer-h",
+        "tag": "DIV",
+        "cls": "drawer-h",
+        "txt": "运行日志\n    实时\n    "
+      },
+      {
+        "id": "btn-copy-log",
+        "tag": "BUTTON",
+        "cls": "btn sm flat",
+        "txt": "复制全部"
+      },
+      {
+        "id": "btn-clear-log",
+        "tag": "BUTTON",
+        "cls": "btn sm flat",
+        "txt": "清除"
+      }
+    ],
+    "loginDrawerReachable": true,
+    "modal": {
+      "forward": [
+        {
+          "inModal": true,
+          "id": null,
+          "cls": "cpbtn",
+          "tag": "BUTTON"
+        },
+        {
+          "inModal": true,
+          "id": null,
+          "cls": "cpbtn",
+          "tag": "BUTTON"
+        },
+        {
+          "inModal": true,
+          "id": null,
+          "cls": "cpbtn",
+          "tag": "BUTTON"
+        },
+        {
+          "inModal": false,
+          "id": "drawer-h",
+          "cls": "drawer-h",
+          "tag": "DIV"
+        },
+        {
+          "inModal": false,
+          "id": "btn-copy-log",
+          "cls": "btn sm flat",
+          "tag": "BUTTON"
+        },
+        {
+          "inModal": false,
+          "id": "btn-clear-log",
+          "cls": "btn sm flat",
+          "tag": "BUTTON"
+        },
+        {
+          "inModal": false,
+          "id": null,
+          "cls": null,
+          "tag": "BODY"
+        },
+        {
+          "inModal": false,
+          "id": null,
+          "cls": null,
+          "tag": "A"
+        }
+      ],
+      "focusInsideOnOpen": "rm-close",
+      "backgroundInert": {
+        "app": false,
+        "drawer": false
+      },
+      "focusables": 4,
+      "trapHolds": false,
+      "afterShiftTab": {
+        "inModal": true,
+        "id": null
+      },
+      "afterEsc": {
+        "open": false,
+        "focusRow": true,
+        "appInert": false
+      }
+    },
+    "countryPicker": {
+      "before": {
+        "expanded": null,
+        "haspopup": null,
+        "searchLabel": null
+      },
+      "opened": {
+        "expanded": null,
+        "panelVisible": true,
+        "focusInSearch": true
+      },
+      "closed": {
+        "expanded": null,
+        "panelVisible": true,
+        "focusOnButton": false
+      }
+    },
+    "drawerStructure": {
+      "toggleTag": null,
+      "headerRole": "button",
+      "headerChildren": 2,
+      "nestedInteractive": -1,
+      "logsTabindex": null,
+      "logsRole": null,
+      "logsLabel": null
+    },
+    "advNaming": {
+      "total": 550,
+      "named": 508,
+      "unnamed": 42,
+      "countryButtons": [
+        {
+          "label": "选择国家，可多选",
+          "expanded": null,
+          "haspopup": null
+        },
+        {
+          "label": "选择国家，可多选",
+          "expanded": null,
+          "haspopup": null
+        },
+        {
+          "label": "选择国家，可多选",
+          "expanded": null,
+          "haspopup": null
+        },
+        {
+          "label": "选择国家，可多选",
+          "expanded": null,
+          "haspopup": null
+        }
+      ]
+    },
+    "logout": {
+      "logsBefore": 2940,
+      "loginVisible": true,
+      "logsText": "2026/12/16 11:12:11 [信息] 备份目录 /app/backu",
+      "logsLen": 2940
+    },
+    "landmark": {
+      "mains": 0,
+      "hasSkip": false
+    },
+    "skipFirstTab": {
+      "id": "",
+      "cls": "on",
+      "txt": "概览"
+    }
+  },
+  "contrast": {
+    "light": {
+      "q-help": {
+        "color": "rgb(102, 112, 133)",
+        "ratio": 4.39
+      },
+      "placeholder-adv": {
+        "color": "rgb(16, 24, 40)",
+        "ratio": 17.75
+      },
+      "placeholder-src": {
+        "color": "rgb(117, 117, 117)",
+        "ratio": 4.61
+      },
+      "hint": {
+        "color": "rgb(102, 112, 133)",
+        "ratio": 4.97
+      },
+      "placeholder-login": {
+        "color": "rgb(102, 112, 133)",
+        "ratio": 4.97
+      },
+      "placeholder-login-field": {
+        "color": "rgb(117, 117, 117)",
+        "ratio": 4.61
+      }
+    },
+    "dark": {
+      "q-help": {
+        "color": "rgb(133, 146, 163)",
+        "ratio": 4.88
+      },
+      "placeholder-adv": {
+        "color": "rgb(230, 236, 243)",
+        "ratio": 14.38
+      },
+      "placeholder-src": {
+        "color": "rgb(117, 117, 117)",
+        "ratio": 3.71
+      },
+      "hint": {
+        "color": "rgb(133, 146, 163)",
+        "ratio": 5.41
+      },
+      "placeholder-login": {
+        "color": "rgb(133, 146, 163)",
+        "ratio": 5.41
+      },
+      "placeholder-login-field": {
+        "color": "rgb(117, 117, 117)",
+        "ratio": 3.71
+      }
+    },
+    "ring-light": {
+      "a.": {
+        "sel": "a.",
+        "focusVisible": true,
+        "outline": "none 3px rgb(64, 88, 168)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(59, 91, 219, 0.22)",
+        "shadowRatio": 1.38
+      },
+      "a.on": {
+        "sel": "a.on",
+        "focusVisible": true,
+        "outline": "none 3px rgb(62, 89, 186)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(59, 91, 219, 0.22)",
+        "shadowRatio": 1.38
+      },
+      "button.btn": {
+        "sel": "button.btn",
+        "focusVisible": true,
+        "outline": "none 3px rgb(71, 84, 103)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(59, 91, 219, 0.22)",
+        "shadowRatio": 1.37
+      },
+      "#btn-save-all": {
+        "sel": "#btn-save-all",
+        "focusVisible": true,
+        "outline": "none 3px rgb(255, 255, 255)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(59, 91, 219, 0.22)",
+        "shadowRatio": 1.37
+      },
+      "#sp-interval": {
+        "sel": "#sp-interval",
+        "focusVisible": true,
+        "outline": "none 3px rgb(16, 24, 40)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(0, 0, 0, 0)",
+        "shadowRatio": 1
+      }
+    },
+    "ring-dark": {
+      "a.": {
+        "sel": "a.",
+        "focusVisible": true,
+        "outline": "none 3px rgb(145, 166, 228)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(125, 155, 255, 0.34)",
+        "shadowRatio": 1.88
+      },
+      "a.on": {
+        "sel": "a.on",
+        "focusVisible": true,
+        "outline": "none 3px rgb(150, 169, 221)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(125, 155, 255, 0.34)",
+        "shadowRatio": 1.88
+      },
+      "button.btn": {
+        "sel": "button.btn",
+        "focusVisible": true,
+        "outline": "none 3px rgb(170, 180, 194)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(125, 155, 255, 0.34)",
+        "shadowRatio": 1.87
+      },
+      "#btn-save-all": {
+        "sel": "#btn-save-all",
+        "focusVisible": true,
+        "outline": "none 3px rgb(15, 19, 25)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(125, 155, 255, 0.34)",
+        "shadowRatio": 1.87
+      },
+      "#sp-interval": {
+        "sel": "#sp-interval",
+        "focusVisible": true,
+        "outline": "none 3px rgb(230, 236, 243)",
+        "outlineRatio": {},
+        "ringColor": null,
+        "ringRatio": null,
+        "shadowColor": "rgba(0, 0, 0, 0)",
+        "shadowRatio": 1
+      }
+    }
+  }
+}
