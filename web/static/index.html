@@ -39,8 +39,12 @@
     --err:#b42318; --err-soft:#fef3f2; --err-line:#fecdca; --err-solid:#d92d20;
     /* 开关滑块永远是白的（压在蓝色轨道上才看得见），不随主题变 */
     --switch-knob:#fff; --shadow-knob:0 1px 3px rgba(0,0,0,.28);
-    /* 焦点 / 浮层 */
-    --focus:rgba(59,91,219,.22);
+    /* 焦点环 / 浮层。焦点环是 2px 实线，不再是半透明外发光：那层 22% 的蓝
+       压在卡片上只有 1.37:1，键盘走到哪一格基本看不出来。 */
+    --focus:#3b5bdb;
+    /* 占位符专用色。不改浏览器默认值的话，深色主题下是 UA 的 #757575，
+       压在 #171c24 上只有 3.71:1。 */
+    --ph:#5b6676;
     --header-bg:rgba(247,248,250,.88);
     --overlay:rgba(16,24,40,.48);
     /* 阴影只给浮层（日志抽屉、下拉面板、问号气泡）。卡片是「平」的，
@@ -80,7 +84,8 @@
       --warn:#fbbf24; --warn-soft:#2a2113; --warn-line:#4a3a18; --warn-solid:#f59e0b;
       --warn-tint:rgba(245,158,11,.20);
       --err:#f87171; --err-soft:#2b1717; --err-line:#5a2a26; --err-solid:#ef4444;
-      --focus:rgba(125,155,255,.34);
+      --focus:#9db3ff;
+      --ph:#8d99aa;
       --header-bg:rgba(15,19,25,.88);
       --overlay:rgba(0,0,0,.62);
       --shadow-pop:0 8px 24px -8px rgba(0,0,0,.55);
@@ -100,11 +105,24 @@
   }
   .hidden{display:none !important}
   a{color:var(--accent);text-decoration:none}
-  /* 键盘走查：所有可交互元素都有同一个 3px 焦点环。用 :where 把特异性压到 0，
-     组件自己的 :focus-visible 仍然能覆盖它。 */
+  /* 键盘走查：所有可交互元素都有同一个 2px 实线焦点环。用 :where 把特异性压到 0，
+     组件自己的 :focus-visible 仍然能覆盖它。
+     offset 用 2px 而不是外扩大面积：环画在元素外沿，卡片内边距都够，不会被裁。 */
   :where(a,button,summary,[tabindex]):focus-visible{
-    outline:none;box-shadow:0 0 0 3px var(--focus);border-radius:var(--r-sm);
+    outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm);
   }
+
+  /* 跳到主内容：平时移出视口，Tab 第一下就出现。放在 #app 里，登录遮罩显示时
+     跟着 inert 一起失效，不会挂在只看得见登录框的页面上。 */
+  .skip{
+    position:fixed;left:12px;top:12px;z-index:calc(var(--z-toast) + 1);
+    padding:8px 12px;border:1px solid var(--accent);border-radius:var(--r-sm);
+    background:var(--card);color:var(--text);font-size:13px;
+    box-shadow:var(--shadow-pop);transform:translateY(-200%);
+  }
+  .skip:focus{transform:none;outline:2px solid var(--focus);outline-offset:2px}
+  /* 跳过来之后焦点落在 <main> 上，那圈 outline 会把整块内容框起来，反倒像是出错了 */
+  #main:focus,#main:focus-visible{outline:none}
 
   /* ---------- 登录页 ----------
      一页只有一件事（输密码），所以不加装饰：没有顶部渐变光晕、
@@ -134,8 +152,8 @@
     width:100%;height:40px;padding:0 40px 0 11px;border:1px solid var(--line);border-radius:6px;
     background:var(--card);color:var(--text);font-size:14px;font-family:inherit;transition:.13s;
   }
-  .login input::placeholder{color:var(--dim)}
-  .login input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--focus)}
+  .login input::placeholder{color:var(--ph)}
+  .login input:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--accent)}
   /* 密码错的时候整框变红，比只弹一句 toast 更容易对上「是这一格的问题」 */
   .login input.bad{border-color:var(--err);box-shadow:0 0 0 3px var(--focus-err)}
   .login .eye{
@@ -191,7 +209,7 @@
   /* 当前页除底色外再加一道 2px 左侧内条：只靠浅蓝底在深色主题下不够显眼。 */
   .nav a.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
   /* 当前页那条内阴影会盖掉全局焦点环，这里补一条：键盘停在当前页时也看得见。 */
-  .nav a:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
+  .nav a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
   .nav a svg{flex:none;opacity:.85}
   .side-foot{margin-top:auto;padding:10px 10px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--dim)}
 
@@ -237,7 +255,7 @@
     background:var(--line2);border-color:var(--line);color:var(--dim);
     opacity:1;cursor:default;transform:none;filter:none;
   }
-  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
+  .btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   /* 有未保存改动时，primary 后面点一个 6px 圆点。文案不动：按钮文字一变
      宽窄就跟着变，页头跟着抖一下，比一个点还显眼。 */
   .btn.dirty::after{
@@ -347,7 +365,9 @@
     color:var(--text);font-size:14px;font-family:inherit;
     transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);
   }
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--focus)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--accent)}
+  /* 占位符不能比 --dim 更浅：它常常是这一格唯一的说明文字（「已保存，留空不修改」） */
+  input::placeholder,textarea::placeholder{color:var(--ph)}
   /* 技术内容（IP 段、链接、导出 JSON）用等宽字体，看着就是「这段要照抄」；
      自由文本保持正文字体。height 由文本域自己撑。 */
   textarea{height:auto;padding:8px 10px;font:12.5px/1.7 var(--font-mono);resize:vertical}
@@ -374,7 +394,7 @@
   }
   .pwd .eye:hover{color:var(--accent);background:var(--accent-soft)}
   .pwd .eye.on{color:var(--accent)}
-  .pwd .eye:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
+  .pwd .eye:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
   .switch input{width:auto;accent-color:var(--accent)}
   .switch label{margin:0;color:var(--text);font-size:14px;font-weight:400;cursor:pointer}
 
@@ -499,10 +519,18 @@
   }
   .drawer.collapsed{width:300px}
   .drawer.collapsed .drawer-b{display:none}
-  .drawer-h{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;cursor:pointer;
+  .drawer-h{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;
     border-bottom:1px solid var(--line2);background:var(--line2);white-space:nowrap}
   .drawer.collapsed .drawer-h{border-bottom:none}
-  .drawer-h:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--focus)}
+  /* 头部只有左边那块是按钮（「运行日志 + 实时」），复制/清除是两个并列的按钮，
+     不套在里面——role=button 里再套按钮，读屏只会念出外层那个，里层的点不到。
+     焦点环用负 offset：抽屉是 overflow:hidden，画在外面的环会被裁掉。 */
+  .drawer-toggle{
+    display:flex;align-items:center;gap:8px;flex:1;min-width:0;
+    padding:0;border:none;background:none;color:inherit;font-family:inherit;
+    font-size:13px;text-align:left;cursor:pointer;
+  }
+  .drawer-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-xs)}
   .drawer-h b{font-size:13px;font-weight:600}
   .drawer-h .live{font-size:11px;color:var(--ok);background:var(--ok-soft);padding:1px 7px;
     border-radius:var(--r-pill);display:inline-flex;align-items:center;gap:4px}
@@ -518,6 +546,9 @@
        只有 \n。改成 normal 会把所有行挤成一整段（试过，真的会）。 */
     white-space:pre-wrap;word-break:break-all;cursor:text;user-select:text;
   }
+  /* 日志框自己会滚，所以它得能拿到焦点（键盘上下翻）。环画在内侧，
+     外面就是抽屉的 overflow:hidden。 */
+  .logs:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
   /* 日志框下面是滚动区边界，正文可能正好被切在半行上；加一条分隔线，
      让「被切掉」看起来是「这里还能往下滚」，而不是排版坏了。 */
   .drawer .hint{padding:8px 16px 12px;margin:0;border-top:1px solid var(--line2);font-size:12px;line-height:20px}
@@ -689,10 +720,10 @@
   .adv-row input[type=text],.adv-row input[type=number],.adv-row select{width:152px;height:32px;font-size:13px;margin:0}
   .adv-row input[type=checkbox]{width:auto;margin:0;accent-color:var(--accent)}
   .q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex:0 0 auto;
-    border-radius:50%;border:1px solid var(--line);background:var(--line2);color:var(--dim);
+    border-radius:50%;border:1px solid var(--line);background:var(--line2);color:var(--muted);
     font-size:10px;font-weight:600;cursor:help;user-select:none}
-  .q:hover,.q:focus{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);outline:none}
-  .q:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+  .q:hover,.q:focus{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .q:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:50%}
   .q .tip{display:none;position:absolute;left:14px;right:14px;top:calc(100% - 6px);z-index:80;
     padding:9px 11px;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line);
     box-shadow:var(--shadow-pop);color:var(--muted);font-size:12px;font-weight:400;
@@ -802,7 +833,7 @@
   }
   input.tgl[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
   input.tgl[type=checkbox]:checked::before{transform:translateX(16px)}
-  input.tgl[type=checkbox]:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+  input.tgl[type=checkbox]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   /* ---------- 备份恢复结果 ----------
      为什么不用 toast：一段「已恢复 9 项；这 6 项文件里没，保持了原值：…」
      有一百多字，toast 2.2 秒就消失，等于没说（登录失败那句也是这个理由）。
@@ -829,7 +860,7 @@
   table.hist tbody tr{cursor:pointer}
   table.hist tbody tr:hover{background:var(--row-hover)}
   /* 行是 tabindex=0 的：键盘走到它的时候也要看得出停在哪一行 */
-  table.hist tbody tr:focus-visible{outline:none;background:var(--row-hover);box-shadow:inset 2px 0 0 var(--accent)}
+  table.hist tbody tr:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;background:var(--row-hover)}
   table.hist tbody tr:last-child td{border-bottom:none}
   table.hist td.h-time{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
   /* 触发来源：手动/定时/开机三个词，不是数字，跟着正文走，只是弱一点。 */
@@ -1075,24 +1106,27 @@
 <body>
 
 <!-- 登录 -->
-<div class="login" id="login">
+<!-- 遮罩期间整个后台是 inert 的，这里标成 dialog 让读屏知道「现在只处理这一件事」 -->
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="login-title">
   <div class="box">
     <div class="brand">
       <div class="mark"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5.2" fill="#3b5bdb"/><path d="M13.3 4.6 6.7 13.5h4.2l-1.2 5.9 7.6-9.3h-4.4z" fill="#fff"/></svg></div>
       <div>
-        <h1>优选 IP · DDNS</h1>
+        <h1 id="login-title">优选 IP · DDNS</h1>
         <div class="who">管理后台</div>
       </div>
     </div>
 
     <label for="pw">管理密码</label>
     <div class="field">
-      <input type="password" id="pw" placeholder="输入安装时设置的密码" autocomplete="current-password">
+      <input type="password" id="pw" placeholder="输入安装时设置的密码" autocomplete="current-password"
+             aria-describedby="login-err">
       <button class="eye" type="button" id="pw-eye" onclick="togglePw()" title="显示密码" aria-label="显示密码">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <div class="err" id="login-err"></div>
+    <!-- 密码错了要能听见：toast 会消失，这块留着，role=alert 让读屏当场念出来 -->
+    <div class="err" id="login-err" role="alert" aria-live="assertive"></div>
 
     <button class="go" id="login-go" onclick="doLogin()">登录</button>
 
@@ -1104,6 +1138,7 @@
 
 <!-- 后台 -->
 <div class="shell hidden" id="app">
+  <a class="skip" href="#main">跳到主要内容</a>
   <aside class="side">
     <div class="brand">
       <div class="mark"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5.2" fill="#3b5bdb"/><path d="M13.3 4.6 6.7 13.5h4.2l-1.2 5.9 7.6-9.3h-4.4z" fill="#fff"/></svg></div>
@@ -1166,7 +1201,7 @@
     <div class="side-foot"><span id="ver"></span></div>
   </aside>
 
-  <div class="content">
+  <main class="content" id="main" tabindex="-1">
     <div class="head">
       <div>
         <h1 id="page-title">概览</h1>
@@ -1675,7 +1710,7 @@
         </div>
       </div>
     </section>
-  </div>
+  </main>
 </div>
 
 <!-- 历史明细：点历史表里的一行弹出来。v4 / v6 各一段，失败那轮直接说原因 -->
@@ -1695,21 +1730,23 @@
   </div>
 </div>
 
-<!-- 日志抽屉。头部是按钮：role=button + tabindex + aria-expanded，
-     Enter / Space 开合，Esc 收起（见文件末尾的 keydown）。 -->
-<div class="drawer collapsed" id="drawer">
-  <div class="drawer-h" id="drawer-h" role="button" tabindex="0" aria-expanded="false"
-       aria-controls="logs" aria-label="运行日志，点开或按回车展开" onclick="toggleDrawer()"
-       onkeydown="drawerKey(event)">
-    <b>运行日志</b>
-    <span class="live"><i></i>实时</span>
-    <div class="grow"></div>
-    <button class="btn sm flat" id="btn-copy-log" onclick="event.stopPropagation();copyLogs()">复制全部</button>
-    <button class="btn sm flat" id="btn-clear-log" onclick="event.stopPropagation();clearLogs()">清除</button>
+<!-- 日志抽屉。头部左边那块是按钮：aria-expanded 表示开合，Enter / Space 由
+     原生 button 处理，Esc 收起（见文件末尾的 keydown）。「复制全部 / 清除」
+     是并列的按钮，不套在这个按钮里。 -->
+<div class="drawer collapsed" id="drawer" role="complementary" aria-label="运行日志面板" inert>
+  <div class="drawer-h" id="drawer-h" onclick="drawerHeadClick(event)">
+    <button type="button" class="drawer-toggle" id="drawer-toggle" aria-expanded="false"
+            aria-controls="logs" aria-label="运行日志" onclick="toggleDrawer()">
+      <b>运行日志</b>
+      <span class="live"><i></i>实时</span>
+      <span class="grow"></span>
+    </button>
+    <button class="btn sm flat" id="btn-copy-log" onclick="copyLogs()">复制全部</button>
+    <button class="btn sm flat" id="btn-clear-log" onclick="clearLogs()">清除</button>
     <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>
   </div>
   <div class="drawer-b">
-    <div class="logs" id="logs">暂无日志</div>
+    <div class="logs" id="logs" tabindex="0" role="region" aria-label="运行日志内容">暂无日志</div>
     <div class="hint" id="log-hint">最新的在最上面；点「复制全部」整段带走，也可以直接拖选——拖着选字的时候这里会暂停刷新，免得选到一半文字被换掉。</div>
   </div>
 </div>
@@ -1861,23 +1898,35 @@ function syncHash(id) {
 // 后退 / 前进 / 手改地址栏都会走到这里。认不出的 hash 回概览，不报错。
 function goPageByHash() {
   const want = (location.hash || "").replace(/^#/, "");
+  if (want === "main") return;  // 「跳到主内容」的锚点，不是分页
   const el = want ? document.querySelector('.nav a[data-page="page-' + want + '"]') : null;
   goPage(el || document.querySelector('.nav a[data-page="page-overview"]'));
 }
 
 function toggleDrawer() {
   const d = $("drawer");
-  const open = d.classList.toggle("collapsed");
-  $("drawer-h").setAttribute("aria-expanded", open ? "false" : "true");
+  const collapsed = d.classList.toggle("collapsed");
+  $("drawer-toggle").setAttribute("aria-expanded", collapsed ? "false" : "true");
 }
 
-// 抽屉头是 role=button：Enter / Space 要和点一下等价。
-// Space 要 preventDefault，否则页面会跟着往下滚一屏。
-function drawerKey(e) {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  if (e.target.closest("button")) return; // 头部的「复制全部 / 清除」自己处理
-  e.preventDefault();
+// 头部那块空白也点了就开合（视觉上它一直是可点的），但按钮上的点击不重复处理：
+// 「运行日志」按钮自己 toggle，「复制全部 / 清除」只干自己的活。
+function drawerHeadClick(e) {
+  if (e.target.closest("button")) return;
   toggleDrawer();
+}
+
+// 背景 inert：登录遮罩和明细弹层都不该让 Tab 跑到后面去。
+// 两处都能触发它，所以统一按「现在有没有东西盖在上面」算一次。
+function syncInert() {
+  const covered = !$("login").classList.contains("hidden")
+    || $("round-modal").classList.contains("on");
+  ["app", "drawer"].forEach(function (id) {
+    const el = $(id);
+    if (!el) return;
+    if (covered) el.setAttribute("inert", "");
+    else el.removeAttribute("inert");
+  });
 }
 
 const TOKEN_KEY = "cfddns_token";
@@ -1924,8 +1973,16 @@ async function api(path, opts = {}) {
 
 function showLogin() {
   if (pollTimer) clearInterval(pollTimer);
+  // 会话结束后日志不能留在 DOM 里：抽屉盖在登录框下面，Tab 过来还能读到上一次
+  // 的内容，下一个用这台机器的人不该看见它。
+  logShown = [];
+  logSig = "";
+  $("logs").textContent = "暂无日志";
+  $("drawer").classList.add("collapsed");
+  $("drawer-toggle").setAttribute("aria-expanded", "false");
   $("login").classList.remove("hidden");
   $("app").classList.add("hidden");
+  syncInert();
 }
 
 // enterApp 把登录遮罩收起来、露出后台。
@@ -1938,6 +1995,7 @@ function enterApp() {
   $("pw").value = "";
   $("login").classList.add("hidden");
   $("app").classList.remove("hidden");
+  syncInert();
 }
 
 // togglePw 切换密码可见。
@@ -1966,13 +2024,23 @@ function togglePwdFor(id, btn) {
   el.focus();
 }
 
+// 登录错误写进 #login-err（role=alert）。先清空再在下一帧写回去，
+// 同一条错误连着出现两次时读屏才会重新念一遍。
+function loginError(msg) {
+  const box = $("login-err");
+  box.textContent = "";
+  requestAnimationFrame(function () { box.textContent = msg; });
+}
+
 async function doLogin() {
-  const errBox = $("login-err"), pw = $("pw"), go = $("login-go");
-  errBox.textContent = "";
+  const pw = $("pw"), go = $("login-go");
+  $("login-err").textContent = "";
   pw.classList.remove("bad");
+  pw.removeAttribute("aria-invalid");
   if (!pw.value) {
-    errBox.textContent = "请输入管理密码";
+    loginError("请输入管理密码");
     pw.classList.add("bad");
+    pw.setAttribute("aria-invalid", "true");
     pw.focus();
     return;
   }
@@ -1988,8 +2056,9 @@ async function doLogin() {
   } catch (e) {
     // 错误就地写在输入框下面：toast 三秒就没了，而「为什么进不去」
     // 这句话得留在原地，否则用户只能一遍遍重试。
-    errBox.textContent = e.message;
+    loginError(e.message);
     pw.classList.add("bad");
+    pw.setAttribute("aria-invalid", "true");
     pw.select();
   } finally {
     go.disabled = false;
@@ -2484,22 +2553,32 @@ function countryName(code) {
 }
 
 // 可多选的下拉：外层 div 带 data-opt，和原生 input 一样进 collectAdvanced。
-function makeCountryPicker(key, cur) {
+// label 是这一行左边那串文字——按钮上写的是选中的国家，名字里得带上「这是哪一项」，
+// 否则读屏听到的只有「选择国家」。
+function makeCountryPicker(key, cur, label) {
   const wrap = document.createElement("div");
   wrap.className = "cs-wrap";
   wrap.dataset.opt = key;
+  wrap.dataset.label = label || "国家";
 
+  const panelId = "cs-panel-" + key;
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "cs-btn";
-  btn.setAttribute("aria-label", "选择国家，可多选");
+  btn.setAttribute("aria-haspopup", "dialog");
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", panelId);
   wrap.appendChild(btn);
 
   const panel = document.createElement("div");
   panel.className = "cs-panel hidden";
+  panel.id = panelId;
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", wrap.dataset.label + "，可多选");
   const search = document.createElement("input");
   search.type = "text";
   search.className = "cs-search";
+  search.setAttribute("aria-label", "搜索国家");
   search.placeholder = "搜国家名或代码，如 日本 / JP";
   panel.appendChild(search);
   const list = document.createElement("div");
@@ -2518,16 +2597,27 @@ function makeCountryPicker(key, cur) {
   panel.appendChild(list);
   wrap.appendChild(panel);
 
+  function setOpen(open) {
+    panel.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) search.focus();
+  }
+
   btn.addEventListener("click", function () {
-    const opening = panel.classList.contains("hidden");
-    panel.classList.toggle("hidden", !opening);
-    if (opening) search.focus();
+    setOpen(panel.classList.contains("hidden"));
   });
   search.addEventListener("input", function () {
     const q = search.value.trim().toLowerCase();
     list.querySelectorAll("label").forEach(function (lab) {
       lab.style.display = (!q || lab.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
     });
+  });
+  // Esc 收起并把焦点还给按钮。不冒泡：文件末尾那个 Esc 还会顺手把日志抽屉收起来。
+  wrap.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || panel.classList.contains("hidden")) return;
+    e.stopPropagation();
+    setOpen(false);
+    btn.focus();
   });
   list.addEventListener("change", function () { syncCountryLabel(wrap); });
   setCountryPicker(wrap, cur);
@@ -2559,6 +2649,11 @@ function syncCountryLabel(wrap) {
     : countryName(all[0]) + " " + all[0] + " +" + (all.length - 1) + " ▾";
   btn.title = all.length ? all.map(function (c) { return countryName(c) + " " + c; }).join("、")
     : "点开选择国家，可多选";
+  // 按钮上的字是「已选了什么」，名字里补上这是哪一项：读屏只念 aria-label，
+  // 「日本 JP +1」单独听不出问的是哪个参数。
+  btn.setAttribute("aria-label", (wrap.dataset.label || "国家") + "，已选："
+    + (all.length ? all.map(function (c) { return countryName(c) + " " + c; }).join("、") : "无")
+    + "，点开可多选");
 }
 
 function advIsSet(key) {
@@ -2605,7 +2700,7 @@ function advRow(s) {
     });
     ctl.value = cur;
   } else if (s.kind === "countries") {
-    ctl = makeCountryPicker(s.key, cur);
+    ctl = makeCountryPicker(s.key, cur, s.label);
   } else if (s.kind === "int" || s.kind === "float") {
     ctl = document.createElement("input");
     ctl.type = "number";
@@ -2619,6 +2714,12 @@ function advRow(s) {
     ctl.value = advText(cur);
   }
   ctl.dataset.opt = s.key;
+  // 左边那串文字是 div 不是 label，光摆在那里读屏接不上：直接给控件一个
+  // 和无障碍名一致的名字，id 也留着，方便以后换成 label for。
+  if (ctl.tagName === "INPUT" || ctl.tagName === "SELECT") {
+    ctl.id = "adv-" + s.key;
+    ctl.setAttribute("aria-label", s.label);
+  }
   row.appendChild(ctl);
   return row;
 }
@@ -3908,17 +4009,53 @@ function openRoundDetail(idx) {
   html += detTable("IPv4", r.nodes);
   html += detTable("IPv6", r.v6_nodes);
   $("rm-body").innerHTML = html;
-  $("round-modal").classList.add("on");
   // 焦点跟着弹层走：不挪的话按 Tab 会继续走表格里下一行，人却已经看不见它了。
   // 关掉时再还给刚才那一行（见 closeRoundModal）。
+  // 顺序有讲究：先记住原来那行，再把背景 inert——先 inert 的话这一行已经失焦，
+  // 记下来的是 body，关掉之后就回不去了。
   ROUND_FOCUS = document.activeElement;
+  $("round-modal").classList.add("on");
+  syncInert();
   $("rm-close").focus();
 }
 
 function closeRoundModal() {
   $("round-modal").classList.remove("on");
-  if (ROUND_FOCUS && ROUND_FOCUS.focus) ROUND_FOCUS.focus();
+  syncInert();
+  const back = ROUND_FOCUS;
   ROUND_FOCUS = null;
+  if (back && back.focus) back.focus();
+}
+
+// 弹层里只有「关闭」和明细里的复制按钮，数量固定。Tab 走到最后一个再按
+// 就回到第一个，Shift+Tab 反过来——背景已经 inert，理论上走不出去，
+// 这里兜住的是「焦点跑到浏览器地址栏再回来」那一下。
+function trapRoundFocus(e) {
+  const modal = $("round-modal");
+  if (!modal || !modal.classList.contains("on")) return false;
+  const items = Array.prototype.filter.call(
+    modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+    function (el) { return el.offsetWidth > 0 || el.offsetHeight > 0; }
+  );
+  if (!items.length) return false;
+  const first = items[0], last = items[items.length - 1];
+  const at = document.activeElement;
+  if (!modal.contains(at)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+    return true;
+  }
+  if (e.shiftKey && at === first) {
+    e.preventDefault();
+    last.focus();
+    return true;
+  }
+  if (!e.shiftKey && at === last) {
+    e.preventDefault();
+    first.focus();
+    return true;
+  }
+  return false;
 }
 
 // ---- 未保存改动 ----
@@ -4028,6 +4165,8 @@ document.addEventListener("keydown", e => {
     closeRoundModal();
     return;
   }
+  // 弹层里的 Tab 只在弹层里循环
+  if (e.key === "Tab" && trapRoundFocus(e)) return;
   // 抽屉开着时 Esc 收起（收起不丢内容，只是不再占着半屏）。
   if (e.key === "Escape" && $("drawer") && !$("drawer").classList.contains("collapsed")) {
     toggleDrawer();
