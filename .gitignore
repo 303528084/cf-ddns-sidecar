@@ -22,3 +22,6 @@ fnpack*
 .scratch/
 __pycache__/
 *.pyc
+
+# 可访问性复查的截图与 axe 结果：只作本地留档，不进仓库
+evidence/
