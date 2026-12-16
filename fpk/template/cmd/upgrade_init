@@ -83,6 +83,19 @@ fail() {
     return 1
 }
 
+# 备份副本的权限，和容器入口同一套模型：有 .package-gid 时 0640（容器里的 app
+# 以这个组运行，组内可读），没有时 0600。备份里是 config.json、ddns.env 和后台
+# 密码的副本，不能再像以前那样 chmod o+r 交给同机所有用户。
+backup_file_mode() {
+    local gid
+    gid="$(head -n 1 "${DATA_DIR}/.package-gid" 2>/dev/null | tr -cd '0-9')"
+    if [ -n "$gid" ] && [ "$gid" != "0" ]; then
+        printf '0640'
+    else
+        printf '0600'
+    fi
+}
+
 # 判断一个目录能不能真的写进去（mkdir 成功不代表能写，ACL 会在写的时候才拦）。
 try_dir() {
     mkdir -p "$1" 2>/dev/null || return 1
@@ -152,30 +165,31 @@ else
 fi
 
 ok=0
+MODE="$(backup_file_mode)"
 for f in $WANTED; do
     [ -e "${DATA_DIR}/${f}" ] || continue
     if cp -p "${DATA_DIR}/${f}" "${BACKUP_DIR}/${f}" 2>/dev/null; then
+        # cp -p 会原样保留源文件权限，源文件可能是 0644（ddns.env 由「应用设置」
+        # 写出来时就是这样），所以副本要单独收紧一次。
+        if ! chmod "$MODE" "${BACKUP_DIR}/${f}" 2>/dev/null; then
+            fail "无法把备份副本 ${f} 的权限设为 ${MODE}，同机其他用户可能读得到"
+        fi
         ok=$((ok + 1))
     fi
 done
 
 # 备份副本必须让容器里的程序读得到，否则恢复会一声不响地失败——「备份还在、却没恢复」
 # 比根本没有备份更让人糊涂。容器里的程序固定是 uid 1000（见 Dockerfile 里
-# `adduser -u 1000` 和 docker-entrypoint.sh 的 su-exec），所以：
-#   ① 属主先对齐成数据目录的属主（正常就是 app:app），权限保持原样，不额外放开；
-#   ② 目录补一个「可穿过」位，防止 umask 077 时变成 0700、容器用户根本进不去；
-#   ③ 只有属主没对齐（ACL 拦住 chown）时，才补「其他人可读」当兜底。
+# `adduser -u 1000` 和 docker-entrypoint.sh 的 su-exec），所以属主先对齐成数据目录
+# 的属主（正常就是 app:app）；目录补一个「可穿过」位，防止 umask 077 时变成 0700、
+# 容器用户根本进不去。
+#
+# 属主对齐失败时不再 chmod o+r 兜底：文件已经是 MODE（有 package 组时 0640，
+# app 以该组运行，照样读得到；没有时 0600，只给 app）。把副本交给同机所有用户，
+# 换来的只是「chown 失败也能恢复」这一种情况，代价是密钥副本谁都能看。
 OWNER="$(stat -c '%u:%g' "$DATA_DIR" 2>/dev/null)"
 [ -n "$OWNER" ] && chown -R "$OWNER" "$BACKUP_DIR" 2>/dev/null
 chmod o+x "$BACKUP_DIR" 2>/dev/null
-for f in "${BACKUP_DIR}"/*; do
-    [ -f "$f" ] || continue
-    [ "$(stat -c '%u' "$f" 2>/dev/null)" = "1000" ] && continue
-    case "$(stat -c '%A' "$f" 2>/dev/null)" in
-        *r??) ;;                                  # 其他人已经能读，不用动
-        *) chmod o+r "$f" 2>/dev/null ;;
-    esac
-done
 
 if [ "$ok" -eq "$TOTAL" ]; then
     log "升级前备份：已保存 ${ok}/${TOTAL} 个文件到 ${BACKUP_DIR}"

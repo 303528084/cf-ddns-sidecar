@@ -80,6 +80,41 @@ func (r *Result) Best() string {
 	return r.IPs[0]
 }
 
+// pythonEnvKeys 是传给 Python 引擎的环境变量白名单。
+//
+// 以前这里直接 os.Environ() 全量继承。容器的环境里有 DSA_PASSWORD（后台密码）、
+// CF_API_TOKEN 和各家 AccessKey，cfnb 是第三方脚本、还会再起 curl 等子进程，
+// 一旦它把环境整段打进日志或报错信息，这些值就跟着出去了。
+//
+// 留下的几类：
+//
+//	· PATH —— cfnb 要调 curl / git；
+//	· HOME —— Python 展开 ~、部分库的缓存目录要用；
+//	· LANG / LC_ALL —— 字符集，缺了在 C locale 下中文日志会乱码；
+//	· TZ —— 日志时间按本地时区打印（镜像里默认 Asia/Shanghai）；
+//	· 代理变量 —— 默认的 FORCE_DIRECT 会让 cfnb 自己清掉它们，但用户可以在
+//	  高级设置里关掉强制直连，那时子进程必须和 Go 侧看到同一份代理配置；
+//	· CFDDNS_GITHUB_SYNC —— cfnb 里唯一会读的自定义开关（恢复上游的
+//	  git_sync.sh），不传的话按说明设了它的部署会悄悄失效。
+var pythonEnvKeys = []string{
+	"PATH", "HOME", "LANG", "LC_ALL", "TZ",
+	"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+	"http_proxy", "https_proxy", "all_proxy", "no_proxy",
+	"CFDDNS_GITHUB_SYNC",
+}
+
+// pythonEnv 按白名单拼出子进程的环境，不带其余变量。
+func pythonEnv() []string {
+	env := make([]string, 0, len(pythonEnvKeys)+2)
+	for _, k := range pythonEnvKeys {
+		if v, ok := os.LookupEnv(k); ok {
+			env = append(env, k+"="+v)
+		}
+	}
+	// UNBUFFERED 是逐行读日志的前提；输出固定 UTF-8，避免子进程按 POSIX locale 写。
+	return append(env, "PYTHONUNBUFFERED=1", "PYTHONIOENCODING=utf-8")
+}
+
 // Run 执行一次测速。scriptPath 是 cfnb/main.py 的路径，workDir 用于存放
 // 配置与输出（需要可写）。onProgress 会在有新的日志行时被调用（可为 nil）。
 func Run(ctx context.Context, scriptPath, workDir string, opt Options, onProgress func(string)) (*Result, error) {
@@ -104,7 +139,7 @@ func Run(ctx context.Context, scriptPath, workDir string, opt Options, onProgres
 
 	cmd := exec.CommandContext(ctx, "python3", localScript)
 	cmd.Dir = workDir
-	cmd.Env = append(os.Environ(), "PYTHONUNBUFFERED=1", "PYTHONIOENCODING=utf-8")
+	cmd.Env = pythonEnv()
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

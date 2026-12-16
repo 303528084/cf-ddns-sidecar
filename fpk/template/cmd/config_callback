@@ -156,6 +156,22 @@ ensure_data_root() {
     return 1
 }
 
+# 数据目录里敏感文件的权限，和 docker-entrypoint.sh 同一套模型：
+#   · 有 .package-gid（容器里的 app 启动时会切到这个组）→ 0640，组内可读；
+#   · 没有 → 0600，只给 app 自己。
+# 本脚本以 package 用户运行，写出来的文件属主是 package，所以 0640 必须靠组权限
+# 让 app 读到；0600 只出现在连 .package-gid 都写不进去的异常路径上，那种情况要等
+# 下次容器启动、入口把数据目录 chown 给 app 之后才读得到。
+secret_mode() {
+    local gid
+    gid="$(head -n 1 "${DATA_ROOT}/.package-gid" 2>/dev/null | tr -cd '0-9')"
+    if [ -n "$gid" ] && [ "$gid" != "0" ]; then
+        printf '0640'
+    else
+        printf '0600'
+    fi
+}
+
 # 写入后台登录密码。这是本脚本最重要的动作，所以放最前面做。
 apply_password() {
     local pwd="$1" back
@@ -184,9 +200,13 @@ apply_password() {
         err "无法写入 $PASS_FILE（权限不足？），后台密码未生效"
         return 1
     fi
-    # 0644 是给容器里的 app 用户读的；数据目录本身由入口收紧为 2770，
-    # 同机其他用户进不来。
-    chmod 0644 "$tmp" 2>/dev/null || true
+    # 以前这里写死 0644，同机任何用户都能读到后台密码。现在按 secret_mode 的两档
+    # 收紧；收紧失败就不发布，宁可这次密码没生效，也不留一份明文给所有人看。
+    if ! chmod "$(secret_mode)" "$tmp" 2>/dev/null; then
+        rm -f "$tmp" 2>/dev/null
+        err "无法设置 $PASS_FILE 的权限，后台密码未生效（避免留下可读的明文密码）"
+        return 1
+    fi
     if ! mv -f "$tmp" "$PASS_FILE" 2>/dev/null; then
         rm -f "$tmp" 2>/dev/null
         err "无法替换 $PASS_FILE（权限不足？），后台密码未生效"
