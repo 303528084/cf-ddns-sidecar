@@ -118,16 +118,15 @@ jobs:
 
             ### v${{ steps.ver.outputs.version }}
 
-            这一版是几条小修，功能与接口不变，没有新增破坏性变化。
+            这一版收紧 fpk 脚本写文件和起子进程时的权限，功能不变。
 
-            - **hosts 清账本走配置锁**：关闭 hosts 时清理账本改在 `cfgMu` 下完成，不再和后台保存抢同一份配置。
-            - **`escapeHtml` 补单引号**：转义表补上 `'`，拼进 HTML 的文本不会因为单引号截断属性。
-            - **外部响应加大小上限**：DNS 服务商响应 1 MB、AdGuard Home 4 MB、IP 段与 hosts 源 8 MB，超限直接报错，不再整段读进内存。
-            - **前端事件委托**：复制按钮和历史行改为在 document 上统一接点击，不再把地址拼进 `onclick` 字符串里。
+            - **后台密码文件**：`config_callback` 写 `dashboard-password` 时按场景收紧到 `0640`（有 package 组）或 `0600`，不再留成同机所有用户可读。
+            - **升级备份副本**：`upgrade_init` 的密码与密钥副本去掉 `o+r` 兜底，属主对齐失败时保持 `0640` / `0600`，不再把副本交给同机所有用户。
+            - **Python 子进程环境**：只传白名单变量（PATH、HOME、LANG / LC_ALL、TZ、代理变量和 `CFDDNS_GITHUB_SYNC`），后台密码、Cloudflare Token 与各家 AccessKey 不再进子进程。
 
             ### 升级注意
 
-            1.8.2 的三条升级注意仍适用：升级后需要重新登录、`GET /api/config/export` 返回 405、桌面与后台不同主机时要配 `CFDDNS_FRAME_ANCESTORS`。本版没有新增破坏性变化。
+            1.8.3 的升级注意仍适用：升级后需要重新登录、`GET /api/config/export` 返回 405、桌面与后台不同主机时要配 `CFDDNS_FRAME_ANCESTORS`。本版没有新增破坏性变化；真机保存一次应用设置后，建议核对 `dashboard-password` 的属组是否与容器内的 app 用户一致，确认后台仍能登录。
 
             从旧版升级：应用中心点更新即可，配置不会丢。保险起见可先在「备份与恢复」里导出一份。
 
