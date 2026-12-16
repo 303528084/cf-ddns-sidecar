@@ -178,7 +178,7 @@ func TestRememberHostsGoesThroughConfigLock(t *testing.T) {
 
 	s.cfgMu.Lock()
 	done := make(chan bool, 1)
-	go func() { done <- s.rememberHosts(entries) }()
+	go func() { done <- s.rememberHosts(entries, "2026-01-01 00:00:00") }()
 	select {
 	case <-done:
 		s.cfgMu.Unlock()
@@ -228,7 +228,7 @@ func TestRememberHostsKeepsUserSettings(t *testing.T) {
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		s.rememberHosts(map[string]string{"a.example.com": "1.1.1.1"})
+		s.rememberHosts(map[string]string{"a.example.com": "1.1.1.1"}, "2026-01-01 00:00:00")
 	}()
 	go func() {
 		defer wg.Done()
@@ -252,5 +252,137 @@ func TestRememberHostsKeepsUserSettings(t *testing.T) {
 	}
 	if onDisk.Speed.IntervalMinutes != 37 {
 		t.Fatalf("账本落盘把用户刚设的间隔写丢了: %d", onDisk.Speed.IntervalMinutes)
+	}
+}
+
+// newRewriteFake 起一个只认 list / add / delete 的 AdGuard 替身，表里初始有 initial。
+func newRewriteFake(t *testing.T, initial map[string]string) (*httptest.Server, map[string]string) {
+	t.Helper()
+	table := make(map[string]string, len(initial))
+	for d, a := range initial {
+		table[d] = a
+	}
+	var mu sync.Mutex
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		switch r.URL.Path {
+		case "/control/rewrite/list":
+			out := make([]map[string]any, 0, len(table))
+			for d, a := range table {
+				out = append(out, map[string]any{"domain": d, "answer": a, "enabled": true})
+			}
+			_ = json.NewEncoder(w).Encode(out)
+		case "/control/rewrite/add":
+			var e struct {
+				Domain string `json:"domain"`
+				Answer string `json:"answer"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&e)
+			table[e.Domain] = e.Answer
+			_, _ = w.Write([]byte("{}"))
+		case "/control/rewrite/delete":
+			var e struct {
+				Domain string `json:"domain"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&e)
+			delete(table, e.Domain)
+			_, _ = w.Write([]byte("{}"))
+		default:
+			_, _ = w.Write([]byte("{}"))
+		}
+	}))
+	t.Cleanup(srv.Close)
+	return srv, table
+}
+
+// TestHostsOffClearsLedger hosts 源关掉后清账本，内存和磁盘都要清干净。
+//
+// 这条以前是就地改 s.cfg 再 Save，不持 cfgMu；现在走 rememberHosts，
+// 和用户保存设置串行化。
+func TestHostsOffClearsLedger(t *testing.T) {
+	ag, table := newRewriteFake(t, map[string]string{"old.example.com": "9.9.9.9"})
+
+	s := newToolsTestServer(t, func(c *config.Config) {
+		c.AdGuard.URL = ag.URL
+		c.HostsEntries = map[string]string{"old.example.com": "9.9.9.9"}
+		c.HostsSyncedAt = "2026-01-01 00:00:00"
+		c.LastIP = "104.16.0.9"
+		c.Domains = []string{"mine.example.com"}
+	})
+
+	s.mu.Lock()
+	cfg := s.cfg.Clone()
+	s.mu.Unlock()
+	if _, ok := s.syncRewritesHosts(cfg, nil, true); !ok {
+		t.Fatal("关闭 hosts 源时应能收回成功")
+	}
+	if _, still := table["old.example.com"]; still {
+		t.Fatalf("AdGuard 里那条应被收回: %v", table)
+	}
+
+	s.mu.Lock()
+	entries, syncedAt := s.cfg.HostsEntries, s.cfg.HostsSyncedAt
+	s.mu.Unlock()
+	if len(entries) != 0 || syncedAt != "" {
+		t.Fatalf("内存里的账本应清空: entries=%v at=%q", entries, syncedAt)
+	}
+
+	raw, err := os.ReadFile(os.Getenv("CFDDNS_CONFIG"))
+	if err != nil {
+		t.Fatalf("读配置文件失败: %v", err)
+	}
+	var onDisk config.Config
+	if err := json.Unmarshal(raw, &onDisk); err != nil {
+		t.Fatalf("配置文件解析失败: %v", err)
+	}
+	if len(onDisk.HostsEntries) != 0 || onDisk.HostsSyncedAt != "" {
+		t.Fatalf("磁盘上的账本没清: entries=%v at=%q", onDisk.HostsEntries, onDisk.HostsSyncedAt)
+	}
+}
+
+// TestHostsLedgerClearKeepsUserSettings 清账本和用户保存设置并发，谁也别写丢谁。
+func TestHostsLedgerClearKeepsUserSettings(t *testing.T) {
+	ag, _ := newRewriteFake(t, map[string]string{"old.example.com": "9.9.9.9"})
+
+	s := newToolsTestServer(t, func(c *config.Config) {
+		c.AdGuard.URL = ag.URL
+		c.HostsEntries = map[string]string{"old.example.com": "9.9.9.9"}
+		c.HostsSyncedAt = "2026-01-01 00:00:00"
+		c.LastIP = "104.16.0.9"
+		c.Domains = []string{"mine.example.com"}
+	})
+	s.mu.Lock()
+	cfg := s.cfg.Clone()
+	s.mu.Unlock()
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		s.syncRewritesHosts(cfg, nil, true)
+	}()
+	go func() {
+		defer wg.Done()
+		body := `{"adguard_url":"","interval_minutes":37}`
+		req := httptest.NewRequest(http.MethodPost, "/api/config", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+s.signToken())
+		s.Handler().ServeHTTP(httptest.NewRecorder(), req)
+	}()
+	wg.Wait()
+
+	raw, err := os.ReadFile(os.Getenv("CFDDNS_CONFIG"))
+	if err != nil {
+		t.Fatalf("读配置文件失败: %v", err)
+	}
+	var onDisk config.Config
+	if err := json.Unmarshal(raw, &onDisk); err != nil {
+		t.Fatalf("配置文件解析失败: %v", err)
+	}
+	if len(onDisk.HostsEntries) != 0 {
+		t.Fatalf("账本该清空，实际 %v", onDisk.HostsEntries)
+	}
+	if onDisk.Speed.IntervalMinutes != 37 {
+		t.Fatalf("清账本把用户刚设的间隔写丢了: %d", onDisk.Speed.IntervalMinutes)
 	}
 }

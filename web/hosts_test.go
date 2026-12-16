@@ -9,6 +9,7 @@ package web
 //   - 和加速域名重名时两边都写，谁最后写谁赢，每轮 IP 都在变。
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -432,5 +433,19 @@ func TestFetchHostsParallelKeepsInputPriority(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&maxInFlight); got < 2 {
 		t.Fatalf("链接应并发下载，服务端观测到的最大并发是 %d", got)
+	}
+}
+
+// TestFetchHostsTooLargeSource hosts 源超限走的是同一条下载路径：
+// 要报「内容超过」，不能当成「源里就这么多条」。
+func TestFetchHostsTooLargeSource(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write(bytes.Repeat([]byte("x"), maxSourceBytes+1))
+	}))
+	defer srv.Close()
+
+	if _, err := fetchHosts(context.Background(), []string{srv.URL}); err == nil ||
+		!strings.Contains(err.Error(), "超过") {
+		t.Fatalf("超限来源应报「超过」，实际 %v", err)
 	}
 }

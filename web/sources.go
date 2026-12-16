@@ -191,6 +191,10 @@ func decodeBase64Blob(s string) (string, bool) {
 // 20 秒是整次请求的上限：用户可能填好几个链接，一个卡住不该把整轮测速拖死。
 var sourceHTTP = &http.Client{Timeout: 20 * time.Second}
 
+// maxSourceBytes 是单个来源（优选 IP 段、hosts 清单）最多下多少。
+// 8MB 对这类文本已经是几十倍余量：GitHub520 那份 hosts 约 200KB。
+const maxSourceBytes = 8 << 20
+
 // fetchSourceText 下载一个链接的正文。
 //
 // 刻意**不请求 brotli**：Go 标准库不会解 br，请求了就会拿到二进制乱码
@@ -213,9 +217,14 @@ func fetchSourceText(ctx context.Context, url string) (string, error) {
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	// 多读 1 字节来判断有没有超限：直接截断的话，一份被截断的 hosts 清单
+	// 会被当成「源里就这么多」，几个域名悄悄消失且不报错。
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxSourceBytes+1))
 	if err != nil {
 		return "", err
+	}
+	if len(body) > maxSourceBytes {
+		return "", fmt.Errorf("内容超过 %d MB，已停止下载", maxSourceBytes>>20)
 	}
 	return string(body), nil
 }

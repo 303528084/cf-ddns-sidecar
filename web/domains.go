@@ -9,7 +9,6 @@ package web
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -125,15 +124,10 @@ func (s *Server) syncRewritesHosts(cfg config.Config, hostsWant map[string]strin
 		return "已保存；写 AdGuard 失败（" + friendlyErr(err) + "）", false
 	}
 	// 收回成功了账本就要清空，否则下一轮还会去删一批已经不存在的记录。
+	// 走 rememberHosts 而不是就地改 cfg 再 Save：落盘要和用户保存设置串行化，
+	// 否则同一时刻的保存会被这份旧快照盖掉。
 	if hostsOff && len(cfg.HostsEntries) > 0 {
-		s.mu.Lock()
-		s.cfg.HostsEntries = nil
-		s.cfg.HostsSyncedAt = ""
-		toSave := s.cfg.Clone()
-		s.mu.Unlock()
-		if err := toSave.Save(); err != nil {
-			log.Printf("保存配置失败: %v", err)
-		}
+		s.rememberHosts(nil, "")
 	}
 	// 记下这一轮认领的域名。删域名这条路全靠它知道下次该清哪些旧记录。
 	s.rememberRewritten(names)

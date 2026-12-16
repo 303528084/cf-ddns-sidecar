@@ -25,7 +25,6 @@
     "loadHistory",
     "loadRewrites",
     "logout",
-    "openRoundDetail",
     "pickImport",
     "probeIPv6",
     "pushDDNS",
