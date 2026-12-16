@@ -12,5 +12,5 @@ ctl_stop=true
 service_port=8080
 checkport=false
 os_min_version=1.2.0
-changelog=安全修复：登录限流只采信可信代理的转发头，伪造来源不再能绕过计数；数据目录与密钥文件在权限设置失败时不再回退到 0777/0644。新增 CFDDNS_TRUSTED_PROXY，默认只信回环地址，反向代理或隧道不在本机时需配置。fpk 生命周期脚本补失败兜底，出错时日志里能看到原因；CI 增加规则静态检查门禁。
+changelog=四条 Medium 修复：会话可吊销，登出或改密后旧令牌立即失效；CSP frame-ancestors 收紧到同源与同主机任意端口；hosts 落盘走 cfgMu，不再与后台保存互相覆盖；配置导出改为 POST，GET 返回 405。升级后需重新登录；脚本若用 GET 导出备份需改成 POST；飞牛桌面与后台不同主机时配置 CFDDNS_FRAME_ANCESTORS。
 disable_authorization_path=true
